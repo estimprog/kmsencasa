@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "KmsEnCasa - Simulador y controlador de rodillos interactivos de ciclismo (Web Bluetooth, GPX/FIT/TCX, entrenamientos estructurados).",
   "author": "estimprog <estimprog@gmail.com>",
-  "homepage": "https://estimprog-del.github.io/web-personal/",
+  "homepage": "https://estimprog.github.io/web-personal/",
   "type": "module",
   "scripts": {
     "dev": "vite",

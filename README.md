@@ -5,8 +5,8 @@ Simulador y controlador de rodillos interactivos de ciclismo, 100 % en el navega
 - **App:** KmsEnCasa
 - **Autor:** estimprog
 - **Contacto:** estimprog@gmail.com
-- **Web:** https://estimprog-del.github.io/web-personal/
-- **Repositorio:** https://github.com/estimprog-del/kmsencasa
+- **Web:** https://estimprog.github.io/web-personal/
+- **Repositorio:** https://github.com/estimprog/kmsencasa
 
 ## Capturas
 
@@ -52,7 +52,7 @@ npm run smoke    # smoke test del codificador FIT, cifrado, física y rutas
 
 ## Despliegue en GitHub Pages
 
-La app está publicada en **https://estimprog-del.github.io/kmsencasa/**.
+La app está publicada en **https://estimprog.github.io/kmsencasa/**.
 
 El proyecto ya está preparado:
 
@@ -133,10 +133,10 @@ Web Bluetooth sólo está disponible en algunos navegadores y siempre con **HTTP
 
 Todos los datos de entrenamiento viven en IndexedDB del navegador. No hay cuentas ni servidores propios. Los backups están cifrados en el navegador antes de salir (si decides subirlos a Drive). Consulta la política completa en la app: **Privacidad y legal**.
 
-- Privacidad: https://estimprog-del.github.io/kmsencasa/#/legal/privacy
-- Cookies: https://estimprog-del.github.io/kmsencasa/#/legal/cookies
-- Aviso legal: https://estimprog-del.github.io/kmsencasa/#/legal/notice
-- Términos del servicio: https://estimprog-del.github.io/kmsencasa/#/legal/terms
+- Privacidad: https://estimprog.github.io/kmsencasa/#/legal/privacy
+- Cookies: https://estimprog.github.io/kmsencasa/#/legal/cookies
+- Aviso legal: https://estimprog.github.io/kmsencasa/#/legal/notice
+- Términos del servicio: https://estimprog.github.io/kmsencasa/#/legal/terms
 
 ## Estructura
 

@@ -40,7 +40,7 @@ export function GoogleHelpModal({ open, onClose }: { open: boolean; onClose: () 
           <strong>orígenes JavaScript autorizados</strong>:
           <code className="mt-1 block rounded-lg bg-cockpit-950 px-2 py-1 text-[11px] text-slate-300">http://localhost:5173</code>
           <code className="mt-1 block rounded-lg bg-cockpit-950 px-2 py-1 text-[11px] text-slate-300">
-            https://estimprog-del.github.io
+            https://estimprog.github.io
           </code>
           (sin ruta, sólo el origen). Copia el Client ID que termina en <code>.apps.googleusercontent.com</code>.
         </>

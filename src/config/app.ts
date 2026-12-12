@@ -3,10 +3,10 @@ export const APP = {
   version: '1.0.0',
   developer: 'estimprog',
   email: 'estimprog@gmail.com',
-  website: 'https://estimprog-del.github.io/web-personal/',
-  portfolio: 'https://estimprog-del.github.io/web-personal/',
-  medidasBiciPlus: 'https://estimprog-del.github.io/web-personal/medidas-bici.html',
-  repository: 'https://github.com/estimprog-del/kmsencasa',
+  website: 'https://estimprog.github.io/web-personal/',
+  portfolio: 'https://estimprog.github.io/web-personal/',
+  medidasBiciPlus: 'https://estimprog.github.io/web-personal/medidas-bici.html',
+  repository: 'https://github.com/estimprog/kmsencasa',
   storagePrefix: 'kmsencasa',
 } as const;
 
