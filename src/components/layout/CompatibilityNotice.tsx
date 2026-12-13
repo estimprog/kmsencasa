@@ -68,7 +68,7 @@ export function CompatibilityNotice() {
           <Button size="sm" variant="ghost" onClick={() => setView('help')}>
             Ver informe <ChevronRight size={12} />
           </Button>
-          <button onClick={dismiss} className="touch-target rounded-lg p-1.5 text-slate-500 hover:bg-cockpit-800 hover:text-slate-300" aria-label="Ocultar aviso de compatibilidad">
+          <button onClick={dismiss} className="touch-target rounded-lg p-1.5 text-slate-400 hover:bg-cockpit-800 hover:text-slate-200" aria-label="Ocultar aviso de compatibilidad">
             <X size={14} />
           </button>
         </div>

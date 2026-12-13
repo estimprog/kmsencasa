@@ -13,6 +13,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useBootstrap } from '@/hooks/useBootstrap';
 import { useBleEvents } from '@/hooks/useBleEvents';
+import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
 import { useSessionEngine } from '@/hooks/useSessionEngine';
 import type { AppView } from '@/types';
 
@@ -84,6 +85,7 @@ export default function App() {
   // El motor de sesión vive aquí (no en la vista) para que el cronómetro, el
   // control del rodillo y el Wake Lock sigan funcionando al cambiar de vista.
   useSessionEngine();
+  useGlobalShortcuts();
   const ready = useBootstrap();
   const view = useAppStore(s => s.view);
   const syncFromHash = useAppStore(s => s.syncFromHash);

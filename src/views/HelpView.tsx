@@ -304,6 +304,13 @@ export function HelpView() {
                   </div>
                 ))}
               </div>
+              <p className="mt-3 border-t border-cockpit-700/50 pt-2 text-[11px] leading-relaxed text-slate-500">
+                Navegación global (fuera de sesión): pulsa <kbd className="rounded border border-cockpit-600 bg-cockpit-800 px-1 font-mono text-[10px]">g</kbd> y
+                luego <strong className="text-slate-300">d</strong> Inicio, <strong className="text-slate-300">r</strong> Rutas,{' '}
+                <strong className="text-slate-300">w</strong> Entrenamientos, <strong className="text-slate-300">h</strong> Historial,{' '}
+                <strong className="text-slate-300">l</strong> Logros, <strong className="text-slate-300">s</strong> Ajustes,{' '}
+                <strong className="text-slate-300">a</strong> Ayuda.
+              </p>
             </Card>
           </section>
 

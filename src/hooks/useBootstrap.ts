@@ -27,6 +27,8 @@ export function useBootstrap(): boolean {
           .toast('No se pudieron cargar todos los datos locales; se usarán valores por defecto.', 'warning');
       });
     void (async () => {
+      // Evita que el navegador purgue IndexedDB bajo presión de espacio.
+      void navigator.storage?.persist?.().catch(() => undefined);
       try {
         await migrateToMultiProfile();
       } catch (err) {

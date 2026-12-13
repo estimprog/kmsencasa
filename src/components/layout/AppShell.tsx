@@ -9,6 +9,7 @@ import { CompatibilityNotice } from './CompatibilityNotice';
 import { UpdateBanner } from './UpdateBanner';
 import { SensorStatusPills } from '@/components/sensors/SensorStatusPills';
 import { ProfileSwitcher } from '@/components/profiles/ProfileSwitcher';
+import { ResumeSessionPrompt } from '@/components/session/ResumeSessionPrompt';
 import { useAppStore } from '@/store/useAppStore';
 import { launchSession } from '@/hooks/useSessionEngine';
 import { cn } from '@/lib/utils';
@@ -135,6 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <UpdateBanner />
         </div>
         <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 px-4 py-5 focus:outline-none md:px-8 md:py-7">
+          <ResumeSessionPrompt />
           {children}
         </main>
         <Footer />

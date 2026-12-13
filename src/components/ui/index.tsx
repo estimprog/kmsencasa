@@ -104,7 +104,7 @@ export function SectionTitle({
         {children}
         {tip ? <HelpTip text={tip} align="left" /> : null}
       </h2>
-      {hint ? <span className="shrink-0 whitespace-nowrap text-xs text-slate-500">{hint}</span> : null}
+      {hint ? <span className="shrink-0 whitespace-nowrap text-xs text-slate-400">{hint}</span> : null}
     </div>
   );
 }

@@ -139,9 +139,9 @@ export function LegalView() {
               </li>
               <li>
                 <strong>Mapas y vídeo (sólo cuando los usas):</strong> al abrir el mapa se solicitan teselas a OpenStreetMap (o al
-                proveedor que configures) y, si pegas una URL de YouTube, se carga la IFrame Player API de YouTube para
-                reproducir el vídeo. Estos terceros reciben la petición técnica con tu IP, como cualquier recurso web. Base
-                jurídica: funcionalidad solicitada por ti.
+                proveedor que configures) y, si eliges la capa satélite, a Esri; si pegas una URL de YouTube, se carga la
+                IFrame Player API de YouTube para reproducir el vídeo. Estos terceros reciben la petición técnica con tu IP,
+                como cualquier recurso web. Base jurídica: funcionalidad solicitada por ti.
               </li>
               <li>
                 <strong>Bluetooth (Web Bluetooth):</strong> los datos de sensores se procesan localmente en tu navegador. No se
@@ -151,10 +151,11 @@ export function LegalView() {
 
             <H2>3. Destinatarios y transferencias internacionales</H2>
             <P>
-              No vendemos tus datos. Los únicos terceros posibles son Google (Drive/AdSense), Abacus y GitHub, todos ellos por
-              decisión tuya o por el propio alojamiento técnico. Google LLC y GitHub pueden tratar datos fuera del EEE; se
-              amparan en marcos como el EU-US Data Privacy Framework o cláusulas contractuales tipo. Consulta sus políticas:
-              Google, GitHub y jasoncameron.dev.
+              No vendemos tus datos. Los únicos terceros posibles son Google (Drive/AdSense/YouTube), Abacus, GitHub,
+              OpenStreetMap y Esri (teselas del mapa), todos ellos por decisión tuya o por el propio alojamiento técnico.
+              Google LLC y GitHub pueden tratar datos fuera del EEE; se amparan en marcos como el EU-US Data Privacy
+              Framework o cláusulas contractuales tipo. Consulta sus políticas: Google, GitHub, jasoncameron.dev,
+              OpenStreetMap y Esri.
             </P>
 
             <H2>4. Plazos de conservación</H2>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Clapperboard,
   Flag,
+  Layers,
   LayoutDashboard,
   Map as MapIcon,
   Mountain,
@@ -16,12 +17,14 @@ import { useSessionStore, type SessionView as SessionViewMode } from '@/store/us
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useAppStore } from '@/store/useAppStore';
 import { finalizeSession } from '@/hooks/useSessionEngine';
+import { clearActiveSession } from '@/services/session/recovery';
 import { bleManager } from '@/services/ble/manager';
 import { sendFanState } from '@/services/ble/fan';
 import { formatDistance, formatDuration } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
 const VIEW_TABS: Array<{ id: SessionViewMode; label: string; icon: typeof MapIcon }> = [
+  { id: 'all', label: 'All', icon: Layers },
   { id: 'hud', label: 'HUD', icon: LayoutDashboard },
   { id: 'map', label: 'Mapa', icon: MapIcon },
   { id: 'profile', label: 'Perfil', icon: Mountain },
@@ -55,6 +58,8 @@ export function SessionTopBar() {
     const state = useSessionStore.getState();
     const fan = useSettingsStore.getState().settings.fan;
     if (state.fanOn) void sendFanState(false, fan, { hr: state.heartRate, power: state.power });
+    // Se descarta de verdad: no debe reaparecer el aviso de reanudar.
+    void clearActiveSession().catch(() => undefined);
     resetSession();
     setAppView('dashboard');
   };

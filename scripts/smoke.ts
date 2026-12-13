@@ -14,8 +14,10 @@ import { decodeControllerNotification } from '../src/services/ble/zwift';
 import { normalizedPower } from '../src/lib/utils';
 import { useSessionStore } from '../src/store/useSessionStore';
 import { parseErgMrc } from '../src/services/parsers/workoutFiles';
-import { blockTargetAt } from '../src/data/workouts';
-import type { BackupPayload, SessionRecord } from '../src/types';
+import { blockTargetAt, stepAtTime, workoutSteps } from '../src/data/workouts';
+import { powerZones } from '../src/lib/zones';
+import { evaluateAchievements } from '../src/data/achievements';
+import type { BackupPayload, SessionRecord, Workout } from '../src/types';
 
 function check(condition: boolean, label: string, detail?: unknown): void {
   if (condition) return;
@@ -209,6 +211,30 @@ async function main() {
   const expectedNp = normalizedPower(powers);
   console.log('NP incremental:', liveNp, '· NP completa:', expectedNp);
   check(liveNp === expectedNp, 'la NP incremental coincide con la completa', { liveNp, expectedNp });
+
+  /* ---------------- Comprobaciones unitarias de dominio ---------------- */
+  const zones = powerZones(200);
+  check(zones.length === 7 && zones[0].max === 110 && zones[1].min === 111, 'zonas de potencia contiguas', zones.slice(0, 2));
+
+  const gearList = buildGears({ count: 24, chainring: 50, smallestCog: 11, largestCog: 34, wheelCircumference: 2.105 });
+  check(gearList[0].development < gearList[23].development, 'marchas de blanda a dura');
+
+  const demoWorkout: Workout = {
+    id: 'smoke-workout',
+    name: 'Smoke Workout',
+    description: '',
+    builtin: false,
+    createdAt: 0,
+    blocks: [
+      { id: 'a', type: 'warmup', duration: 60, targetMode: 'ftp', targetValue: 50 },
+      { id: 'b', type: 'interval', duration: 60, targetMode: 'ftp', targetValue: 100 },
+    ],
+  };
+  const steps = workoutSteps(demoWorkout);
+  check(steps.length === 2 && stepAtTime(demoWorkout, 90)?.step.blockIndex === 1, 'motor de entrenamiento por tiempo');
+
+  const medals = evaluateAchievements([{ ...session, id: 'medal', distance: 120000 }], [], { weightKg: 70 });
+  check(medals.find(m => m.id === 'first-100km')?.unlockedAt !== undefined, 'logro de 100 km desbloqueado');
 
   const mrc = parseErgMrc(
     `[COURSE HEADER]\nDESCRIPTION = Smoke MRC\nMINUTES PERCENT\n[END COURSE HEADER]\n[COURSE DATA]\n0.00 50\n2.00 70\n4.00 60`,

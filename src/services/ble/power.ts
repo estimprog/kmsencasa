@@ -14,6 +14,20 @@ let cscLastCrankTime: number | null = null;
 let cscLastWheelRevs: number | null = null;
 let cscLastWheelTime: number | null = null;
 
+/** Reinicia los acumuladores de vueltas de biela al desconectar el potenciómetro. */
+export function resetPowerCadence(): void {
+  powerLastCrankRevs = null;
+  powerLastCrankTime = null;
+}
+
+/** Reinicia los acumuladores de rueda/biela al desconectar el sensor CSC. */
+export function resetCscCadence(): void {
+  cscLastCrankRevs = null;
+  cscLastCrankTime = null;
+  cscLastWheelRevs = null;
+  cscLastWheelTime = null;
+}
+
 export function parseCyclingPower(view: DataView): PowerReading {
   const flags = view.getUint16(0, true);
   const power = view.getInt16(2, true);

@@ -65,7 +65,7 @@ export function SensorStatusPills({
               'focus-ring touch-target relative flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium transition-colors',
               status.connected
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-slate-300',
+                : 'border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-slate-200',
               busy && 'border-accent/50 bg-accent/10 text-accent-soft',
               disabled && !busy && 'cursor-default opacity-70',
             )}

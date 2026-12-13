@@ -16,7 +16,7 @@ import {
   ftmsOpcodeLabel,
 } from './ftms';
 import { parseHeartRate } from './hr';
-import { parseCsc, parseCyclingPower } from './power';
+import { parseCsc, parseCyclingPower, resetCscCadence, resetPowerCadence } from './power';
 import { buttonCode, controllerCode, decodeControllerNotification, isZwiftDevice, ZWIFT_RIDE_ON } from './zwift';
 
 type NotifyListener = (ev: Event) => void;
@@ -37,6 +37,8 @@ class BleManager {
   private controlWaiters: Array<{ opcode: number; resolve: (ok: boolean) => void }> = [];
   private externalPower: number | null = null;
   private externalCadence: number | null = null;
+  /** Mandos conectados a la vez (izquierdo + derecho), por device.id. */
+  private controllerDevices = new Map<string, BluetoothDevice>();
   /** Canal de escritura de cada mando (por device.id), para RideOn/keepalive. */
   private controllerWrites = new Map<string, BluetoothRemoteGATTCharacteristic>();
   /** Último estado de botones de cada mando, para emitir sólo pulsaciones nuevas. */
@@ -102,7 +104,15 @@ class BleManager {
       if (kind === 'controller') {
         this.controllerWrites.delete(device.id);
         this.controllerPressed.delete(device.id);
+        this.controllerDevices.delete(device.id);
+        const remaining = [...this.controllerDevices.values()];
+        if (remaining.length) this.devices.set('controller', remaining[0]);
+        this.emitStatus('controller', remaining.length > 0, remaining[0]?.name ?? undefined);
+        this.log(`Mando desconectado${remaining.length ? ` · quedan ${remaining.length}` : ''}`, 'warn');
+        return;
       }
+      if (kind === 'power') resetPowerCadence();
+      if (kind === 'cadence') resetCscCadence();
       this.emitStatus(kind, false);
       this.log(`${SENSOR_LABELS[kind]} desconectado`, 'warn');
     });
@@ -443,6 +453,7 @@ class BleManager {
       if (subscribed === 0) throw new Error('El dispositivo no tiene notificaciones utilizables.');
       const write = writeChar ?? fallbackWrite;
       if (write) this.controllerWrites.set(device.id, write);
+      this.controllerDevices.set(device.id, device);
       this.devices.set('controller', device);
       this.wireDisconnect('controller', device);
       this.emitStatus('controller', true, device.name ?? 'Mando BLE');
@@ -516,6 +527,22 @@ class BleManager {
   /* ---------------------------------------------------------------- */
 
   disconnect(kind: SensorKind): void {
+    if (kind === 'controller') {
+      // Un mando nunca debe dejar huérfano al otro.
+      for (const controller of this.controllerDevices.values()) {
+        try {
+          controller.gatt?.disconnect();
+        } catch {
+          /* ignorado */
+        }
+      }
+      this.controllerDevices.clear();
+      this.controllerWrites.clear();
+      this.controllerPressed.clear();
+      this.devices.delete('controller');
+      this.emitStatus('controller', false);
+      return;
+    }
     const device = this.devices.get(kind);
     try {
       device?.gatt?.disconnect();
@@ -530,10 +557,6 @@ class BleManager {
     }
     if (kind === 'power') this.externalPower = null;
     if (kind === 'cadence') this.externalCadence = null;
-    if (kind === 'controller' && device) {
-      this.controllerWrites.delete(device.id);
-      this.controllerPressed.delete(device.id);
-    }
     this.emitStatus(kind, false);
   }
 

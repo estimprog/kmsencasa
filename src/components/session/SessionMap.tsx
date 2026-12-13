@@ -3,21 +3,23 @@ import L from 'leaflet';
 import { Crosshair } from 'lucide-react';
 import type { RouteData } from '@/types';
 import { positionAtDistance } from '@/lib/geo';
-import { mapTileConfig } from '@/config/env';
 import { cn } from '@/lib/utils';
+import { tileConfigFor, type SessionMapLayer } from '@/lib/mapLayers';
 
-/** Mapa Leaflet con teselas oscuras, trazado de ruta, ciclista y fantasma. */
+/** Mapa Leaflet con teselas intercambiables, trazado de ruta, ciclista y fantasma. */
 export function SessionMap({
   route,
   distance,
   ghostDistance,
   zoom,
+  layer = 'dark',
   className,
 }: {
   route: RouteData;
   distance: number;
   ghostDistance?: number | null;
   zoom: number;
+  layer?: SessionMapLayer;
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -36,13 +38,6 @@ export function SessionMap({
     const container = containerRef.current;
     if (!container) return;
     const map = L.map(container, { zoomControl: true, attributionControl: true }).setView([route.points[0]?.lat ?? 0, route.points[0]?.lng ?? 0], zoom);
-    const tiles = mapTileConfig();
-    L.tileLayer(tiles.url, {
-      attribution: tiles.attribution,
-      subdomains: tiles.subdomains,
-      className: tiles.className,
-      maxZoom: 20,
-    }).addTo(map);
     const latlngs = route.points.map(p => [p.lat, p.lng] as L.LatLngTuple);
     if (latlngs.length > 1) {
       L.polyline(latlngs, { color: '#22d3ee', weight: 3, opacity: 0.85 }).addTo(map);
@@ -90,6 +85,30 @@ export function SessionMap({
     // La ruta identifica el mapa: se reconstruye sólo si cambia.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.id]);
+
+  // Capa de teselas intercambiable sin recrear el mapa.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const cfg = tileConfigFor(layer);
+    const tiles = L.tileLayer(cfg.url, {
+      attribution: cfg.attribution,
+      subdomains: cfg.subdomains,
+      className: cfg.className,
+      maxZoom: 20,
+    }).addTo(map);
+    return () => {
+      // Se retira en diferido: quitar teselas en mitad de una animación de
+      // zoom/desplazamiento hacía que Leaflet lanzara un error interno.
+      window.setTimeout(() => {
+        try {
+          map.removeLayer(tiles);
+        } catch {
+          /* el mapa ya se destruyó */
+        }
+      }, 1000);
+    };
+  }, [layer, route.id]);
 
   useEffect(() => {
     const map = mapRef.current;

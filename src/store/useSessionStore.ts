@@ -15,9 +15,11 @@ import { clamp } from '@/lib/utils';
 import { buildGears, gearAtIndex } from '@/lib/gears';
 import { useSettingsStore } from './useSettingsStore';
 import { useProfileStore } from './useProfileStore';
+import { useLibraryStore } from './useLibraryStore';
 import { blockTargetWatts, stepAtTime, workoutDuration, workoutSteps } from '@/data/workouts';
+import type { SavedSession } from '@/services/session/recovery';
 
-export type SessionView = 'hud' | 'map' | 'profile' | 'video';
+export type SessionView = 'all' | 'hud' | 'map' | 'profile' | 'video';
 
 export interface StartSessionArgs {
   mode: SessionMode;
@@ -96,6 +98,8 @@ interface SessionState {
   summary: SessionRecord | null;
 
   startSession: (args: StartSessionArgs) => void;
+  /** Reanuda una sesión guardada tras una recarga; false si la ruta/entreno ya no existe. */
+  resumeSession: (saved: SavedSession) => boolean;
   togglePause: () => void;
   setPaused: (paused: boolean) => void;
   finishSession: (summary: SessionRecord) => void;
@@ -118,7 +122,19 @@ interface SessionState {
   setFanOn: (on: boolean) => void;
 }
 
-const VIEWS: SessionView[] = ['hud', 'map', 'profile', 'video'];
+const VIEWS: SessionView[] = ['all', 'hud', 'map', 'profile', 'video'];
+const SESSION_VIEW_KEY = 'kmsencasa_session_view';
+
+/** Última vista usada (preferencia de UI, no viaja en backups). */
+function savedView(fallback: SessionView): SessionView {
+  try {
+    const saved = localStorage.getItem(SESSION_VIEW_KEY) as SessionView | null;
+    if (saved && VIEWS.includes(saved)) return saved;
+  } catch {
+    /* sin localStorage */
+  }
+  return fallback;
+}
 
 function gearSnapshot(index: number) {
   const gears = buildGears(useSettingsStore.getState().settings.gears);
@@ -247,7 +263,11 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       avgCadence: 0,
       lap: 1,
       lapStarts: [0],
-      view: args.mode === 'route' ? 'map' : 'hud',
+      // Respeta la última vista elegida; All sin ruta no tiene mapa, así que cae a HUD.
+      view: (() => {
+        const preferred = savedView(args.mode === 'route' ? 'map' : 'hud');
+        return preferred === 'all' && !args.route ? 'hud' : preferred;
+      })(),
       mapZoom: 15,
       ghost: args.ghost ?? null,
       ghostTime: args.ghost ? 0 : null,
@@ -259,6 +279,94 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       preview: null,
       summary: null,
     });
+  },
+
+  resumeSession: saved => {
+    const library = useLibraryStore.getState();
+    const route = saved.routeId ? library.routes.find(r => r.id === saved.routeId) : undefined;
+    const workout = saved.workoutId ? library.workouts.find(w => w.id === saved.workoutId) : undefined;
+    if ((saved.routeId && !route) || (saved.workoutId && !workout)) return false;
+    const ghost = route ? library.ghostForRoute(route.id) : undefined;
+
+    // Se recalculan acumuladores y NP incremental desde las muestras guardadas.
+    const samples = saved.samples;
+    let powerSum = 0;
+    let hrSum = 0;
+    let hrCount = 0;
+    let cadenceSum = 0;
+    let cadenceCount = 0;
+    let maxPower = 0;
+    let maxHr = 0;
+    let windowSum = 0;
+    let sum4 = 0;
+    const trace: number[] = [];
+    for (let i = 0; i < samples.length; i++) {
+      const sample = samples[i];
+      powerSum += sample.power;
+      hrSum += sample.hr;
+      if (sample.hr > 0) hrCount++;
+      cadenceSum += sample.cadence;
+      if (sample.cadence > 0) cadenceCount++;
+      maxPower = Math.max(maxPower, sample.power);
+      maxHr = Math.max(maxHr, sample.hr);
+      windowSum += sample.power;
+      if (i >= 30) windowSum -= samples[i - 30].power;
+      sum4 += (windowSum / Math.min(i + 1, 30)) ** 4;
+      if (trace.length >= 300) trace.shift();
+      trace.push(sample.power);
+    }
+
+    const gears = buildGears(useSettingsStore.getState().settings.gears);
+    const gear = gearAtIndex(gears, saved.gearIndex);
+    set({
+      active: true,
+      paused: true,
+      finished: false,
+      mode: saved.mode,
+      startedAt: saved.startedAt,
+      elapsed: saved.elapsed,
+      distance: saved.distance,
+      speed: saved.speed,
+      power: saved.power,
+      smoothedPower: saved.power,
+      heartRate: saved.heartRate,
+      cadence: saved.cadence,
+      grade: saved.grade,
+      route: route ?? null,
+      workout: workout ?? null,
+      ghost: ghost ?? null,
+      ghostTime: ghost ? 0 : null,
+      ghostDistance: ghost ? 0 : null,
+      ghostDelta: null,
+      gearIndex: gear.index,
+      gearCount: gears.length,
+      gearDevelopment: gear.development,
+      gearRatio: gear.ratio,
+      controlMode: saved.controlMode,
+      targetPower: saved.targetPower,
+      resistance: saved.resistance,
+      manualGrade: saved.manualGrade,
+      workoutAdvance: saved.workoutAdvance,
+      lap: saved.lap,
+      lapStarts: saved.lapStarts,
+      samples,
+      powerTrace: trace,
+      npWindowSum: windowSum,
+      npSum4: sum4,
+      powerSum,
+      hrSum,
+      hrCount,
+      cadenceSum,
+      cadenceCount,
+      avgPower: samples.length ? Math.round(powerSum / samples.length) : 0,
+      maxPower,
+      avgHr: hrCount ? Math.round(hrSum / hrCount) : 0,
+      maxHr,
+      avgCadence: cadenceCount ? Math.round(cadenceSum / cadenceCount) : 0,
+      normalizedPower: samples.length ? Math.round((sum4 / samples.length) ** 0.25) : 0,
+      summary: null,
+    });
+    return true;
   },
 
   togglePause: () => set({ paused: !get().paused }),
@@ -305,7 +413,14 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
 
   setManualGrade: grade => set({ manualGrade: clamp(Math.round(grade * 10) / 10, -10, 20) }),
 
-  setView: view => set({ view }),
+  setView: view => {
+    set({ view });
+    try {
+      localStorage.setItem(SESSION_VIEW_KEY, view);
+    } catch {
+      /* sin localStorage */
+    }
+  },
 
   cycleView: () => {
     const idx = VIEWS.indexOf(get().view);

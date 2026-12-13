@@ -3,7 +3,7 @@ import { Mountain, Route, Timer, TrendingDown, TrendingUp } from 'lucide-react';
 import { ElevationSparkline } from '@/components/charts/Sparklines';
 import { useSessionStore } from '@/store/useSessionStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
-import { formatDistance, formatDuration } from '@/lib/utils';
+import { formatDistance, formatDuration, formatSpeed } from '@/lib/utils';
 import { formatGrade, gradeColor, gradeLabel } from '@/lib/grade';
 import { ProgressBar } from '@/components/ui';
 
@@ -13,6 +13,8 @@ export function RoutePreviewPanel() {
   const distance = useSessionStore(s => s.distance);
   const preview = useSessionStore(s => s.preview);
   const speed = useSessionStore(s => s.speed);
+  const power = useSessionStore(s => s.power);
+  const cadence = useSessionStore(s => s.cadence);
   const units = useSettingsStore(s => s.settings.units);
 
   // Los hooks SIEMPRE van antes de cualquier return condicional.
@@ -90,7 +92,30 @@ export function RoutePreviewPanel() {
             {Number.isFinite(preview.etaSec) ? formatDuration(preview.etaSec) : '--'}
           </div>
           <div className="flex items-center gap-1 text-[10px] text-slate-500">
-            <Timer size={10} /> a {speed.toFixed(1)} km/h
+            <Timer size={10} /> a {formatSpeed(speed, units)}
+          </div>
+        </div>
+      </div>
+
+      {/* En vivo: en las vistas Mapa/Perfil no hay HUD completo, así que estos
+          valores se muestran también aquí. */}
+      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-cockpit-700/60 pt-2">
+        <div>
+          <div className="label">Velocidad</div>
+          <div className="numeric text-lg font-semibold text-slate-200">{formatSpeed(speed, units)}</div>
+        </div>
+        <div>
+          <div className="label">Potencia</div>
+          <div className="numeric text-lg font-semibold text-slate-200">
+            {power}
+            <span className="ml-1 text-[10px] font-medium text-slate-500">W</span>
+          </div>
+        </div>
+        <div>
+          <div className="label">Cadencia</div>
+          <div className="numeric text-lg font-semibold text-slate-200">
+            {cadence || '--'}
+            <span className="ml-1 text-[10px] font-medium text-slate-500">rpm</span>
           </div>
         </div>
       </div>

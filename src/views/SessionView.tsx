@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bike } from 'lucide-react';
 import { Button, EmptyState, Modal } from '@/components/ui';
 import { SessionTopBar } from '@/components/session/SessionTopBar';
 import { SessionHud } from '@/components/session/Telemetry';
 import { SessionMap } from '@/components/session/SessionMap';
+import type { SessionMapLayer } from '@/lib/mapLayers';
 import { ElevationProfile } from '@/components/session/ElevationProfile';
 import { RoutePreviewPanel } from '@/components/session/RoutePreviewPanel';
 import { WorkoutPanel } from '@/components/session/WorkoutPanel';
 import { GearPanel } from '@/components/session/GearPanel';
 import { GhostIndicator } from '@/components/session/GhostIndicator';
 import { SessionControls } from '@/components/session/SessionControls';
+import { SessionLiveOverlay } from '@/components/session/SessionLiveOverlay';
+import { ResumeSessionPrompt } from '@/components/session/ResumeSessionPrompt';
 import { SessionMobileBar } from '@/components/session/SessionMobileBar';
 import { VideoSync } from '@/components/session/VideoSync';
+import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/store/useSessionStore';
 import { useAppStore } from '@/store/useAppStore';
 import { actionFromKeyboard, CONTROLLER_ACTIONS } from '@/services/ble/zwift';
@@ -30,6 +34,28 @@ export function SessionView() {
   const applyButtonAction = useSessionStore(s => s.applyButtonAction);
   const setAppView = useAppStore(s => s.setView);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [immersive, setImmersive] = useState(false);
+  const [mapLayer, setMapLayer] = useState<SessionMapLayer>('dark');
+  const [overlayDimmed, setOverlayDimmed] = useState(false);
+  const dimTimer = useRef<number | null>(null);
+
+  // El modo inmersivo sólo tiene sentido en All (mapa a pantalla completa).
+  useEffect(() => {
+    if (view !== 'all') setImmersive(false);
+  }, [view]);
+
+  useEffect(
+    () => () => {
+      if (dimTimer.current !== null) window.clearTimeout(dimTimer.current);
+    },
+    [],
+  );
+
+  const dimOverlay = () => {
+    setOverlayDimmed(true);
+    if (dimTimer.current !== null) window.clearTimeout(dimTimer.current);
+    dimTimer.current = window.setTimeout(() => setOverlayDimmed(false), 5000);
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -60,6 +86,8 @@ export function SessionView() {
     const summary = useSessionStore.getState().summary;
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
+        {/* Tras recargar en #/session: ofrece reanudar lo que quedó a medias. */}
+        <ResumeSessionPrompt />
         <EmptyState
           icon={<Bike size={28} />}
           title={finished ? 'Sesión terminada' : 'No hay ninguna sesión activa'}
@@ -80,9 +108,44 @@ export function SessionView() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <SessionTopBar />
-      <div className="grid min-h-0 flex-1 gap-2 overflow-y-auto p-2 pb-20 lg:grid-cols-[minmax(0,1fr)_370px] lg:overflow-hidden lg:pb-2">
-        <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:overflow-y-auto lg:pr-1">
+      {immersive ? null : <SessionTopBar />}
+      <div
+        className={cn(
+          'grid min-h-0 flex-1 gap-2 overflow-y-auto p-2 pb-20 lg:overflow-hidden lg:pb-2',
+          view === 'all' ? 'lg:grid-cols-1' : 'lg:grid-cols-[minmax(0,1fr)_370px]',
+        )}
+      >
+        <div className={cn('flex min-h-0 min-w-0 flex-col gap-2 lg:pr-1', view === 'all' ? 'lg:overflow-hidden' : 'lg:overflow-y-auto')}>
+          {view === 'all' ? (
+            route ? (
+              <div
+                onPointerDown={dimOverlay}
+                className={cn(
+                  'relative min-h-[380px] overflow-hidden rounded-2xl border border-cockpit-700/60 bg-cockpit-900 lg:h-auto lg:min-h-0 lg:flex-1',
+                  immersive ? 'h-[calc(100dvh-4rem)]' : 'h-[60dvh]',
+                )}
+              >
+                <SessionMap
+                  route={route}
+                  distance={distance}
+                  ghostDistance={ghostDistance}
+                  zoom={mapZoom}
+                  layer={mapLayer}
+                />
+                <SessionLiveOverlay
+                  immersive={immersive}
+                  onToggleImmersive={() => setImmersive(v => !v)}
+                  mapLayer={mapLayer}
+                  onChangeLayer={setMapLayer}
+                  dimmed={overlayDimmed}
+                />
+              </div>
+            ) : (
+              // Sin ruta no hay mapa: la vista All cae al HUD completo.
+              <SessionHud />
+            )
+          ) : null}
+
           {view === 'hud' ? <SessionHud /> : null}
 
           {view === 'map' ? (
@@ -120,15 +183,17 @@ export function SessionView() {
             </div>
           ) : null}
 
-          {view !== 'profile' && route ? <RoutePreviewPanel /> : null}
+          {view !== 'profile' && view !== 'all' && route ? <RoutePreviewPanel /> : null}
         </div>
 
-        <aside className="flex min-h-0 flex-col gap-2 lg:overflow-y-auto lg:pr-1">
-          <GearPanel />
-          <GhostIndicator />
-          {workout ? <WorkoutPanel /> : null}
-          <SessionControls />
-        </aside>
+        {view !== 'all' ? (
+          <aside className="flex min-h-0 flex-col gap-2 lg:overflow-y-auto lg:pr-1">
+            <GearPanel />
+            <GhostIndicator />
+            {workout ? <WorkoutPanel /> : null}
+            <SessionControls />
+          </aside>
+        ) : null}
       </div>
       <SessionMobileBar />
       <Modal

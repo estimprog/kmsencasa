@@ -11,7 +11,7 @@ import type {
 
 interface KmsDB extends DBSchema {
   kv: {
-    key: 'profile' | 'settings' | 'missedWorkout' | 'builtinWorkoutVersion';
+    key: 'profile' | 'settings' | 'missedWorkout' | 'builtinWorkoutVersion' | 'activeSession';
     value: unknown;
   };
   profiles: { key: string; value: LocalProfile };
@@ -62,14 +62,21 @@ export function getDb(): Promise<IDBPDatabase<KmsDB>> {
   return dbPromise;
 }
 
-export async function kvGet<T>(key: 'profile' | 'settings' | 'builtinWorkoutVersion'): Promise<T | undefined> {
+export type KvKey = 'profile' | 'settings' | 'builtinWorkoutVersion' | 'activeSession';
+
+export async function kvGet<T>(key: KvKey): Promise<T | undefined> {
   const db = await getDb();
   return (await db.get('kv', key)) as T | undefined;
 }
 
-export async function kvSet(key: 'profile' | 'settings' | 'builtinWorkoutVersion', value: unknown): Promise<void> {
+export async function kvSet(key: KvKey, value: unknown): Promise<void> {
   const db = await getDb();
   await db.put('kv', value, key);
+}
+
+export async function kvDelete(key: KvKey): Promise<void> {
+  const db = await getDb();
+  await db.delete('kv', key);
 }
 
 /* ------------------------------------------------------------------ */

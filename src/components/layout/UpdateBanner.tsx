@@ -36,7 +36,7 @@ export function UpdateBanner() {
           <button
             onClick={() => setDismissed(true)}
             aria-label="Posponer actualización"
-            className="touch-target rounded-lg p-1.5 text-slate-500 hover:bg-cockpit-800 hover:text-slate-300"
+            className="touch-target rounded-lg p-1.5 text-slate-400 hover:bg-cockpit-800 hover:text-slate-200"
           >
             <X size={14} />
           </button>

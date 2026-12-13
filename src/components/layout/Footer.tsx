@@ -19,7 +19,7 @@ export function Footer() {
 
   return (
     <footer className="mt-auto border-t border-cockpit-700/50 px-4 py-5 md:px-8">
-      <div className="flex flex-col gap-3 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-medium text-slate-400">
             © {new Date().getFullYear()} {APP.developer} · {APP.name}

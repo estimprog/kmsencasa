@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#070a0f" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!--
+      CSP en meta: el hosting es estático y no permite cabeceras. Se mantiene
+      permisiva con las integraciones reales (AdSense, Google Identity, YouTube,
+      teselas) pero bloquea objetos, frames externos no listados y `base-uri`.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://accounts.google.com https://www.google.com https://www.youtube.com https://adservice.google.com https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: ws: wss:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
     <meta
       name="description"
       content="KmsEnCasa: simulador y controlador de rodillos interactivos de ciclismo. Rutas GPX/FIT/TCX, entrenamientos estructurados, sensores Bluetooth y análisis de sesión. 100% local y privado."

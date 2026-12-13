@@ -68,7 +68,7 @@ export function Sidebar() {
             aria-pressed={view === v}
             className={cn(
               'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] transition-colors',
-              view === v ? 'bg-accent/10 text-accent-soft' : 'text-slate-500 hover:bg-cockpit-800 hover:text-slate-300',
+              view === v ? 'bg-accent/10 text-accent-soft' : 'text-slate-400 hover:bg-cockpit-800 hover:text-slate-200',
             )}
           >
             <Icon size={15} /> {label}

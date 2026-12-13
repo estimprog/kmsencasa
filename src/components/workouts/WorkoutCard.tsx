@@ -47,7 +47,7 @@ export function WorkoutCard({
       >
         <WorkoutSparkline blocks={workout.blocks} ftp={ftp} height={56} />
       </button>
-      <div className="flex items-center gap-2 border-t border-cockpit-700/60 pt-2 text-[11px] text-slate-500">
+      <div className="flex items-center gap-2 border-t border-cockpit-700/60 pt-2 text-xs text-slate-400">
         <Clock size={12} /> {formatDuration(duration)}
         <span>·</span>
         <span>{workout.blocks.length} bloques</span>

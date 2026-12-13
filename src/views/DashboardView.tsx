@@ -77,7 +77,7 @@ export function DashboardView() {
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-4xl">
               Tus kilómetros, <span className="text-accent">en casa</span>.
             </h1>
-            <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-400">
+            <p className="mt-2 max-w-prose text-pretty text-sm leading-relaxed text-slate-400">
               Controla tu rodillo interactivo, sube puertos reales, sigue entrenamientos estructurados y persigue a tu
               fantasma. Todo se guarda en tu navegador.
             </p>
@@ -217,7 +217,7 @@ export function DashboardView() {
             <SectionTitle hint="más recientes">Últimas sesiones</SectionTitle>
             <Card className="divide-y divide-cockpit-700/50 p-0">
               {sessions.length === 0 ? (
-                <p className="p-5 text-center text-xs text-slate-500">Todavía no hay sesiones. ¡Estrena el rodillo!</p>
+                <p className="p-5 text-center text-xs text-slate-400">Todavía no hay sesiones. ¡Estrena el rodillo!</p>
               ) : (
                 sessions.slice(0, 5).map(session => (
                   <button
@@ -265,9 +265,9 @@ export function DashboardView() {
                 </div>
                 <div>
                   <div className="numeric text-lg font-bold text-slate-100">
-                    {unlocked} <span className="text-xs font-medium text-slate-500">/ {ACHIEVEMENTS.length}</span>
+                    {unlocked} <span className="text-xs font-medium text-slate-400">/ {ACHIEVEMENTS.length}</span>
                   </div>
-                  <div className="text-[11px] text-slate-400">medallas desbloqueadas</div>
+                  <div className="text-xs text-slate-400">medallas desbloqueadas</div>
                 </div>
               </div>
               <ProgressBar value={unlocked} max={ACHIEVEMENTS.length} color="#eab308" label="Logros desbloqueados" />
@@ -277,7 +277,7 @@ export function DashboardView() {
                 ) : (
                   nextAchievements.map(({ def, state }) => (
                     <div key={def.id}>
-                      <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center justify-between text-xs">
                         <span className="text-slate-300">
                           {def.icon} {def.name}
                         </span>

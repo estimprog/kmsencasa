@@ -22,6 +22,7 @@ import { ghostDistanceAtTime, ghostTimeAtDistance } from '@/lib/ghost';
 import { cancelSpeech, countdownBeep, ensureAudio, speak } from '@/lib/audio';
 import { installWakeLockReacquire, releaseWakeLock, requestWakeLock } from '@/lib/wakeLock';
 import { blockTargetAt, blockTargetWatts, stepAtTime } from '@/data/workouts';
+import { clearActiveSession, saveActiveSession } from '@/services/session/recovery';
 import type { ControlMode, SessionLap, SessionRecord, TelemetrySample, WorkoutBlockType } from '@/types';
 
 interface EngineRefs {
@@ -39,6 +40,7 @@ interface EngineRefs {
   lastGearIndex: number;
   lastStepKey: string | null;
   lastBeepSecond: number;
+  lastSaveSecond: number;
   announced30: boolean;
   fanAboveSince: number | null;
   fanErrorShown: boolean;
@@ -64,6 +66,7 @@ function freshRefs(): EngineRefs {
     lastGearIndex: -1,
     lastStepKey: null,
     lastBeepSecond: -1,
+    lastSaveSecond: -1,
     announced30: false,
     fanAboveSince: null,
     fanErrorShown: false,
@@ -201,6 +204,8 @@ export function finalizeSession(completed: boolean): SessionRecord | null {
   };
 
   state.finishSession(summary);
+  // La sesión ya está guardada en el historial: no debe ofrecerse "reanudar".
+  void clearActiveSession().catch(() => undefined);
   void useLibraryStore
     .getState()
     .addSession(summary)
@@ -239,6 +244,7 @@ export function finalizeSession(completed: boolean): SessionRecord | null {
 export function useSessionEngine(): void {
   const refs = useRef<EngineRefs>(freshRefs());
   const active = useSessionStore(s => s.active);
+  const paused = useSessionStore(s => s.paused);
 
   // Refs limpios al empezar una sesión nueva.
   useEffect(() => {
@@ -271,6 +277,12 @@ export function useSessionEngine(): void {
       useSessionStore.getState().patchLive({ wakeLockActive: false });
     };
   }, [active]);
+
+  // Recuperación: guarda al pausar/reanudar y al empezar (por si se cierra).
+  useEffect(() => {
+    if (!active) return;
+    void saveActiveSession().catch(() => undefined);
+  }, [paused, active]);
 
   // Motor de la sesión: corre mientras haya una sesión activa, aunque el
   // usuario cambie de vista (el hook vive en <App />, no en la vista de sesión).
@@ -600,6 +612,12 @@ export function useSessionEngine(): void {
         useSessionStore.getState().markLap();
       }
 
+      // Autoguardado de recuperación cada 30 s (sobrevive a recargas/cierres).
+      if (wholeSecond > 0 && wholeSecond % 30 === 0 && wholeSecond !== r.lastSaveSecond) {
+        r.lastSaveSecond = wholeSecond;
+        void saveActiveSession().catch(() => undefined);
+      }
+
       useSessionStore.getState().patchLive({
         elapsed,
         distance,
@@ -647,7 +665,16 @@ export function useSessionEngine(): void {
       startFallback();
     }
 
+    // Al ocultar/cerrar la pestaña se guarda el estado más reciente.
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') void saveActiveSession().catch(() => undefined);
+    };
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onHide);
+
     return () => {
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onHide);
       if (worker) {
         worker.postMessage({ type: 'stop' });
         worker.terminate();
