@@ -7,18 +7,24 @@ import { blockTargetEndWatts, blockTargetWatts, workoutDuration, workoutSteps } 
 import { formatDuration } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { BLOCK_COLORS } from '@/lib/colors';
+import { useI18n, type MessageKey } from '@/i18n';
 
-const TYPE_NAMES: Record<string, string> = {
-  warmup: 'Calentamiento',
-  interval: 'Intervalo',
-  recovery: 'Recuperación',
-  ramp: 'Rampa',
-  cooldown: 'Enfriamiento',
-  steady: 'Constante',
+const TYPE_NAME_KEYS: Record<string, MessageKey> = {
+  warmup: 'block.warmup',
+  interval: 'block.interval',
+  recovery: 'block.recovery',
+  ramp: 'block.ramp',
+  cooldown: 'block.cooldown',
+  steady: 'block.steady',
 };
 
 /** Panel del bloque actual del entrenamiento estructurado. */
 export function WorkoutPanel() {
+  const { t } = useI18n();
+  const typeName = (type: string) => {
+    const key = TYPE_NAME_KEYS[type];
+    return key ? t(key) : type;
+  };
   const workout = useSessionStore(s => s.workout);
   const currentStepIndex = useSessionStore(s => s.currentStepIndex);
   const stepRemaining = useSessionStore(s => s.stepRemaining);
@@ -41,7 +47,7 @@ export function WorkoutPanel() {
     <div className="panel flex min-h-0 flex-col p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="label">Entrenamiento</div>
+          <div className="label">{t('workout.title')}</div>
           <p className="truncate text-xs font-medium text-slate-200">{workout.name}</p>
         </div>
         <span className="shrink-0 font-mono text-[0.625rem] text-slate-500">
@@ -62,26 +68,26 @@ export function WorkoutPanel() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="text-[0.625rem] uppercase tracking-wider text-slate-500">
-                Bloque {currentStepIndex + 1} / {steps.length}
+                {t('workout.block', { n: currentStepIndex + 1, total: steps.length })}
               </div>
               <div className="text-sm font-semibold text-slate-100">
-                {current.block.label ?? TYPE_NAMES[current.block.type]}
+                {current.block.label ?? typeName(current.block.type)}
               </div>
             </div>
             <span
               className="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold"
               style={{ background: `${BLOCK_COLORS[current.block.type]}22`, color: BLOCK_COLORS[current.block.type] }}
             >
-              {TYPE_NAMES[current.block.type]}
+              {typeName(current.block.type)}
             </span>
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2 text-center">
             <div>
-              <div className="label">{current.block.freeEffort ? 'Esfuerzo libre' : 'Objetivo'}</div>
+              <div className="label">{current.block.freeEffort ? t('workout.freeEffort') : t('workout.target')}</div>
               {current.block.freeEffort ? (
                 <>
-                  <div className="numeric text-xl font-bold text-violet-300">LIBRE</div>
-                  <div className="text-[0.625rem] text-slate-500">referencia {stepTarget} W · ERG off</div>
+                  <div className="numeric text-xl font-bold text-violet-300">{t('workout.free')}</div>
+                  <div className="text-[0.625rem] text-slate-500">{t('workout.freeRef', { w: stepTarget })}</div>
                 </>
               ) : (
                 <>
@@ -95,29 +101,32 @@ export function WorkoutPanel() {
                     ) : null}
                   </div>
                   <div className="text-[0.625rem] text-slate-500">
-                    {Math.round((stepTarget / Math.max(1, ftp)) * 100)}% FTP
+                    {t('workout.percentFtp', { pct: Math.round((stepTarget / Math.max(1, ftp)) * 100) })}
                   </div>
                 </>
               )}
             </div>
             <div>
-              <div className="label">Restante</div>
+              <div className="label">{t('workout.remaining')}</div>
               <div className="numeric text-xl font-bold text-slate-100">{formatDuration(stepRemaining)}</div>
-              <div className="text-[0.625rem] text-slate-500">del bloque</div>
+              <div className="text-[0.625rem] text-slate-500">{t('workout.ofBlock')}</div>
             </div>
             <div>
-              <div className="label">Cadencia</div>
+              <div className="label">{t('session.cadence')}</div>
               <div className="numeric text-xl font-bold text-slate-100">{stepCadence ?? '--'}</div>
-              <div className="text-[0.625rem] text-slate-500">rpm objetivo</div>
+              <div className="text-[0.625rem] text-slate-500">{t('workout.cadenceTarget')}</div>
             </div>
           </div>
           {next ? (
             <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[0.625rem] text-slate-500">
               <span>
-                Siguiente: {next.block.label ?? TYPE_NAMES[next.block.type]} · {blockTargetWatts(next.block, ftp)} W
+                {t('workout.next', {
+                  label: next.block.label ?? typeName(next.block.type),
+                  w: blockTargetWatts(next.block, ftp),
+                })}
               </span>
               <button onClick={skipInterval} className="flex items-center gap-1 text-accent hover:underline">
-                <SkipForward size={11} /> Saltar
+                <SkipForward size={11} /> {t('workout.skip')}
               </button>
             </div>
           ) : null}
@@ -144,7 +153,7 @@ export function WorkoutPanel() {
                 <span className="w-10 shrink-0 font-mono text-[0.625rem] text-slate-600">
                   {formatDuration(step.startSec)}
                 </span>
-                <span className="flex-1 truncate">{step.block.label ?? TYPE_NAMES[step.block.type]}</span>
+                <span className="flex-1 truncate">{step.block.label ?? typeName(step.block.type)}</span>
                 <span className="shrink-0 font-mono text-[0.625rem]">{blockTargetWatts(step.block, ftp)} W</span>
               </li>
             );
@@ -154,7 +163,7 @@ export function WorkoutPanel() {
       <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[0.625rem] text-slate-500">
         <span className="flex items-center gap-1">
           {voiceEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
-          {voiceEnabled ? 'Avisos por voz activados' : 'Avisos por voz desactivados'}
+          {voiceEnabled ? t('workout.voiceOn') : t('workout.voiceOff')}
         </span>
         <span>{Math.round((workoutTime / total) * 100)}%</span>
       </div>

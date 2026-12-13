@@ -8,6 +8,8 @@ import { formatDistance, formatDuration, formatSpeed } from '@/lib/utils';
 import { ElevationSparkline } from '@/components/charts/Sparklines';
 import { ProgressBar } from '@/components/ui';
 import { SESSION_MAP_LAYERS, type SessionMapLayer } from '@/lib/mapLayers';
+import { useI18n } from '@/i18n';
+import { labelKey } from '@/i18n/labels';
 import { cn } from '@/lib/utils';
 
 function Stat({ label, value, unit, color }: { label: string; value: string | number; unit?: string; color?: string }) {
@@ -47,6 +49,11 @@ export function SessionLiveOverlay({
   onChangeLayer: (layer: SessionMapLayer) => void;
   dimmed: boolean;
 }) {
+  const { t } = useI18n();
+  const zoneText = (name: string) => {
+    const key = labelKey(name);
+    return key ? t(key) : name;
+  };
   const power = useSessionStore(s => s.power);
   const speed = useSessionStore(s => s.speed);
   const cadence = useSessionStore(s => s.cadence);
@@ -109,10 +116,7 @@ export function SessionLiveOverlay({
       aria-label="Datos de la sesión sobre el mapa"
       className="pointer-events-none absolute inset-0 z-[1100] flex flex-col justify-between p-2.5 sm:p-3"
     >
-      <p className="sr-only">
-        Datos en vivo superpuestos al mapa. No se anuncian automáticamente; los botones permiten pausar, cambiar de
-        marcha, marcar vuelta, ajustar el zoom y cambiar la capa del mapa.
-      </p>
+      <p className="sr-only">{t('overlay.srSummary')}</p>
 
       <div className="flex items-start justify-between gap-2">
         {/* Potencia con barra de zonas y marcador de FTP */}
@@ -132,8 +136,10 @@ export function SessionLiveOverlay({
           ) : (
             <>
               <div className="flex items-baseline justify-between gap-3">
-                <div className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-slate-400">Potencia</div>
-                <span className="text-[0.625rem] text-slate-400">{ftpPct}% FTP</span>
+                <div className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                  {t('session.power')}
+                </div>
+                <span className="text-[0.625rem] text-slate-400">{t('session.ftpPercent', { pct: ftpPct })}</span>
               </div>
               <div className="flex items-baseline gap-1.5">
                 <span className="numeric text-4xl font-bold leading-none text-slate-50">{power}</span>
@@ -144,9 +150,11 @@ export function SessionLiveOverlay({
                   className="rounded-full px-2 py-0.5 font-semibold"
                   style={{ background: `${powerZone.color}22`, color: powerZone.color }}
                 >
-                  Z{powerZone.zone} · {powerZone.name}
+                  Z{powerZone.zone} · {zoneText(powerZone.name)}
                 </span>
-                <span className="text-slate-400">{wkg.toFixed(2)} W/kg</span>
+                <span className="text-slate-400">
+                  {wkg.toFixed(2)} {t('session.wkg')}
+                </span>
               </div>
               <div
                 aria-hidden
@@ -201,10 +209,8 @@ export function SessionLiveOverlay({
             label="Progreso del bloque"
           />
           <div className="mt-1 flex justify-between text-[0.625rem] text-slate-500">
-            <span>Cadencia objetivo: {stepCadence ?? '--'} rpm</span>
-            <span>
-              Bloque {currentStepIndex + 1}/{workout.blocks.length}
-            </span>
+            <span>{t('overlay.cadenceTarget', { rpm: stepCadence ?? '--' })}</span>
+            <span>{t('overlay.block', { n: currentStepIndex + 1, total: workout.blocks.length })}</span>
           </div>
         </div>
       ) : null}
@@ -224,11 +230,12 @@ export function SessionLiveOverlay({
               <Ghost size={11} />
               <span>
                 {ghostDelta === null
-                  ? 'comparando…'
+                  ? t('overlay.comparing')
                   : `${ghostDelta <= 0 ? '−' : '+'}${Math.abs(ghostDelta).toFixed(1)} s`}
               </span>
               <span className="text-slate-400">
-                · {formatDuration(ghostTime ?? 0)} / {formatDuration(elapsed)} · récord {formatDuration(ghost.duration)}
+                · {formatDuration(ghostTime ?? 0)} / {formatDuration(elapsed)} · {t('overlay.record')}{' '}
+                {formatDuration(ghost.duration)}
               </span>
             </div>
           </div>
@@ -240,10 +247,10 @@ export function SessionLiveOverlay({
         >
           {!compact ? (
             <>
-              <Stat label="Cadencia" value={cadence || '--'} unit="rpm" />
-              <Stat label="Pulso" value={heartRate || '--'} unit="bpm" color={hrZone?.color} />
-              <Stat label="Pendiente" value={`${grade > 0 ? '+' : ''}${grade.toFixed(1)}`} unit="%" />
-              <Stat label="Marcha" value={`${gearIndex}/${gearCount}`} />
+              <Stat label={t('session.cadence')} value={cadence || '--'} unit="rpm" />
+              <Stat label={t('session.hr')} value={heartRate || '--'} unit="bpm" color={hrZone?.color} />
+              <Stat label={t('session.gradeShort')} value={`${grade > 0 ? '+' : ''}${grade.toFixed(1)}`} unit="%" />
+              <Stat label={t('session.gear')} value={`${gearIndex}/${gearCount}`} />
             </>
           ) : null}
           <div className="ml-auto flex items-center gap-1">
@@ -288,7 +295,7 @@ export function SessionLiveOverlay({
               onClick={() => setCompact(v => !v)}
               className={overlayButton}
               aria-pressed={compact}
-              aria-label={compact ? 'Mostrar todos los datos' : 'Mostrar sólo potencia, pulso y velocidad'}
+              aria-label={compact ? t('overlay.showAll') : t('overlay.minimal')}
             >
               <Layers size={14} />
             </button>
@@ -296,7 +303,7 @@ export function SessionLiveOverlay({
               <button
                 onClick={onToggleImmersive}
                 className={overlayButton}
-                aria-label={immersive ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                aria-label={immersive ? t('overlay.exitFullscreen') : t('overlay.fullscreen')}
               >
                 {immersive ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
               </button>
@@ -305,7 +312,7 @@ export function SessionLiveOverlay({
               <select
                 value={mapLayer}
                 onChange={e => onChangeLayer(e.target.value as SessionMapLayer)}
-                aria-label="Capa del mapa"
+                aria-label={t('overlay.mapLayer')}
                 className="touch-target h-8 rounded-lg border border-cockpit-600 bg-cockpit-800 px-1.5 text-[0.625rem] text-slate-200"
               >
                 {SESSION_MAP_LAYERS.map(layer => (
@@ -326,7 +333,7 @@ export function SessionLiveOverlay({
             )}
           >
             <div className="mb-1 flex items-center justify-between text-[0.625rem] text-slate-400">
-              <span>Perfil · próximos {Math.round(preview?.windowMeters ?? 0)} m</span>
+              <span>{t('preview.window', { m: Math.round(preview?.windowMeters ?? 0) })}</span>
               <span className="font-mono">
                 {Math.round(windowPoints[0]?.ele ?? 0)} → {Math.round(windowPoints[windowPoints.length - 1]?.ele ?? 0)}{' '}
                 m

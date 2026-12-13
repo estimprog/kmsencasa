@@ -3,9 +3,11 @@ import { useSessionStore } from '@/store/useSessionStore';
 import { formatGhostDelta } from '@/lib/ghost';
 import { formatDuration } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n';
 
 /** Comparativa en directo contra tu mejor marca (fantasma) en la ruta. */
 export function GhostIndicator() {
+  const { t } = useI18n();
   const ghost = useSessionStore(s => s.ghost);
   const delta = useSessionStore(s => s.ghostDelta);
   const ghostTime = useSessionStore(s => s.ghostTime);
@@ -20,8 +22,8 @@ export function GhostIndicator() {
       <div className="panel flex items-center gap-3 p-3">
         <Ghost size={18} className="text-slate-600" />
         <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-300">Sin fantasma</p>
-          <p className="truncate text-[0.625rem] text-slate-500">Completa la ruta para guardar tu mejor tiempo.</p>
+          <p className="text-xs font-medium text-slate-300">{t('ghost.none')}</p>
+          <p className="truncate text-[0.625rem] text-slate-500">{t('ghost.noneHint')}</p>
         </div>
       </div>
     );
@@ -50,7 +52,7 @@ export function GhostIndicator() {
           <Ghost size={18} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="label">Fantasma · mejor marca</div>
+          <div className="label">{t('ghost.title')}</div>
           <div
             className={cn(
               'numeric text-xl font-bold leading-tight',
@@ -59,14 +61,20 @@ export function GhostIndicator() {
           >
             {formatGhostDelta(delta)}
             <span className="ml-1 text-[0.625rem] font-medium text-slate-500">
-              {unknown ? 'comparando…' : ahead ? 'por delante' : 'por detrás'}
+              {unknown ? t('overlay.comparing') : ahead ? t('overlay.ahead') : t('overlay.behind')}
             </span>
           </div>
         </div>
         <div className="text-right text-[0.625rem] text-slate-500">
-          <div>Fantasma {ghostTime !== null ? formatDuration(ghostTime) : '--'}</div>
-          <div>Tú {formatDuration(elapsed)}</div>
-          <div>Récord {formatDuration(ghost.duration)}</div>
+          <div>
+            {t('ghost.ghost')} {ghostTime !== null ? formatDuration(ghostTime) : '--'}
+          </div>
+          <div>
+            {t('ghost.you')} {formatDuration(elapsed)}
+          </div>
+          <div>
+            {t('ghost.record')} {formatDuration(ghost.duration)}
+          </div>
         </div>
       </div>
     </div>

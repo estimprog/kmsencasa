@@ -22,17 +22,19 @@ import { bleManager } from '@/services/ble/manager';
 import { sendFanState } from '@/services/ble/fan';
 import { formatDistance, formatDuration } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import { useI18n, type MessageKey } from '@/i18n';
 
-const VIEW_TABS: Array<{ id: SessionViewMode; label: string; icon: typeof MapIcon }> = [
-  { id: 'all', label: 'All', icon: Layers },
-  { id: 'hud', label: 'HUD', icon: LayoutDashboard },
-  { id: 'map', label: 'Mapa', icon: MapIcon },
-  { id: 'profile', label: 'Perfil', icon: Mountain },
-  { id: 'video', label: 'Vídeo', icon: Clapperboard },
+const VIEW_TABS: Array<{ id: SessionViewMode; labelKey: MessageKey; icon: typeof MapIcon }> = [
+  { id: 'all', labelKey: 'session.tabAll', icon: Layers },
+  { id: 'hud', labelKey: 'session.tabHud', icon: LayoutDashboard },
+  { id: 'map', labelKey: 'session.tabMap', icon: MapIcon },
+  { id: 'profile', labelKey: 'session.tabProfile', icon: Mountain },
+  { id: 'video', labelKey: 'session.tabVideo', icon: Clapperboard },
 ];
 
 /** Barra superior de la sesión: título, tiempo, pausa, vistas y finalizar. */
 export function SessionTopBar() {
+  const { t } = useI18n();
   const route = useSessionStore(s => s.route);
   const workout = useSessionStore(s => s.workout);
   const mode = useSessionStore(s => s.mode);
@@ -48,8 +50,9 @@ export function SessionTopBar() {
   const [finishOpen, setFinishOpen] = useState(false);
   const [discardConfirm, setDiscardConfirm] = useState(false);
 
-  const title = route?.name ?? workout?.name ?? 'Sesión libre';
-  const modeLabel = mode === 'route' ? 'Ruta GPS' : mode === 'workout' ? 'Entrenamiento' : 'Libre';
+  const title = route?.name ?? workout?.name ?? t('preview.freeSession');
+  const modeLabel =
+    mode === 'route' ? t('session.modeRoute') : mode === 'workout' ? t('session.modeWorkout') : t('session.modeFree');
 
   const confirmDiscard = () => {
     setDiscardConfirm(false);
@@ -79,15 +82,15 @@ export function SessionTopBar() {
               <span
                 className={cn('h-1.5 w-1.5 rounded-full', paused ? 'bg-amber-400' : 'animate-pulse bg-emerald-400')}
               />
-              {paused ? 'Pausa' : 'En marcha'}
+              {paused ? t('session.paused') : t('session.running')}
             </span>
             <button
               onClick={togglePause}
               className="touch-target flex items-center gap-1 rounded-md border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 text-[0.625rem] text-slate-300 hover:border-accent/50 hover:text-white"
-              aria-label={paused ? 'Reanudar la sesión' : 'Pausar la sesión'}
+              aria-label={paused ? t('session.resume') : t('session.pause')}
             >
               {paused ? <Play size={10} /> : <Pause size={10} />}
-              {paused ? 'Reanudar' : 'Pausar'}
+              {paused ? t('session.resume') : t('session.pause')}
             </button>
           </div>
         </div>
@@ -107,7 +110,7 @@ export function SessionTopBar() {
                     : 'text-slate-500 hover:bg-cockpit-800 hover:text-slate-300',
                 )}
               >
-                <Icon size={13} /> {tab.label}
+                <Icon size={13} /> {t(tab.labelKey)}
               </button>
             );
           })}
@@ -118,16 +121,16 @@ export function SessionTopBar() {
           <button
             onClick={() => useAppStore.getState().openModal('sensors')}
             className="touch-target flex h-7 w-7 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-accent"
-            title="Sensores"
-            aria-label="Gestionar sensores"
+            title={t('session.sensors')}
+            aria-label={t('sensor.manage')}
           >
             <Radio size={12} />
           </button>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Button variant="danger" size="sm" onClick={() => setFinishOpen(true)} aria-label="Terminar sesión">
-            <Square size={13} /> <span className="hidden sm:inline">Terminar</span>
+          <Button variant="danger" size="sm" onClick={() => setFinishOpen(true)} aria-label={t('session.finishAria')}>
+            <Square size={13} /> <span className="hidden sm:inline">{t('session.finish')}</span>
           </Button>
         </div>
       </div>
@@ -138,22 +141,20 @@ export function SessionTopBar() {
           setFinishOpen(false);
           setDiscardConfirm(false);
         }}
-        title={discardConfirm ? 'Descartar la sesión' : 'Terminar sesión'}
-        subtitle={
-          discardConfirm
-            ? 'Se perderá la sesión en curso si no la guardas antes'
-            : '¿Qué quieres hacer con esta sesión?'
-        }
+        title={discardConfirm ? t('session.discardTitle') : t('session.finishTitle')}
+        subtitle={discardConfirm ? t('session.discardSubtitle') : t('session.finishQuestion')}
         size="sm"
       >
         {discardConfirm ? (
           <div className="space-y-2">
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
-              Vas a descartar <strong>{formatDuration(elapsed)}</strong> y{' '}
-              <strong>{formatDistance(distance, units)}</strong> sin guardarlos. No se puede deshacer.
+              {t('session.discardWarning', {
+                time: formatDuration(elapsed),
+                distance: formatDistance(distance, units),
+              })}
             </div>
             <Button variant="danger" className="w-full justify-start" onClick={confirmDiscard}>
-              <Square size={15} /> Sí, descartar
+              <Square size={15} /> {t('session.discardYes')}
             </Button>
             <div className="flex gap-2">
               <Button
@@ -165,10 +166,10 @@ export function SessionTopBar() {
                   finalizeSession(false);
                 }}
               >
-                <Flag size={14} /> Guardar y salir
+                <Flag size={14} /> {t('session.saveExit')}
               </Button>
               <Button variant="ghost" className="flex-1 justify-center" onClick={() => setDiscardConfirm(false)}>
-                Cancelar
+                {t('common.cancel')}
               </Button>
             </div>
           </div>
@@ -182,13 +183,13 @@ export function SessionTopBar() {
                 finalizeSession(false);
               }}
             >
-              <Flag size={15} /> Guardar y ver resumen
+              <Flag size={15} /> {t('session.saveSummary')}
             </Button>
             <Button variant="secondary" className="w-full justify-start" onClick={() => setFinishOpen(false)}>
-              <Play size={15} /> Seguir entrenando
+              <Play size={15} /> {t('session.keepGoing')}
             </Button>
             <Button variant="danger" className="w-full justify-start" onClick={() => setDiscardConfirm(true)}>
-              <Square size={15} /> Descartar sesión
+              <Square size={15} /> {t('session.discard')}
             </Button>
           </div>
         )}

@@ -4,9 +4,11 @@ import { useSessionStore } from '@/store/useSessionStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { gearLabel } from '@/lib/gears';
 import { buildGears, gearAtIndex } from '@/lib/gears';
+import { useI18n } from '@/i18n';
 
 /** Indicador visual de la marcha virtual actual (estilo Zwift Cog). */
 export function GearPanel() {
+  const { t } = useI18n();
   const gearIndex = useSessionStore(s => s.gearIndex);
   const gearCount = useSessionStore(s => s.gearCount);
   const gearDevelopment = useSessionStore(s => s.gearDevelopment);
@@ -18,7 +20,7 @@ export function GearPanel() {
     <div className="panel p-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
-          <Cog size={13} /> Marchas virtuales
+          <Cog size={13} /> {t('gear.title')}
         </div>
         <Badge tone="accent">1×{gearCount}</Badge>
       </div>
@@ -28,7 +30,7 @@ export function GearPanel() {
           onClick={() => shiftGear(-1)}
           disabled={gearIndex <= 1}
           className="flex h-12 w-12 items-center justify-center rounded-xl border border-cockpit-600 bg-cockpit-800 text-slate-300 transition-colors hover:border-accent/50 hover:text-white disabled:opacity-30"
-          aria-label="Bajar marcha"
+          aria-label={t('session.gearDown')}
         >
           <ChevronDown size={22} />
         </button>
@@ -43,7 +45,7 @@ export function GearPanel() {
           onClick={() => shiftGear(1)}
           disabled={gearIndex >= gearCount}
           className="flex h-12 w-12 items-center justify-center rounded-xl border border-cockpit-600 bg-cockpit-800 text-slate-300 transition-colors hover:border-accent/50 hover:text-white disabled:opacity-30"
-          aria-label="Subir marcha"
+          aria-label={t('session.gearUp')}
         >
           <ChevronUp size={22} />
         </button>
@@ -66,8 +68,10 @@ export function GearPanel() {
         })}
       </div>
       <div className="mt-2 flex justify-between font-mono text-[0.625rem] text-slate-500">
-        <span>{gearIndex <= gearCount / 2 ? 'Desarrollo corto' : 'Desarrollo largo'}</span>
-        <span>{gearDevelopment.toFixed(2)} m/vuelta</span>
+        <span>{gearIndex <= gearCount / 2 ? t('gear.short') : t('gear.long')}</span>
+        <span>
+          {gearDevelopment.toFixed(2)} {t('gear.perTurn')}
+        </span>
       </div>
     </div>
   );

@@ -7,6 +7,8 @@ import { useProfileStore } from '@/store/useProfileStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { zoneForHr, zoneForPower } from '@/lib/zones';
 import { formatDistance, formatDuration, formatSpeed } from '@/lib/utils';
+import { useI18n } from '@/i18n';
+import { labelKey } from '@/i18n/labels';
 
 function LivePowerSparkline({ powers, ftp }: { powers: number[]; ftp: number }) {
   const geometry = useMemo(() => {
@@ -37,6 +39,11 @@ function LivePowerSparkline({ powers, ftp }: { powers: number[]; ftp: number }) 
 
 /** Panel principal del HUD: potencia, pulso, cadencia, velocidad, distancia... */
 export function SessionHud() {
+  const { t } = useI18n();
+  const zoneText = (name: string) => {
+    const key = labelKey(name);
+    return key ? t(key) : name;
+  };
   const rawPower = useSessionStore(s => s.power);
   const smoothedPower = useSessionStore(s => s.smoothedPower);
   const avgPower = useSessionStore(s => s.avgPower);
@@ -72,7 +79,7 @@ export function SessionHud() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="label flex items-center gap-1.5">
-              <Zap size={12} /> Potencia
+              <Zap size={12} /> {t('session.power')}
             </div>
             <div className="numeric mt-1 text-7xl font-bold leading-none text-slate-50">
               {power}
@@ -83,15 +90,15 @@ export function SessionHud() {
                 className="rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold"
                 style={{ background: `${powerZone.color}22`, color: powerZone.color }}
               >
-                Z{powerZone.zone} · {powerZone.name}
+                Z{powerZone.zone} · {zoneText(powerZone.name)}
               </span>
               {simulatedPower ? (
-                <span className="text-[0.625rem] text-amber-300/80">Potencia simulada (sin sensores)</span>
+                <span className="text-[0.625rem] text-amber-300/80">{t('session.simulatedPower')}</span>
               ) : null}
             </div>
           </div>
           <div className="text-right">
-            <div className="label">W/kg</div>
+            <div className="label">{t('session.wkg')}</div>
             <div className="numeric text-3xl font-semibold text-slate-100">{wkg.toFixed(2)}</div>
             <div className="mt-1 text-[0.625rem] text-slate-500">FTP {profile.ftp} W</div>
           </div>
@@ -109,19 +116,19 @@ export function SessionHud() {
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-3 border-t border-cockpit-700/60 pt-3">
-          <Metric label="Media" value={avgPower} unit="W" size="sm" />
-          <Metric label="NP" value={np || '--'} unit={np ? 'W' : undefined} size="sm" />
-          <Metric label="Máx" value={maxPower} unit="W" size="sm" />
+          <Metric label={t('session.metricAvg')} value={avgPower} unit="W" size="sm" />
+          <Metric label={t('session.metricNp')} value={np || '--'} unit={np ? 'W' : undefined} size="sm" />
+          <Metric label={t('session.metricMax')} value={maxPower} unit="W" size="sm" />
         </div>
         <div className="mt-3 border-t border-cockpit-700/60 pt-2">
-          <div className="label mb-1">Últimos 5 minutos</div>
+          <div className="label mb-1">{t('session.last5')}</div>
           <LivePowerSparkline powers={powerTrace} ftp={profile.ftp} />
         </div>
       </div>
 
       <div className="panel p-3">
         <div className="label flex items-center gap-1.5">
-          <HeartPulse size={12} /> Pulso
+          <HeartPulse size={12} /> {t('session.hr')}
         </div>
         <div className="numeric mt-1 text-4xl font-semibold" style={{ color: hrZone?.color ?? '#e2e8f0' }}>
           {hr || '--'}
@@ -132,27 +139,32 @@ export function SessionHud() {
             className="mt-1 inline-block rounded-full px-2 py-0.5 text-[0.625rem] font-medium"
             style={{ background: `${hrZone.color}22`, color: hrZone.color }}
           >
-            Z{hrZone.zone} · {hrZone.name}
+            Z{hrZone.zone} · {zoneText(hrZone.name)}
           </span>
         ) : (
-          <p className="mt-1 text-[0.625rem] text-slate-500">Conecta un pulsómetro</p>
+          <p className="mt-1 text-[0.625rem] text-slate-500">{t('session.connectHr')}</p>
         )}
         <div className="mt-4 space-y-3 border-t border-cockpit-700/60 pt-3">
-          <Metric label="Cadencia" value={cadence || '--'} unit="rpm" size="sm" />
+          <Metric label={t('session.cadence')} value={cadence || '--'} unit="rpm" size="sm" />
         </div>
       </div>
 
       <div className="panel p-3">
         <div className="label flex items-center gap-1.5">
-          <Gauge size={12} /> Velocidad
+          <Gauge size={12} /> {t('session.speed')}
         </div>
         <div className="numeric mt-1 text-4xl font-semibold text-slate-100">
           {(units === 'imperial' ? speed * 0.621371 : speed).toFixed(1)}
           <span className="ml-1 text-sm text-slate-500">{units === 'imperial' ? 'mph' : 'km/h'}</span>
         </div>
         <div className="mt-4 space-y-3 border-t border-cockpit-700/60 pt-3">
-          <Metric label="Distancia" value={formatDistance(distance, units)} size="sm" />
-          <Metric label="Pendiente" value={`${grade > 0 ? '+' : ''}${grade.toFixed(1)}`} unit="%" size="sm" />
+          <Metric label={t('session.distance')} value={formatDistance(distance, units)} size="sm" />
+          <Metric
+            label={t('session.gradeShort')}
+            value={`${grade > 0 ? '+' : ''}${grade.toFixed(1)}`}
+            unit="%"
+            size="sm"
+          />
         </div>
         <div className="mt-3 flex items-center gap-2 border-t border-cockpit-700/60 pt-3 text-[0.6875rem] text-slate-500">
           <Timer size={12} /> {formatDuration(elapsed)}

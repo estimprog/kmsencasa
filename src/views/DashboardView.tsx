@@ -22,8 +22,10 @@ import { useSensorStore } from '@/store/useSensorStore';
 import { launchSession } from '@/hooks/useSessionEngine';
 import { ACHIEVEMENTS } from '@/data/achievements';
 import { formatDate, formatDistance, formatDuration } from '@/lib/utils';
+import { useI18n } from '@/i18n';
 
 export function DashboardView() {
+  const { t } = useI18n();
   const routes = useLibraryStore(s => s.routes);
   const workouts = useLibraryStore(s => s.workouts);
   const sessions = useLibraryStore(s => s.sessions);
@@ -55,9 +57,9 @@ export function DashboardView() {
   const suggested = workouts[0];
   // Guía de primer uso: sólo mientras falte algo básico.
   const firstSteps = [
-    { done: connectedSensors > 0, label: 'Conecta tu rodillo o sensores', action: () => openModal('sensors') },
-    { done: !!profile.configuredAt, label: 'Configura tu peso y FTP', action: () => setView('profile') },
-    { done: sessions.length > 0, label: 'Completa tu primera sesión', action: () => launchSession({ mode: 'free' }) },
+    { done: connectedSensors > 0, label: t('dash.stepSensors'), action: () => openModal('sensors') },
+    { done: !!profile.configuredAt, label: t('dash.stepProfile'), action: () => setView('profile') },
+    { done: sessions.length > 0, label: t('dash.stepSession'), action: () => launchSession({ mode: 'free' }) },
   ];
   const showFirstSteps = firstSteps.some(step => !step.done);
 
@@ -72,26 +74,21 @@ export function DashboardView() {
               <Badge tone="accent">
                 <Bike size={11} /> Cockpit indoor
               </Badge>
-              <span className="text-[0.6875rem] uppercase tracking-[0.2em] text-slate-400">
-                Sin anuncios mientras ruedas
-              </span>
+              <span className="text-[0.6875rem] uppercase tracking-[0.2em] text-slate-400">{t('dash.noAds')}</span>
             </div>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-4xl">
-              Tus kilómetros, <span className="text-accent">en casa</span>.
+              {t('dash.hero1')} <span className="text-accent">{t('dash.hero2')}</span>.
             </h1>
-            <p className="mt-2 max-w-prose text-pretty text-sm leading-relaxed text-slate-400">
-              Controla tu rodillo interactivo, sube puertos reales, sigue entrenamientos estructurados y persigue a tu
-              fantasma. Todo se guarda en tu navegador.
-            </p>
+            <p className="mt-2 max-w-prose text-pretty text-sm leading-relaxed text-slate-400">{t('dash.heroText')}</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button variant="primary" className="min-h-[48px]" onClick={() => launchSession({ mode: 'free' })}>
-                <Play size={16} /> Empezar a rodar
+                <Play size={16} /> {t('dash.startRiding')}
               </Button>
               <Button onClick={() => setView('routes')}>
-                <RouteIcon size={15} /> Elegir ruta
+                <RouteIcon size={15} /> {t('dash.chooseRoute')}
               </Button>
               <Button onClick={() => setView('workouts')}>
-                <Timer size={15} /> Entrenamiento
+                <Timer size={15} /> {t('dash.training')}
               </Button>
             </div>
 
@@ -124,27 +121,27 @@ export function DashboardView() {
                 className={`mt-0.5 shrink-0 ${connectedSensors ? 'text-emerald-400' : 'text-slate-500'}`}
               />
               {connectedSensors === 0
-                ? 'Modo simulación listo · Conecta tu rodillo para datos reales'
+                ? t('dash.demoReady')
                 : !trainerConnected
-                  ? `${connectedSensors} sensor${connectedSensors === 1 ? '' : 'es'} conectado${connectedSensors === 1 ? '' : 's'} · Falta el rodillo para controlar la resistencia`
-                  : `Rodillo conectado · ${connectedSensors} sensor${connectedSensors === 1 ? '' : 'es'} en total`}
+                  ? t('dash.missingTrainer', { count: connectedSensors })
+                  : t('dash.trainerConnected', { count: connectedSensors })}
             </p>
           </div>
           <div className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-4 text-center sm:grid-cols-4 lg:grid-cols-2">
             <div>
-              <div className="label">FTP</div>
+              <div className="label">{t('dash.ftp')}</div>
               <div className="numeric text-xl font-bold text-slate-100">{profile.ftp} W</div>
             </div>
             <div>
-              <div className="label">Peso</div>
+              <div className="label">{t('dash.weight')}</div>
               <div className="numeric text-xl font-bold text-slate-100">{profile.weightKg} kg</div>
             </div>
             <div>
-              <div className="label">FC máx</div>
+              <div className="label">{t('dash.maxHr')}</div>
               <div className="numeric text-xl font-bold text-slate-100">{profile.maxHr}</div>
             </div>
             <div>
-              <div className="label">Logros</div>
+              <div className="label">{t('dash.achievements')}</div>
               <div className="numeric text-xl font-bold text-slate-100">
                 {unlocked}/{ACHIEVEMENTS.length}
               </div>
@@ -157,40 +154,46 @@ export function DashboardView() {
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <SectionTitle
-            hint="últimos 7 días"
+            hint={t('dash.last7')}
             tip="Resumen de las sesiones completadas en los últimos 7 días: distancia, tiempo, desnivel y potencia media."
           >
-            Tu semana
+            {t('dash.week')}
           </SectionTitle>
           <button
             onClick={() => setView('history')}
             className="flex items-center gap-1 text-xs text-accent hover:underline"
           >
-            Historial <ArrowRight size={12} />
+            {t('nav.history')} <ArrowRight size={12} />
           </button>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Card className="p-4">
             <Metric
-              label="Distancia"
+              label={t('dash.distance')}
               value={formatDistance(weekDistance, units)}
               size="md"
-              hint={`${week.length} sesiones`}
+              hint={t('dash.sessions', { count: week.length })}
             />
           </Card>
           <Card className="p-4">
-            <Metric label="Tiempo" value={formatDuration(weekTime)} size="md" hint="en el rodillo" />
-          </Card>
-          <Card className="p-4">
-            <Metric label="Desnivel" value={`${Math.round(weekElevation)}`} unit="m" size="md" hint="acumulado" />
+            <Metric label={t('dash.time')} value={formatDuration(weekTime)} size="md" hint={t('dash.onTrainer')} />
           </Card>
           <Card className="p-4">
             <Metric
-              label="Potencia media"
+              label={t('dash.elevation')}
+              value={`${Math.round(weekElevation)}`}
+              unit="m"
+              size="md"
+              hint={t('dash.accumulated')}
+            />
+          </Card>
+          <Card className="p-4">
+            <Metric
+              label={t('dash.avgPower')}
               value={weekPower || '--'}
               unit={weekPower ? 'W' : undefined}
               size="md"
-              hint="de la semana"
+              hint={t('dash.ofWeek')}
             />
           </Card>
         </div>
@@ -201,25 +204,23 @@ export function DashboardView() {
           <section>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <SectionTitle
-                hint={`${routes.length} rutas`}
+                hint={t('dash.routesCount', { count: routes.length })}
                 tip="Las rutas se guardan en IndexedDB. Puedes importar GPX, FIT o TCX y entrenar sobre ellas con mapa y perfil de altitud."
               >
-                Rutas listas para rodar
+                {t('dash.routesReady')}
               </SectionTitle>
               <button
                 onClick={() => setView('routes')}
                 className="flex items-center gap-1 text-xs text-accent hover:underline"
               >
-                Ver todas <ArrowRight size={12} />
+                {t('dash.viewAll')} <ArrowRight size={12} />
               </button>
             </div>
             {routes.length === 0 ? (
               <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <p className="text-xs text-slate-400">
-                  Todavía no hay rutas. Importa un GPX/FIT/TCX o usa las incluidas.
-                </p>
+                <p className="text-xs text-slate-400">{t('dash.noRoutes')}</p>
                 <Button size="sm" onClick={() => setView('routes')}>
-                  Añadir ruta
+                  {t('dash.addRoute')}
                 </Button>
               </Card>
             ) : (
@@ -237,10 +238,10 @@ export function DashboardView() {
 
           <section>
             <SectionTitle
-              hint="destacado"
+              hint={t('dash.featured')}
               tip="Los entrenamientos estructurados controlan el rodillo en ERG y te avisan del siguiente bloque con voz y pitidos."
             >
-              Entrenamiento destacado
+              {t('dash.featuredWorkout')}
             </SectionTitle>
             {suggested ? (
               <WorkoutCard
@@ -249,19 +250,19 @@ export function DashboardView() {
               />
             ) : (
               <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <p className="text-xs text-slate-400">No hay entrenamientos disponibles.</p>
+                <p className="text-xs text-slate-400">{t('dash.noWorkouts')}</p>
                 <Button size="sm" onClick={() => setView('workouts')}>
-                  Ver entrenamientos
+                  {t('dash.viewWorkouts')}
                 </Button>
               </Card>
             )}
           </section>
 
           <section>
-            <SectionTitle hint="más recientes">Últimas sesiones</SectionTitle>
+            <SectionTitle hint="más recientes">{t('dash.recentSessions')}</SectionTitle>
             <Card className="divide-y divide-cockpit-700/50 p-0">
               {sessions.length === 0 ? (
-                <p className="p-5 text-center text-xs text-slate-400">Todavía no hay sesiones. ¡Estrena el rodillo!</p>
+                <p className="p-5 text-center text-xs text-slate-400">{t('dash.noSessions')}</p>
               ) : (
                 sessions.slice(0, 5).map(session => (
                   <button
@@ -285,7 +286,7 @@ export function DashboardView() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-medium text-slate-200">
-                        {session.routeName ?? session.workoutName ?? 'Sesión libre'}
+                        {session.routeName ?? session.workoutName ?? t('preview.freeSession')}
                       </span>
                       <span className="block text-[0.625rem] text-slate-500">
                         {formatDate(session.date)} · {formatDuration(session.duration)} ·{' '}
@@ -307,13 +308,13 @@ export function DashboardView() {
           <section>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <SectionTitle tip="Cada sesión terminada se guarda localmente con su telemetría y se puede exportar a TCX o FIT.">
-                Logros
+                {t('dash.achievements')}
               </SectionTitle>
               <button
                 onClick={() => setView('achievements')}
                 className="flex items-center gap-1 text-xs text-accent hover:underline"
               >
-                Todos <ArrowRight size={12} />
+                {t('common.all')} <ArrowRight size={12} />
               </button>
             </div>
             <Card className="space-y-4">
@@ -325,13 +326,13 @@ export function DashboardView() {
                   <div className="numeric text-lg font-bold text-slate-100">
                     {unlocked} <span className="text-xs font-medium text-slate-400">/ {ACHIEVEMENTS.length}</span>
                   </div>
-                  <div className="text-xs text-slate-400">medallas desbloqueadas</div>
+                  <div className="text-xs text-slate-400">{t('dash.medalsUnlocked')}</div>
                 </div>
               </div>
-              <ProgressBar value={unlocked} max={ACHIEVEMENTS.length} color="#eab308" label="Logros desbloqueados" />
+              <ProgressBar value={unlocked} max={ACHIEVEMENTS.length} color="#eab308" label={t('dash.achievements')} />
               <div className="space-y-3">
                 {nextAchievements.length === 0 ? (
-                  <p className="text-xs text-slate-500">¡Todas las medallas conseguidas! 🏆</p>
+                  <p className="text-xs text-slate-500">{t('dash.allMedals')}</p>
                 ) : (
                   nextAchievements.map(({ def, state }) => (
                     <div key={def.id}>
@@ -347,7 +348,7 @@ export function DashboardView() {
                         max={100}
                         height={4}
                         color="#eab308"
-                        label={`Progreso de ${def.name}`}
+                        label={`${t('dash.achievements')}: ${def.name}`}
                       />
                     </div>
                   ))

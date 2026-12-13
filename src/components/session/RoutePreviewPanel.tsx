@@ -6,9 +6,16 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { formatDistance, formatDuration, formatSpeed } from '@/lib/utils';
 import { formatGrade, gradeColor, gradeLabel } from '@/lib/grade';
 import { ProgressBar } from '@/components/ui';
+import { useI18n } from '@/i18n';
+import { labelKey } from '@/i18n/labels';
 
 /** Vista previa de los próximos 1.000 m: pendiente actual, siguiente, ETA... */
 export function RoutePreviewPanel() {
+  const { t } = useI18n();
+  const gradeText = (grade: number) => {
+    const key = labelKey(gradeLabel(grade));
+    return key ? t(key) : gradeLabel(grade);
+  };
   const route = useSessionStore(s => s.route);
   const distance = useSessionStore(s => s.distance);
   const preview = useSessionStore(s => s.preview);
@@ -32,18 +39,15 @@ export function RoutePreviewPanel() {
     return (
       <div className="panel p-4 text-xs text-slate-500">
         <div className="flex items-center gap-2 text-slate-300">
-          <Route size={14} className="text-accent" /> Sesión libre
+          <Route size={14} className="text-accent" /> {t('preview.freeSession')}
         </div>
-        <p className="mt-1 leading-relaxed">
-          Sin ruta cargada. Usa los controles para cambiar pendiente, resistencia o ERG, o inicia una ruta desde la
-          sección Rutas.
-        </p>
+        <p className="mt-1 leading-relaxed">{t('preview.freeHint')}</p>
       </div>
     );
   }
 
   if (!preview) {
-    return <div className="panel animate-pulse p-4 text-xs text-slate-500">Calculando vista previa de la ruta…</div>;
+    return <div className="panel animate-pulse p-4 text-xs text-slate-500">{t('preview.calculating')}</div>;
   }
 
   return (
@@ -61,14 +65,14 @@ export function RoutePreviewPanel() {
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
-          <div className="label">Pendiente actual</div>
+          <div className="label">{t('preview.currentGrade')}</div>
           <div className="numeric text-lg font-semibold" style={{ color: gradeColor(preview.currentGrade) }}>
             {formatGrade(preview.currentGrade)}
           </div>
-          <div className="text-[0.625rem] text-slate-500">{gradeLabel(preview.currentGrade)}</div>
+          <div className="text-[0.625rem] text-slate-500">{gradeText(preview.currentGrade)}</div>
         </div>
         <div>
-          <div className="label">Próximos 250 m</div>
+          <div className="label">{t('preview.next250')}</div>
           <div
             className="numeric flex items-center gap-1 text-lg font-semibold"
             style={{ color: gradeColor(preview.nextGrade) }}
@@ -76,10 +80,10 @@ export function RoutePreviewPanel() {
             {preview.nextGrade >= preview.currentGrade ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
             {formatGrade(preview.nextGrade)}
           </div>
-          <div className="text-[0.625rem] text-slate-500">{gradeLabel(preview.nextGrade)}</div>
+          <div className="text-[0.625rem] text-slate-500">{gradeText(preview.nextGrade)}</div>
         </div>
         <div>
-          <div className="label">Restante</div>
+          <div className="label">{t('preview.remaining')}</div>
           <div className="numeric text-lg font-semibold text-slate-200">{formatDistance(preview.remaining, units)}</div>
           <div className="flex items-center gap-1 text-[0.625rem] text-slate-500">
             <Mountain size={10} /> +{preview.elevationRemaining} m
@@ -91,7 +95,7 @@ export function RoutePreviewPanel() {
             {Number.isFinite(preview.etaSec) ? formatDuration(preview.etaSec) : '--'}
           </div>
           <div className="flex items-center gap-1 text-[0.625rem] text-slate-500">
-            <Timer size={10} /> a {formatSpeed(speed, units)}
+            <Timer size={10} /> {t('preview.speedAt', { speed: formatSpeed(speed, units) })}
           </div>
         </div>
       </div>
@@ -100,18 +104,18 @@ export function RoutePreviewPanel() {
           valores se muestran también aquí. */}
       <div className="mt-3 grid grid-cols-3 gap-3 border-t border-cockpit-700/60 pt-2">
         <div>
-          <div className="label">Velocidad</div>
+          <div className="label">{t('preview.speed')}</div>
           <div className="numeric text-lg font-semibold text-slate-200">{formatSpeed(speed, units)}</div>
         </div>
         <div>
-          <div className="label">Potencia</div>
+          <div className="label">{t('preview.power')}</div>
           <div className="numeric text-lg font-semibold text-slate-200">
             {power}
             <span className="ml-1 text-[0.625rem] font-medium text-slate-500">W</span>
           </div>
         </div>
         <div>
-          <div className="label">Cadencia</div>
+          <div className="label">{t('preview.cadence')}</div>
           <div className="numeric text-lg font-semibold text-slate-200">
             {cadence || '--'}
             <span className="ml-1 text-[0.625rem] font-medium text-slate-500">rpm</span>
@@ -121,7 +125,7 @@ export function RoutePreviewPanel() {
 
       <div className="mt-3 border-t border-cockpit-700/60 pt-2">
         <div className="mb-1 flex items-center justify-between text-[0.625rem] text-slate-500">
-          <span>Vista previa · {Math.round(preview.windowMeters)} m</span>
+          <span>{t('preview.window', { m: Math.round(preview.windowMeters) })}</span>
           <span className="font-mono">
             {Math.round(windowPoints[0]?.ele ?? 0)} → {Math.round(windowPoints[windowPoints.length - 1]?.ele ?? 0)} m
           </span>

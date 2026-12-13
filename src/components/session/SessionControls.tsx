@@ -5,9 +5,11 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { useSensorStore } from '@/store/useSensorStore';
 import { formatGrade, gradeColor } from '@/lib/grade';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n';
 
 /** Controles de la sesión: modo de control, ERG/simulación/resistencia, pausa... */
 export function SessionControls() {
+  const { t } = useI18n();
   const controlMode = useSessionStore(s => s.controlMode);
   const setControlMode = useSessionStore(s => s.setControlMode);
   const targetPower = useSessionStore(s => s.targetPower);
@@ -31,9 +33,9 @@ export function SessionControls() {
   const fanEnabled = useSettingsStore(s => s.settings.fan.enabled);
 
   const modes: Array<{ id: 'erg' | 'sim' | 'resistance'; label: string; icon: typeof Target }> = [
-    { id: 'erg', label: 'ERG', icon: Target },
-    { id: 'sim', label: 'Simulación', icon: Mountain },
-    { id: 'resistance', label: 'Resistencia', icon: Gauge },
+    { id: 'erg', label: t('session.erg'), icon: Target },
+    { id: 'sim', label: t('session.sim'), icon: Mountain },
+    { id: 'resistance', label: t('session.resistance'), icon: Gauge },
   ];
 
   return (
@@ -63,7 +65,7 @@ export function SessionControls() {
       {controlMode === 'erg' ? (
         <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/50 p-3">
           <div className="flex items-center justify-between">
-            <span className="label">Potencia objetivo</span>
+            <span className="label">{t('session.targetPower')}</span>
             <span className="font-mono text-[0.625rem] text-slate-500">
               {powermatch ? `PM ${powerMatchAdj.erg >= 0 ? '+' : ''}${powerMatchAdj.erg} W` : 'ERG'}
             </span>
@@ -74,7 +76,7 @@ export function SessionControls() {
               variant="secondary"
               className="min-h-[48px] min-w-[48px]"
               onClick={() => nudgePower(-10)}
-              aria-label="-10 W"
+              aria-label={t('session.wattsDown')}
             >
               <Minus size={18} />
             </Button>
@@ -87,7 +89,7 @@ export function SessionControls() {
               variant="secondary"
               className="min-h-[48px] min-w-[48px]"
               onClick={() => nudgePower(10)}
-              aria-label="+10 W"
+              aria-label={t('session.wattsUp')}
             >
               <Plus size={18} />
             </Button>
@@ -100,20 +102,20 @@ export function SessionControls() {
             value={targetPower}
             onChange={e => setTargetPower(Number(e.target.value))}
             className="mt-3"
-            aria-label="Potencia objetivo"
+            aria-label={t('session.targetPower')}
           />
         </div>
       ) : controlMode === 'sim' ? (
         <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/50 p-3">
           <div className="flex items-center justify-between">
-            <span className="label">Pendiente</span>
+            <span className="label">{t('session.grade')}</span>
             <span className="numeric text-lg font-semibold" style={{ color: gradeColor(grade) }}>
               {formatGrade(grade)}
             </span>
           </div>
           {mode === 'route' && route ? (
             <p className="mt-1 text-[0.625rem] leading-relaxed text-slate-500">
-              La pendiente la marca la ruta: {route.name}. Las marchas virtuales ajustan la resistencia.
+              {t('session.routeGradeInfo', { name: route.name })}
             </p>
           ) : (
             <>
@@ -123,7 +125,7 @@ export function SessionControls() {
                   variant="secondary"
                   className="min-h-[48px] min-w-[48px]"
                   onClick={() => setManualGrade(manualGrade - 1)}
-                  aria-label="Bajar pendiente 1%"
+                  aria-label={`${t('session.grade')} -1%`}
                 >
                   <Minus size={18} />
                 </Button>
@@ -135,14 +137,14 @@ export function SessionControls() {
                   value={manualGrade}
                   onChange={e => setManualGrade(Number(e.target.value))}
                   className="flex-1"
-                  aria-label="Pendiente manual"
+                  aria-label={t('session.grade')}
                 />
                 <Button
                   size="icon"
                   variant="secondary"
                   className="min-h-[48px] min-w-[48px]"
                   onClick={() => setManualGrade(manualGrade + 1)}
-                  aria-label="Subir pendiente 1%"
+                  aria-label={`${t('session.grade')} +1%`}
                 >
                   <Plus size={18} />
                 </Button>
@@ -158,7 +160,7 @@ export function SessionControls() {
       ) : (
         <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/50 p-3">
           <div className="flex items-center justify-between">
-            <span className="label">Nivel de resistencia</span>
+            <span className="label">{t('session.resistanceLevel')}</span>
             <span className="numeric text-lg font-semibold text-slate-100">{resistance}%</span>
           </div>
           <div className="mt-3 flex items-center gap-2">
@@ -167,7 +169,7 @@ export function SessionControls() {
               variant="secondary"
               className="min-h-[48px] min-w-[48px]"
               onClick={() => setResistance(resistance - 5)}
-              aria-label="Bajar resistencia 5%"
+              aria-label={`${t('session.resistanceLevel')} -5%`}
             >
               <Minus size={18} />
             </Button>
@@ -179,14 +181,14 @@ export function SessionControls() {
               value={resistance}
               onChange={e => setResistance(Number(e.target.value))}
               className="flex-1"
-              aria-label="Resistencia"
+              aria-label={t('session.resistance')}
             />
             <Button
               size="icon"
               variant="secondary"
               className="min-h-[48px] min-w-[48px]"
               onClick={() => setResistance(resistance + 5)}
-              aria-label="Subir resistencia 5%"
+              aria-label={`${t('session.resistanceLevel')} +5%`}
             >
               <Plus size={18} />
             </Button>
@@ -197,21 +199,21 @@ export function SessionControls() {
       <div className="flex flex-wrap gap-1.5">
         <Button variant={paused ? 'success' : 'secondary'} className="flex-1" onClick={togglePause}>
           {paused ? <Play size={15} /> : <Pause size={15} />}
-          {paused ? 'Reanudar' : 'Pausa'}
+          {paused ? t('session.resume') : t('session.pauseShort')}
         </Button>
         <Button
           variant="secondary"
           onClick={() => applyButtonAction('lap')}
-          title="Vuelta"
-          aria-label={`Marcar vuelta (${lap})`}
+          title={t('session.lap')}
+          aria-label={`${t('session.lap')} (${lap})`}
         >
           <Flag size={15} /> {lap}
         </Button>
         <Button
           variant="secondary"
           onClick={() => applyButtonAction('zoom_map')}
-          title="Zoom mapa"
-          aria-label="Cambiar zoom del mapa"
+          title={t('session.zoomMap')}
+          aria-label={t('session.zoomMap')}
         >
           <ZoomIn size={15} />
         </Button>
@@ -219,13 +221,13 @@ export function SessionControls() {
 
       <div className="flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[0.625rem] text-slate-500">
         <span className="flex items-center gap-1">
-          <Wind size={11} className={fanOn ? 'text-accent' : ''} /> Ventilador{' '}
-          {fanEnabled ? (fanOn ? 'on' : 'espera') : 'off'}
+          <Wind size={11} className={fanOn ? 'text-accent' : ''} /> {t('session.fan')}{' '}
+          {fanEnabled ? (fanOn ? t('session.on') : t('session.standby')) : t('session.off')}
           <span className="text-slate-700">·</span>
           <Monitor size={11} className={wakeLockActive ? 'text-emerald-400' : 'text-slate-600'} />
-          {wakeLockActive ? 'Pantalla encendida' : 'Pantalla normal'}
+          {wakeLockActive ? t('session.screenOn') : t('session.screenNormal')}
         </span>
-        <Badge tone={powermatch ? 'success' : 'neutral'}>{powermatch ? 'PowerMatch' : 'Sin PowerMatch'}</Badge>
+        <Badge tone={powermatch ? 'success' : 'neutral'}>{powermatch ? 'PowerMatch' : t('session.noPowerMatch')}</Badge>
       </div>
     </div>
   );

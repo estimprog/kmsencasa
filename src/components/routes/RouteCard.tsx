@@ -6,6 +6,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { useProfileStore } from '@/store/useProfileStore';
 import { estimateRouteDuration } from '@/lib/physics';
 import { formatDistance, formatDuration } from '@/lib/utils';
+import { useI18n } from '@/i18n';
 import type { RouteData } from '@/types';
 
 export function RouteCard({
@@ -17,6 +18,7 @@ export function RouteCard({
   onStart: () => void;
   onDelete?: () => void;
 }) {
+  const { t } = useI18n();
   const units = useSettingsStore(s => s.settings.units);
   const profile = useProfileStore(s => s.profile);
   const eta = useMemo(
@@ -31,10 +33,10 @@ export function RouteCard({
             <RouteIcon size={14} className="shrink-0 text-accent" />
             <h3 className="truncate text-sm font-semibold text-slate-100">{route.name}</h3>
           </div>
-          <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">{route.description ?? 'Ruta importada'}</p>
+          <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">{route.description ?? t('card.importedRoute')}</p>
         </div>
         <Badge tone="neutral" className="shrink-0 uppercase">
-          {route.source === 'sample' ? 'Incluida' : route.source}
+          {route.source === 'sample' ? t('card.included') : route.source}
         </Badge>
       </div>
 
@@ -44,22 +46,22 @@ export function RouteCard({
 
       <div className="grid grid-cols-2 gap-2 border-t border-cockpit-700/60 pt-2 text-center sm:grid-cols-4">
         <div>
-          <div className="label">Distancia</div>
+          <div className="label">{t('card.distance')}</div>
           <div className="numeric text-xs text-slate-200">{formatDistance(route.distance, units)}</div>
         </div>
         <div>
-          <div className="label">Desnivel</div>
+          <div className="label">{t('card.elevation')}</div>
           <div className="numeric flex items-center justify-center gap-0.5 text-xs text-slate-200">
             <Mountain size={10} className="text-slate-500" /> {route.elevationGain} m
           </div>
         </div>
         <div>
-          <div className="label">Pend. media</div>
+          <div className="label">{t('card.avgGrade')}</div>
           <div className="numeric text-xs text-slate-200">{route.avgGrade.toFixed(1)}%</div>
         </div>
         <div>
-          <div className="label" title="Tiempo estimado usando tu FTP y peso al 80% del FTP">
-            ETA 80% FTP
+          <div className="label" title={t('card.etaHint')}>
+            {t('card.eta')}
           </div>
           <div className="numeric text-xs text-slate-200">{eta > 0 ? formatDuration(eta) : '--'}</div>
         </div>
@@ -67,10 +69,10 @@ export function RouteCard({
 
       <div className="mt-3 flex gap-2">
         <Button size="sm" variant="primary" className="flex-1" onClick={onStart}>
-          <Play size={13} /> Entrenar
+          <Play size={13} /> {t('card.train')}
         </Button>
         {onDelete ? (
-          <Button size="sm" variant="danger" onClick={onDelete} aria-label="Eliminar ruta">
+          <Button size="sm" variant="danger" onClick={onDelete} aria-label={t('card.deleteRoute')}>
             <Trash2 size={13} />
           </Button>
         ) : null}
