@@ -17,7 +17,7 @@ export function GearPanel() {
   return (
     <div className="panel p-3">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+        <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
           <Cog size={13} /> Marchas virtuales
         </div>
         <Badge tone="accent">1×{gearCount}</Badge>
@@ -37,7 +37,7 @@ export function GearPanel() {
             {gearIndex}
             <span className="text-base font-medium text-slate-500"> / {gearCount}</span>
           </div>
-          <div className="mt-1 truncate font-mono text-[10px] text-slate-500">{gearLabel(gear, config)}</div>
+          <div className="mt-1 truncate font-mono text-[0.625rem] text-slate-500">{gearLabel(gear, config)}</div>
         </div>
         <button
           onClick={() => shiftGear(1)}
@@ -65,7 +65,7 @@ export function GearPanel() {
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between font-mono text-[10px] text-slate-500">
+      <div className="mt-2 flex justify-between font-mono text-[0.625rem] text-slate-500">
         <span>{gearIndex <= gearCount / 2 ? 'Desarrollo corto' : 'Desarrollo largo'}</span>
         <span>{gearDevelopment.toFixed(2)} m/vuelta</span>
       </div>

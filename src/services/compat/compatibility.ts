@@ -64,10 +64,17 @@ function detectOs(ua: string): string {
 }
 
 function detectDeviceClass(ua: string): CompatibilityReport['deviceClass'] {
-  if (/SmartTV|Tizen|Web0S|webOS|BRAVIA|HbbTV|NetCast|Roku|AppleTV|Xbox|PlayStation|Android TV|GoogleTV|AFT[A-Z]|Fire TV/i.test(ua)) {
+  if (
+    /SmartTV|Tizen|Web0S|webOS|BRAVIA|HbbTV|NetCast|Roku|AppleTV|Xbox|PlayStation|Android TV|GoogleTV|AFT[A-Z]|Fire TV/i.test(
+      ua,
+    )
+  ) {
     return 'tv';
   }
-  if (/iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1)) {
+  if (
+    /iPad|Tablet/i.test(ua) ||
+    (/Macintosh/.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1)
+  ) {
     return 'tablet';
   }
   if (/Mobi|iPhone|iPod|Android/.test(ua)) return 'smartphone';
@@ -134,7 +141,10 @@ export function detectCompatibility(): CompatibilityReport {
     {
       id: 'audio',
       label: 'Web Audio (pitidos)',
-      level: level(typeof window !== 'undefined' && !!(window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext)),
+      level: level(
+        typeof window !== 'undefined' &&
+          !!(window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext),
+      ),
       weight: 10,
       detail: 'Cuenta atrás sonora en los entrenamientos.',
     },
@@ -186,7 +196,8 @@ export function detectCompatibility(): CompatibilityReport {
   const score = Math.round(
     checks.reduce((acc, c) => acc + c.weight * (c.level === 'full' ? 1 : c.level === 'partial' ? 0.5 : 0), 0),
   );
-  const verdict: CompatibilityVerdict = score >= 85 ? 'excellent' : score >= 65 ? 'good' : score >= 40 ? 'limited' : 'unsupported';
+  const verdict: CompatibilityVerdict =
+    score >= 85 ? 'excellent' : score >= 65 ? 'good' : score >= 40 ? 'limited' : 'unsupported';
   const verdictLabel =
     verdict === 'excellent'
       ? 'Compatibilidad excelente'
@@ -203,19 +214,32 @@ export function detectCompatibility(): CompatibilityReport {
         'En iPhone/iPad, Safari y Chrome usan WebKit y no soportan Web Bluetooth. Puedes usar la app en modo demo, o probar un navegador con soporte BLE (Bluefy/WebBLE) o un ordenador con Chrome/Edge.',
       );
     } else if (/Safari|Firefox/.test(browser)) {
-      recommendations.push('Web Bluetooth no existe en Safari ni Firefox. Usa Chrome o Edge para conectar tus sensores.');
+      recommendations.push(
+        'Web Bluetooth no existe en Safari ni Firefox. Usa Chrome o Edge para conectar tus sensores.',
+      );
     } else if (isTv) {
-      recommendations.push('Los televisores rara vez exponen Web Bluetooth. Usa la TV como pantalla grande y conecta los sensores desde el móvil/ordenador.');
+      recommendations.push(
+        'Los televisores rara vez exponen Web Bluetooth. Usa la TV como pantalla grande y conecta los sensores desde el móvil/ordenador.',
+      );
     } else {
-      recommendations.push('Este navegador no soporta Web Bluetooth: podrás entrenar en modo demo, pero no conectar hardware.');
+      recommendations.push(
+        'Este navegador no soporta Web Bluetooth: podrás entrenar en modo demo, pero no conectar hardware.',
+      );
     }
   }
   if (!secureContext) recommendations.push('Sirve la app por HTTPS o localhost para habilitar Bluetooth y cifrado.');
-  if (!('wakeLock' in navigator)) recommendations.push('Sin Wake Lock la pantalla podría apagarse durante la sesión: ajusta el tiempo de bloqueo del sistema.');
-  if (isTv) recommendations.push('Para TV, sube la escala de interfaz en Ajustes → General y usa las vistas HUD/Perfil con números grandes.');
+  if (!('wakeLock' in navigator))
+    recommendations.push(
+      'Sin Wake Lock la pantalla podría apagarse durante la sesión: ajusta el tiempo de bloqueo del sistema.',
+    );
+  if (isTv)
+    recommendations.push(
+      'Para TV, sube la escala de interfaz en Ajustes → General y usa las vistas HUD/Perfil con números grandes.',
+    );
   if (verdict === 'excellent') recommendations.push('Todo listo: conecta tus sensores y elige ruta o entrenamiento.');
 
-  const btPercent = bluetoothLevel === 'full' ? 'soporte BLE completo' : bluetoothLevel === 'partial' ? 'BLE parcial' : 'sin BLE';
+  const btPercent =
+    bluetoothLevel === 'full' ? 'soporte BLE completo' : bluetoothLevel === 'partial' ? 'BLE parcial' : 'sin BLE';
   const summary = `${browser} en ${os}: ${score}% de compatibilidad (${btPercent}). ${verdictLabel}.`;
 
   return {
@@ -252,7 +276,17 @@ export const SUPPORT_MATRIX: SupportRow[] = [
   { platform: 'macOS', browser: 'Chrome / Edge', ble: 'yes', note: 'Soporte completo con HTTPS o localhost.' },
   { platform: 'macOS', browser: 'Safari', ble: 'no', note: 'Sin Web Bluetooth: modo demo.' },
   { platform: 'iOS / iPadOS', browser: 'Safari / Chrome', ble: 'no', note: 'WebKit no expone Web Bluetooth.' },
-  { platform: 'iOS / iPadOS', browser: 'Bluefy / WebBLE', ble: 'maybe', note: 'Navegadores alternativos con BLE; depende de la versión.' },
+  {
+    platform: 'iOS / iPadOS',
+    browser: 'Bluefy / WebBLE',
+    ble: 'maybe',
+    note: 'Navegadores alternativos con BLE; depende de la versión.',
+  },
   { platform: 'Linux', browser: 'Chrome / Chromium', ble: 'yes', note: 'Requiere BlueZ y permisos del sistema.' },
-  { platform: 'Smart TV', browser: 'Navegadores de TV', ble: 'no', note: 'Usa la TV como pantalla y controla desde otro dispositivo.' },
+  {
+    platform: 'Smart TV',
+    browser: 'Navegadores de TV',
+    ble: 'no',
+    note: 'Usa la TV como pantalla y controla desde otro dispositivo.',
+  },
 ];

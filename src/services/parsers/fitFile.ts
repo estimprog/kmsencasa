@@ -6,10 +6,7 @@ import { uuid } from '@/lib/utils';
 import { fitRecordsToPoints } from './fit';
 
 interface FitParserInstance {
-  parse(
-    data: ArrayBuffer | Buffer,
-    callback?: (error: string | null, fit?: FitFile) => void,
-  ): Promise<FitFile> | void;
+  parse(data: ArrayBuffer | Buffer, callback?: (error: string | null, fit?: FitFile) => void): Promise<FitFile> | void;
 }
 
 type FitParserConstructor = new (options?: FitParserOptions) => FitParserInstance;
@@ -54,9 +51,9 @@ export async function parseFitFile(buffer: ArrayBuffer, fallbackName: string): P
     }
   });
 
-  const records = (
-    fit.activity?.records?.length ? fit.activity.records : fit.records ?? []
-  ) as Array<Record<string, unknown>>;
+  const records = (fit.activity?.records?.length ? fit.activity.records : (fit.records ?? [])) as Array<
+    Record<string, unknown>
+  >;
   const points = fitRecordsToPoints(records);
   if (points.length < 2) {
     throw new Error('El FIT no contiene datos GPS (puede ser una sesión indoor).');

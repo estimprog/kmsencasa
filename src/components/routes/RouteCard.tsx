@@ -20,12 +20,7 @@ export function RouteCard({
   const units = useSettingsStore(s => s.settings.units);
   const profile = useProfileStore(s => s.profile);
   const eta = useMemo(
-    () =>
-      estimateRouteDuration(
-        route.points,
-        Math.max(50, profile.ftp * 0.8),
-        profile.weightKg + profile.bikeWeightKg,
-      ),
+    () => estimateRouteDuration(route.points, Math.max(50, profile.ftp * 0.8), profile.weightKg + profile.bikeWeightKg),
     [route, profile.ftp, profile.weightKg, profile.bikeWeightKg],
   );
   return (

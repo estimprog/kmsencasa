@@ -2,13 +2,7 @@ import { create } from 'zustand';
 import type { AppView, SettingsSection } from '@/types';
 import { useSessionStore } from './useSessionStore';
 
-export type ModalKind =
-  | 'sensors'
-  | 'button-mapper'
-  | 'google-help'
-  | 'cookie-settings'
-  | 'about'
-  | null;
+export type ModalKind = 'sensors' | 'button-mapper' | 'google-help' | 'cookie-settings' | 'about' | null;
 
 export interface Toast {
   id: string;

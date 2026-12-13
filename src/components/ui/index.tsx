@@ -136,7 +136,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium',
         BADGE_TONES[tone],
         className,
       )}
@@ -177,7 +177,10 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${pct}%`, background: color }} />
+      <div
+        className="h-full rounded-full transition-[width] duration-300"
+        style={{ width: `${pct}%`, background: color }}
+      />
     </div>
   );
 }
@@ -201,7 +204,13 @@ export function Toggle({
 }) {
   const id = useId();
   return (
-    <label htmlFor={id} className={cn('flex cursor-pointer items-start justify-between gap-4', disabled && 'cursor-not-allowed opacity-50')}>
+    <label
+      htmlFor={id}
+      className={cn(
+        'flex cursor-pointer items-start justify-between gap-4',
+        disabled && 'cursor-not-allowed opacity-50',
+      )}
+    >
       {label ? (
         <span>
           <span className="block text-sm text-slate-200">{label}</span>
@@ -243,7 +252,7 @@ export function Field({
     <label className={cn('block', className)}>
       <span className="label mb-1.5 block">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-[11px] text-slate-500">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-[0.6875rem] text-slate-500">{hint}</span> : null}
     </label>
   );
 }
@@ -256,12 +265,7 @@ export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
 }
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      {...props}
-      className={cn(inputClass, 'select-clean pr-10', props.className)}
-    />
-  );
+  return <select {...props} className={cn(inputClass, 'select-clean pr-10', props.className)} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -292,11 +296,14 @@ export function Metric({
   return (
     <div>
       <div className="label">{label}</div>
-      <div className={cn('numeric mt-1 font-semibold leading-none text-slate-100', sizes[size])} style={color ? { color } : undefined}>
+      <div
+        className={cn('numeric mt-1 font-semibold leading-none text-slate-100', sizes[size])}
+        style={color ? { color } : undefined}
+      >
         {value}
         {unit ? <span className="ml-1 text-[0.55em] font-medium text-slate-400">{unit}</span> : null}
       </div>
-      {hint ? <div className="mt-1 text-[11px] text-slate-400">{hint}</div> : null}
+      {hint ? <div className="mt-1 text-[0.6875rem] text-slate-400">{hint}</div> : null}
     </div>
   );
 }
@@ -345,7 +352,9 @@ export function Modal({
       Array.from(panel.querySelectorAll<HTMLElement>(selector)).filter(el => el.offsetParent !== null);
 
     if (!panel.contains(document.activeElement)) {
-      const firstInput = panel.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled]), textarea:not([disabled])');
+      const firstInput = panel.querySelector<HTMLElement>(
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      );
       (firstInput ?? focusables()[0] ?? panel).focus();
     }
 

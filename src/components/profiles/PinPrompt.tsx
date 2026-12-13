@@ -73,13 +73,21 @@ export function PinPrompt({
           className="w-28 text-center font-mono text-lg tracking-[0.4em]"
         />
         <Button size="sm" variant="primary" disabled={busy || checking || locked} onClick={() => void submit()}>
-          {checking ? <><Spinner size={13} /> Comprobando…</> : locked ? 'Espera 3 s…' : 'Entrar'}
+          {checking ? (
+            <>
+              <Spinner size={13} /> Comprobando…
+            </>
+          ) : locked ? (
+            'Espera 3 s…'
+          ) : (
+            'Entrar'
+          )}
         </Button>
         <Button size="sm" variant="ghost" onClick={onCancel}>
           Cancelar
         </Button>
       </div>
-      {error ? <p className="mt-1 text-[10px] text-red-300">PIN incorrecto o incompleto.</p> : null}
+      {error ? <p className="mt-1 text-[0.625rem] text-red-300">PIN incorrecto o incompleto.</p> : null}
     </div>
   );
 }

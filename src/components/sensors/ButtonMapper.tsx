@@ -60,7 +60,9 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
       size="lg"
       footer={
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] text-slate-500">Los mapeos se guardan localmente y se aplican en la sesión.</span>
+          <span className="text-[0.6875rem] text-slate-500">
+            Los mapeos se guardan localmente y se aplican en la sesión.
+          </span>
           <Button size="sm" variant="ghost" onClick={onClose}>
             Cerrar
           </Button>
@@ -75,7 +77,11 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
           <Button size="sm" variant="ghost" onClick={() => void bleManager.connectController(true)}>
             <Gamepad2 size={13} /> Cualquier mando BLE
           </Button>
-          {controller.connected ? <Badge tone="success">{controller.name ?? 'Mando conectado'}</Badge> : <Badge>Sin mando</Badge>}
+          {controller.connected ? (
+            <Badge tone="success">{controller.name ?? 'Mando conectado'}</Badge>
+          ) : (
+            <Badge>Sin mando</Badge>
+          )}
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">
@@ -83,8 +89,8 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
             <h4 className="label mb-2">Botones capturados</h4>
             {captured.length === 0 ? (
               <p className="py-4 text-center text-xs text-slate-500">
-                Pulsa cualquier botón del mando y aparecerá aquí. Si el mando no expone notificaciones estándar, prueba con
-                «Cualquier mando BLE».
+                Pulsa cualquier botón del mando y aparecerá aquí. Si el mando no expone notificaciones estándar, prueba
+                con «Cualquier mando BLE».
               </p>
             ) : (
               <ul className="space-y-1.5">
@@ -99,7 +105,7 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
                       }`}
                     >
                       <span className="font-mono">{c.code}</span>
-                      <span className="text-[10px] text-slate-500">{c.deviceName}</span>
+                      <span className="text-[0.625rem] text-slate-500">{c.deviceName}</span>
                     </button>
                   </li>
                 ))}
@@ -126,7 +132,9 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
                 </Button>
               </div>
             ) : (
-              <p className="py-4 text-center text-xs text-slate-500">Selecciona un botón capturado para asignarle una acción.</p>
+              <p className="py-4 text-center text-xs text-slate-500">
+                Selecciona un botón capturado para asignarle una acción.
+              </p>
             )}
           </div>
         </div>
@@ -134,7 +142,11 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
         <div>
           <h4 className="label mb-2">Mapeos guardados</h4>
           {mappings.length === 0 ? (
-            <EmptyState icon={<Gamepad2 size={22} />} title="Sin mapeos" description="Captura un botón para crear el primero." />
+            <EmptyState
+              icon={<Gamepad2 size={22} />}
+              title="Sin mapeos"
+              description="Captura un botón para crear el primero."
+            />
           ) : (
             <ul className="space-y-1.5">
               {mappings.map(m => (
@@ -161,11 +173,11 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
           <h4 className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-300">
             <Keyboard size={14} /> Atajos de teclado equivalentes
           </h4>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] text-slate-500 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.6875rem] text-slate-500 sm:grid-cols-3">
             {CONTROLLER_ACTIONS.map(a => (
               <div key={a.action} className="flex items-center justify-between gap-2">
                 <span className="truncate">{a.label}</span>
-                <kbd className="rounded border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                <kbd className="rounded border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 font-mono text-[0.625rem] text-slate-300">
                   {a.key}
                 </kbd>
               </div>

@@ -3,8 +3,10 @@ import { useProfileStore } from '@/store/useProfileStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useLibraryStore } from '@/store/useLibraryStore';
 import { useAppStore } from '@/store/useAppStore';
+import { useSessionStore } from '@/store/useSessionStore';
 import { powerMatch } from '@/services/ble/powermatch';
 import { migrateToMultiProfile } from '@/services/profiles/migration';
+import { onDataChanged } from '@/services/storage/sync';
 
 /**
  * Carga perfil, ajustes y biblioteca desde IndexedDB antes de pintar la app.
@@ -77,6 +79,31 @@ export function useBootstrap(): boolean {
   useEffect(() => {
     powerMatch.setEnabled(powerMatchEnabled);
   }, [powerMatchEnabled]);
+
+  // Otra pestaña cambió datos: recarga lo afectado, salvo durante una sesión.
+  useEffect(
+    () =>
+      onDataChanged(kind => {
+        if (useSessionStore.getState().active) return;
+        if (kind === 'settings') {
+          void useSettingsStore
+            .getState()
+            .reloadFromDb()
+            .catch(() => undefined);
+        } else if (kind === 'profiles') {
+          void useProfileStore
+            .getState()
+            .reloadFromDb()
+            .catch(() => undefined);
+        } else {
+          void useLibraryStore
+            .getState()
+            .reloadForActiveProfile()
+            .catch(() => undefined);
+        }
+      }),
+    [],
+  );
 
   return ready;
 }

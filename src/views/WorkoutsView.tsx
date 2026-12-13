@@ -130,7 +130,7 @@ export function WorkoutsView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
               {workouts.length} entrenamientos
             </span>
             <HelpTip
@@ -138,7 +138,9 @@ export function WorkoutsView() {
               text="Los bloques se definen en % de tu FTP o en vatios fijos. Puedes importar ZWO, ERG y MRC, y en sesión el rodillo se controla en ERG con avisos del siguiente bloque."
             />
           </div>
-          <p className="mt-1 text-xs text-slate-500">Estructurados por bloques con control ERG, avisos de voz y cuenta atrás.</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Estructurados por bloques con control ERG, avisos de voz y cuenta atrás.
+          </p>
         </div>
         {!builderOpen ? (
           <Button
@@ -188,7 +190,9 @@ export function WorkoutsView() {
               text="ZWO (Zwift), ERG y MRC (TrainerRoad, GoldenCheetah, ErgPlanet…). Las rampas y los intervalos repetidos se convierten en bloques editables. También puedes arrastrar los archivos."
             />
           </p>
-          <p className="text-[11px] text-slate-500">.zwo · .erg · .mrc · si no indican unidad: ERG en vatios y MRC en % FTP</p>
+          <p className="text-[0.6875rem] text-slate-500">
+            .zwo · .erg · .mrc · si no indican unidad: ERG en vatios y MRC en % FTP
+          </p>
         </div>
         <Button
           size="sm"
@@ -230,9 +234,13 @@ export function WorkoutsView() {
       </div>
 
       {importError ? (
-        <div className="flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] leading-relaxed text-red-200">
+        <div className="flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[0.6875rem] leading-relaxed text-red-200">
           <span className="flex-1">{importError}</span>
-          <button onClick={() => setImportError(null)} aria-label="Descartar error" className="touch-target shrink-0 text-red-300/70 hover:text-red-200">
+          <button
+            onClick={() => setImportError(null)}
+            aria-label="Descartar error"
+            className="touch-target shrink-0 text-red-300/70 hover:text-red-200"
+          >
             ×
           </button>
         </div>
@@ -247,14 +255,14 @@ export function WorkoutsView() {
               onClick={() => setFilter(f.id)}
               aria-pressed={filter === f.id}
               className={cn(
-                'touch-target rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
+                'touch-target rounded-full border px-3 py-1 text-[0.6875rem] font-medium transition-colors',
                 filter === f.id
                   ? 'border-accent/50 bg-accent/10 text-accent-soft'
                   : 'border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-slate-300',
               )}
             >
               {f.label}
-              <span className="ml-1 text-[10px] opacity-70">{count}</span>
+              <span className="ml-1 text-[0.625rem] opacity-70">{count}</span>
             </button>
           );
         })}
@@ -305,17 +313,23 @@ export function WorkoutsView() {
         <section>
           <h3 className="mb-2 text-sm font-medium text-slate-300">Resultados</h3>
           {all.filter(w => matches(w, filter)).length === 0 ? (
-            <EmptyState icon={<Dumbbell size={24} />} title="Ningún entrenamiento coincide" description="Prueba otro filtro." />
+            <EmptyState
+              icon={<Dumbbell size={24} />}
+              title="Ningún entrenamiento coincide"
+              description="Prueba otro filtro."
+            />
           ) : (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{all.filter(w => matches(w, filter)).map(card)}</div>
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {all.filter(w => matches(w, filter)).map(card)}
+            </div>
           )}
         </section>
       )}
 
       <Modal open={!!pendingDelete} onClose={() => setPendingDelete(null)} title="Eliminar entrenamiento" size="sm">
         <p className="text-xs leading-relaxed text-slate-400">
-          ¿Eliminar <strong className="text-slate-200">{pendingDelete?.name}</strong>? Esta acción no se puede deshacer (las
-          sesiones ya realizadas se conservan en el historial).
+          ¿Eliminar <strong className="text-slate-200">{pendingDelete?.name}</strong>? Esta acción no se puede deshacer
+          (las sesiones ya realizadas se conservan en el historial).
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setPendingDelete(null)}>
@@ -343,8 +357,10 @@ export function WorkoutsView() {
         size="lg"
         footer={
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-500">
-              {previewWorkout ? `${formatDuration(workoutDuration(previewWorkout))} · IF ${workoutIntensity(previewWorkout, ftp).toFixed(2)} · ${workoutTss(previewWorkout, ftp)} TSS` : ''}
+            <span className="text-[0.6875rem] text-slate-500">
+              {previewWorkout
+                ? `${formatDuration(workoutDuration(previewWorkout))} · IF ${workoutIntensity(previewWorkout, ftp).toFixed(2)} · ${workoutTss(previewWorkout, ftp)} TSS`
+                : ''}
             </span>
             <div className="flex gap-2">
               <Button variant="ghost" onClick={() => setPreviewWorkout(null)}>
@@ -374,8 +390,8 @@ export function WorkoutsView() {
             </div>
             <WorkoutSparkline blocks={previewWorkout.blocks} ftp={ftp} height={78} />
             <div className="max-h-[45vh] overflow-y-auto rounded-xl border border-cockpit-700/60">
-              <table className="w-full text-left text-[11px]">
-                <thead className="sticky top-0 bg-cockpit-850 text-[10px] uppercase tracking-wider text-slate-500">
+              <table className="w-full text-left text-[0.6875rem]">
+                <thead className="sticky top-0 bg-cockpit-850 text-[0.625rem] uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-2.5 py-2">#</th>
                     <th className="px-2.5 py-2">Bloque</th>
@@ -395,7 +411,10 @@ export function WorkoutsView() {
                         <td className="px-2.5 py-1.5 font-mono text-slate-500">{i + 1}</td>
                         <td className="px-2.5 py-1.5">
                           <span className="flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: BLOCK_COLORS[step.block.type] ?? '#22d3ee' }} />
+                            <span
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{ background: BLOCK_COLORS[step.block.type] ?? '#22d3ee' }}
+                            />
                             {label}
                           </span>
                         </td>

@@ -1,12 +1,9 @@
 import { create } from 'zustand';
 import type { LocalProfile, RiderProfile } from '@/types';
-import {
-  deleteProfileData,
-  getAllProfiles,
-  putProfileRecord,
-} from '@/services/storage/db';
+import { deleteProfileData, getAllProfiles, putProfileRecord } from '@/services/storage/db';
 import { ACTIVE_PROFILE_KEY, DEFAULT_PROFILE, PROFILE_COLORS, safeProfileColor } from '@/data/defaultProfile';
 import { hashPin, verifyPin } from '@/services/profiles/pin';
+import { notifyDataChanged } from '@/services/storage/sync';
 import { uuid } from '@/lib/utils';
 
 export interface NewProfileInput {
@@ -77,7 +74,7 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
     const active = state.profiles.find(p => p.id === state.activeProfileId);
     if (!active) return;
     const updated: LocalProfile = { ...active, ...patch, updatedAt: Date.now() };
-    void putProfileRecord(updated);
+    void putProfileRecord(updated).then(() => notifyDataChanged('profiles'));
     set({
       profiles: state.profiles.map(p => (p.id === updated.id ? updated : p)),
       profile: updated,
@@ -89,7 +86,7 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
     const active = state.profiles.find(p => p.id === state.activeProfileId);
     if (!active) return;
     const updated: LocalProfile = { ...active, bike: { ...active.bike, ...patch }, updatedAt: Date.now() };
-    void putProfileRecord(updated);
+    void putProfileRecord(updated).then(() => notifyDataChanged('profiles'));
     set({
       profiles: state.profiles.map(p => (p.id === updated.id ? updated : p)),
       profile: updated,
@@ -101,7 +98,9 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
     const base = state.profiles.find(p => p.id === state.activeProfileId);
     const used = new Set(state.profiles.map(p => p.color));
     const color = safeProfileColor(
-      input.color ?? PROFILE_COLORS.find(c => !used.has(c)) ?? PROFILE_COLORS[state.profiles.length % PROFILE_COLORS.length],
+      input.color ??
+        PROFILE_COLORS.find(c => !used.has(c)) ??
+        PROFILE_COLORS[state.profiles.length % PROFILE_COLORS.length],
     );
     const created: LocalProfile = {
       ...DEFAULT_PROFILE,
@@ -119,6 +118,7 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
       configuredAt: Date.now(),
     };
     await putProfileRecord(created);
+    notifyDataChanged('profiles');
     localStorage.setItem(ACTIVE_PROFILE_KEY, created.id);
     set({
       profiles: [...state.profiles, created],
@@ -141,6 +141,8 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
     if (state.profiles.length <= 1) return false;
     if (!state.profiles.some(p => p.id === id)) return false;
     await deleteProfileData(id);
+    notifyDataChanged('profiles');
+    notifyDataChanged('library');
     const profiles = state.profiles.filter(p => p.id !== id);
     let active = profiles.find(p => p.id === state.activeProfileId);
     if (!active) {
@@ -163,6 +165,7 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
       updated = { ...target, pinHash: await hashPin(id, pin), updatedAt: Date.now() };
     }
     await putProfileRecord(updated);
+    notifyDataChanged('profiles');
     set({
       profiles: state.profiles.map(p => (p.id === updated.id ? updated : p)),
       ...(state.activeProfileId === updated.id ? { profile: updated } : {}),

@@ -72,16 +72,18 @@ export function SessionTopBar() {
             <Badge tone={mode === 'route' ? 'accent' : mode === 'workout' ? 'warning' : 'neutral'}>{modeLabel}</Badge>
             <span className="truncate text-sm font-semibold text-slate-100">{title}</span>
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-slate-500">
             <span className="numeric text-xl font-bold leading-none text-slate-100">{formatDuration(elapsed)}</span>
             <span className="font-mono">{formatDistance(distance, units)}</span>
             <span className={cn('flex items-center gap-1', paused ? 'text-amber-300' : 'text-emerald-400')}>
-              <span className={cn('h-1.5 w-1.5 rounded-full', paused ? 'bg-amber-400' : 'animate-pulse bg-emerald-400')} />
+              <span
+                className={cn('h-1.5 w-1.5 rounded-full', paused ? 'bg-amber-400' : 'animate-pulse bg-emerald-400')}
+              />
               {paused ? 'Pausa' : 'En marcha'}
             </span>
             <button
               onClick={togglePause}
-              className="touch-target flex items-center gap-1 rounded-md border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:border-accent/50 hover:text-white"
+              className="touch-target flex items-center gap-1 rounded-md border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 text-[0.625rem] text-slate-300 hover:border-accent/50 hover:text-white"
               aria-label={paused ? 'Reanudar la sesión' : 'Pausar la sesión'}
             >
               {paused ? <Play size={10} /> : <Pause size={10} />}
@@ -99,8 +101,10 @@ export function SessionTopBar() {
                 onClick={() => setView(tab.id)}
                 aria-pressed={view === tab.id}
                 className={cn(
-                  'flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors',
-                  view === tab.id ? 'bg-accent/15 text-accent-soft' : 'text-slate-500 hover:bg-cockpit-800 hover:text-slate-300',
+                  'flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[0.6875rem] font-medium transition-colors',
+                  view === tab.id
+                    ? 'bg-accent/15 text-accent-soft'
+                    : 'text-slate-500 hover:bg-cockpit-800 hover:text-slate-300',
                 )}
               >
                 <Icon size={13} /> {tab.label}

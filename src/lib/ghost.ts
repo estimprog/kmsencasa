@@ -43,7 +43,8 @@ export function ghostDelta(elapsed: number, ghostTime: number): number {
 export function formatGhostDelta(delta: number | null): string {
   if (delta === null) return '--';
   const abs = Math.abs(delta);
-  const text = abs >= 60 ? `${Math.floor(abs / 60)}:${String(Math.round(abs % 60)).padStart(2, '0')}` : `${abs.toFixed(0)} s`;
+  const text =
+    abs >= 60 ? `${Math.floor(abs / 60)}:${String(Math.round(abs % 60)).padStart(2, '0')}` : `${abs.toFixed(0)} s`;
   return delta <= 0 ? `−${text}` : `+${text}`;
 }
 

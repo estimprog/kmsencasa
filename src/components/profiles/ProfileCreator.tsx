@@ -113,8 +113,8 @@ export function ProfileCreator({
             ))}
           </div>
         </div>
-        {error ? <p className="text-[11px] text-red-300">{error}</p> : null}
-        <p className="text-[10px] leading-relaxed text-slate-500">
+        {error ? <p className="text-[0.6875rem] text-red-300">{error}</p> : null}
+        <p className="text-[0.625rem] leading-relaxed text-slate-500">
           El perfil se guarda en este navegador. Rutas y sensores son compartidos; historial, logros, entrenamientos y
           fantasmas son de cada ciclista.
         </p>

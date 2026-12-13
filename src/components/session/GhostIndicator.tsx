@@ -21,7 +21,7 @@ export function GhostIndicator() {
         <Ghost size={18} className="text-slate-600" />
         <div className="min-w-0">
           <p className="text-xs font-medium text-slate-300">Sin fantasma</p>
-          <p className="truncate text-[10px] text-slate-500">Completa la ruta para guardar tu mejor tiempo.</p>
+          <p className="truncate text-[0.625rem] text-slate-500">Completa la ruta para guardar tu mejor tiempo.</p>
         </div>
       </div>
     );
@@ -30,21 +30,40 @@ export function GhostIndicator() {
   const unknown = delta === null;
   const ahead = !unknown && (delta as number) <= 0;
   return (
-    <div className={cn('panel p-3', unknown ? 'border-cockpit-700' : ahead ? 'border-emerald-500/25' : 'border-amber-500/20')}>
+    <div
+      className={cn(
+        'panel p-3',
+        unknown ? 'border-cockpit-700' : ahead ? 'border-emerald-500/25' : 'border-amber-500/20',
+      )}
+    >
       <div className="flex items-center gap-3">
-        <div className={cn('flex h-9 w-9 items-center justify-center rounded-lg', unknown ? 'bg-cockpit-800 text-slate-500' : ahead ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300')}>
+        <div
+          className={cn(
+            'flex h-9 w-9 items-center justify-center rounded-lg',
+            unknown
+              ? 'bg-cockpit-800 text-slate-500'
+              : ahead
+                ? 'bg-emerald-500/10 text-emerald-300'
+                : 'bg-amber-500/10 text-amber-300',
+          )}
+        >
           <Ghost size={18} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="label">Fantasma · mejor marca</div>
-          <div className={cn('numeric text-xl font-bold leading-tight', unknown ? 'text-slate-400' : ahead ? 'text-emerald-300' : 'text-amber-300')}>
+          <div
+            className={cn(
+              'numeric text-xl font-bold leading-tight',
+              unknown ? 'text-slate-400' : ahead ? 'text-emerald-300' : 'text-amber-300',
+            )}
+          >
             {formatGhostDelta(delta)}
-            <span className="ml-1 text-[10px] font-medium text-slate-500">
+            <span className="ml-1 text-[0.625rem] font-medium text-slate-500">
               {unknown ? 'comparando…' : ahead ? 'por delante' : 'por detrás'}
             </span>
           </div>
         </div>
-        <div className="text-right text-[10px] text-slate-500">
+        <div className="text-right text-[0.625rem] text-slate-500">
           <div>Fantasma {ghostTime !== null ? formatDuration(ghostTime) : '--'}</div>
           <div>Tú {formatDuration(elapsed)}</div>
           <div>Récord {formatDuration(ghost.duration)}</div>

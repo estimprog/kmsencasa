@@ -58,16 +58,21 @@ export function CookieSettingsModal({ open, onClose }: { open: boolean; onClose:
       <div className="space-y-3 text-sm">
         <div className="rounded-xl border border-cockpit-700 bg-cockpit-850/60 p-3">
           <p className="text-xs font-medium text-slate-200">Necesarias (siempre activas)</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-            Almacenamiento local de tu perfil, rutas, entrenamientos, historial, logros y ajustes en IndexedDB. No se envía nada
-            a ningún servidor.
+          <p className="mt-1 text-[0.6875rem] leading-relaxed text-slate-500">
+            Almacenamiento local de tu perfil, rutas, entrenamientos, historial, logros y ajustes en IndexedDB. No se
+            envía nada a ningún servidor.
           </p>
         </div>
         <label className="flex items-start gap-3 rounded-xl border border-cockpit-700 bg-cockpit-850/60 p-3">
-          <input type="checkbox" checked={ads} onChange={e => setAds(e.target.checked)} className="mt-1 accent-accent" />
+          <input
+            type="checkbox"
+            checked={ads}
+            onChange={e => setAds(e.target.checked)}
+            className="mt-1 accent-accent"
+          />
           <span>
             <span className="block text-xs font-medium text-slate-200">Publicidad (Google AdSense)</span>
-            <span className="mt-1 block text-[11px] leading-relaxed text-slate-500">
+            <span className="mt-1 block text-[0.6875rem] leading-relaxed text-slate-500">
               Muestra anuncios discretos sólo en el inicio y en el resumen post-sesión. Nunca durante el entrenamiento.
             </span>
           </span>
@@ -81,7 +86,7 @@ export function CookieSettingsModal({ open, onClose }: { open: boolean; onClose:
           />
           <span>
             <span className="block text-xs font-medium text-slate-200">Medición</span>
-            <span className="mt-1 block text-[11px] leading-relaxed text-slate-500">
+            <span className="mt-1 block text-[0.6875rem] leading-relaxed text-slate-500">
               Reservado para futuras métricas agregadas. Actualmente KmsEnCasa no carga ninguna analítica de terceros.
             </span>
           </span>
@@ -112,24 +117,36 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
         </div>
         <p className="text-xs leading-relaxed">
-          Simulador y controlador de rodillos interactivos con Web Bluetooth, rutas GPX/FIT/TCX, entrenamientos estructurados,
-          fantasmas personales, logros y backups cifrados. Funciona 100% en el navegador.
+          Simulador y controlador de rodillos interactivos con Web Bluetooth, rutas GPX/FIT/TCX, entrenamientos
+          estructurados, fantasmas personales, logros y backups cifrados. Funciona 100% en el navegador.
         </p>
         <div className="space-y-1.5 text-xs">
-          <p>Desarrollado por <span className="text-slate-200">{APP.developer}</span></p>
+          <p>
+            Desarrollado por <span className="text-slate-200">{APP.developer}</span>
+          </p>
           <a className="flex items-center gap-2 text-accent hover:underline" href={`mailto:${APP.email}`}>
             <Mail size={13} /> {APP.email}
           </a>
-          <a className="flex items-center gap-2 text-accent hover:underline" href={APP.portfolio} target="_blank" rel="noreferrer">
+          <a
+            className="flex items-center gap-2 text-accent hover:underline"
+            href={APP.portfolio}
+            target="_blank"
+            rel="noreferrer"
+          >
             <Github size={13} /> {APP.portfolio}
           </a>
-          <a className="flex items-center gap-2 text-accent hover:underline" href={APP.medidasBiciPlus} target="_blank" rel="noreferrer">
+          <a
+            className="flex items-center gap-2 text-accent hover:underline"
+            href={APP.medidasBiciPlus}
+            target="_blank"
+            rel="noreferrer"
+          >
             <ShieldCheck size={13} /> Medidas Bici Plus (otra app de {APP.developer})
           </a>
         </div>
-        <p className="text-[10px] leading-relaxed text-slate-500">
-          KmsEnCasa no está afiliada a Zwift, Garmin, Strava ni a ningún fabricante de rodillos. Las marcas pertenecen a sus
-          titulares.
+        <p className="text-[0.625rem] leading-relaxed text-slate-500">
+          KmsEnCasa no está afiliada a Zwift, Garmin, Strava ni a ningún fabricante de rodillos. Las marcas pertenecen a
+          sus titulares.
         </p>
       </div>
     </Modal>

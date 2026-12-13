@@ -118,10 +118,7 @@ class BleManager {
     });
   }
 
-  private async subscribe(
-    characteristic: BluetoothRemoteGATTCharacteristic,
-    listener: NotifyListener,
-  ): Promise<void> {
+  private async subscribe(characteristic: BluetoothRemoteGATTCharacteristic, listener: NotifyListener): Promise<void> {
     const key = characteristic.uuid + (characteristic.service.device.id ?? '');
     const previous = this.listeners.get(key);
     if (previous) characteristic.removeEventListener('characteristicvaluechanged', previous);
@@ -273,7 +270,10 @@ class BleManager {
     const value = command as unknown as BufferSource;
     if (characteristic.properties.write && typeof characteristic.writeValueWithResponse === 'function') {
       await characteristic.writeValueWithResponse(value);
-    } else if (characteristic.properties.writeWithoutResponse && typeof characteristic.writeValueWithoutResponse === 'function') {
+    } else if (
+      characteristic.properties.writeWithoutResponse &&
+      typeof characteristic.writeValueWithoutResponse === 'function'
+    ) {
       await characteristic.writeValueWithoutResponse(value);
     } else {
       await characteristic.writeValue(value);
@@ -343,7 +343,10 @@ class BleManager {
       this.log(`Pulsómetro conectado: ${device.name ?? 'HR'}`);
       return true;
     } catch (err) {
-      this.log(`Error conectando pulsómetro: ${(err as Error).message}`, err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error');
+      this.log(
+        `Error conectando pulsómetro: ${(err as Error).message}`,
+        err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error',
+      );
       return false;
     }
   }
@@ -376,7 +379,10 @@ class BleManager {
       this.log(`Potenciómetro conectado: ${device.name ?? 'CPS'}`);
       return true;
     } catch (err) {
-      this.log(`Error conectando potenciómetro: ${(err as Error).message}`, err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error');
+      this.log(
+        `Error conectando potenciómetro: ${(err as Error).message}`,
+        err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error',
+      );
       return false;
     }
   }
@@ -406,7 +412,10 @@ class BleManager {
       this.log(`Sensor de cadencia conectado: ${device.name ?? 'CSC'}`);
       return true;
     } catch (err) {
-      this.log(`Error conectando cadencia: ${(err as Error).message}`, err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error');
+      this.log(
+        `Error conectando cadencia: ${(err as Error).message}`,
+        err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error',
+      );
       return false;
     }
   }
@@ -464,7 +473,10 @@ class BleManager {
       }
       return true;
     } catch (err) {
-      this.log(`Error conectando mando: ${(err as Error).message}`, err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error');
+      this.log(
+        `Error conectando mando: ${(err as Error).message}`,
+        err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error',
+      );
       return false;
     }
   }

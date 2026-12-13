@@ -115,7 +115,12 @@ export function SessionView() {
           view === 'all' ? 'lg:grid-cols-1' : 'lg:grid-cols-[minmax(0,1fr)_370px]',
         )}
       >
-        <div className={cn('flex min-h-0 min-w-0 flex-col gap-2 lg:pr-1', view === 'all' ? 'lg:overflow-hidden' : 'lg:overflow-y-auto')}>
+        <div
+          className={cn(
+            'flex min-h-0 min-w-0 flex-col gap-2 lg:pr-1',
+            view === 'all' ? 'lg:overflow-hidden' : 'lg:overflow-y-auto',
+          )}
+        >
           {view === 'all' ? (
             route ? (
               <div
@@ -133,6 +138,7 @@ export function SessionView() {
                   layer={mapLayer}
                 />
                 <SessionLiveOverlay
+                  hasMap
                   immersive={immersive}
                   onToggleImmersive={() => setImmersive(v => !v)}
                   mapLayer={mapLayer}
@@ -141,8 +147,18 @@ export function SessionView() {
                 />
               </div>
             ) : (
-              // Sin ruta no hay mapa: la vista All cae al HUD completo.
-              <SessionHud />
+              // Sin ruta no hay mapa, pero All sigue mostrando todos los datos
+              // (incluido el bloque del entrenamiento) sobre un panel.
+              <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-2xl border border-cockpit-700/60 bg-cockpit-900">
+                <SessionLiveOverlay
+                  hasMap={false}
+                  immersive={false}
+                  onToggleImmersive={() => undefined}
+                  mapLayer={mapLayer}
+                  onChangeLayer={setMapLayer}
+                  dimmed={false}
+                />
+              </div>
             )
           ) : null}
 
@@ -154,7 +170,11 @@ export function SessionView() {
                 <SessionMap route={route} distance={distance} ghostDistance={ghostDistance} zoom={mapZoom} />
               ) : (
                 <div className="flex h-full items-center justify-center p-6">
-                  <EmptyState icon={<Bike size={24} />} title="Sin mapa" description="El modo libre o los entrenamientos no tienen ruta GPS. Carga una ruta GPX/FIT/TCX." />
+                  <EmptyState
+                    icon={<Bike size={24} />}
+                    title="Sin mapa"
+                    description="El modo libre o los entrenamientos no tienen ruta GPS. Carga una ruta GPX/FIT/TCX."
+                  />
                 </div>
               )}
             </div>
@@ -166,13 +186,19 @@ export function SessionView() {
                 <>
                   <div className="flex items-center justify-between">
                     <span className="label">Perfil de altitud · {route.name}</span>
-                    <span className="font-mono text-[10px] text-slate-500">{route.elevationGain} m de desnivel</span>
+                    <span className="font-mono text-[0.625rem] text-slate-500">
+                      {route.elevationGain} m de desnivel
+                    </span>
                   </div>
                   <ElevationProfile route={route} distance={distance} ghostDistance={ghostDistance} height={280} />
                   <RoutePreviewPanel />
                 </>
               ) : (
-                <EmptyState icon={<Bike size={24} />} title="Sin perfil de ruta" description="Esta vista necesita una ruta con datos de altitud." />
+                <EmptyState
+                  icon={<Bike size={24} />}
+                  title="Sin perfil de ruta"
+                  description="Esta vista necesita una ruta con datos de altitud."
+                />
               )}
             </div>
           ) : null}
@@ -207,14 +233,18 @@ export function SessionView() {
           {CONTROLLER_ACTIONS.map(a => (
             <div
               key={a.action}
-              className="flex items-center justify-between gap-2 rounded-lg border border-cockpit-700/60 bg-cockpit-850/50 px-2.5 py-1.5 text-[11px] text-slate-300"
+              className="flex items-center justify-between gap-2 rounded-lg border border-cockpit-700/60 bg-cockpit-850/50 px-2.5 py-1.5 text-[0.6875rem] text-slate-300"
             >
               <span className="truncate">{a.label}</span>
-              <kbd className="rounded border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">{a.key}</kbd>
+              <kbd className="rounded border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 font-mono text-[0.625rem] text-slate-300">
+                {a.key}
+              </kbd>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[10px] text-slate-500">Pulsa «?» en cualquier momento para abrir o cerrar esta lista.</p>
+        <p className="mt-3 text-[0.625rem] text-slate-500">
+          Pulsa «?» en cualquier momento para abrir o cerrar esta lista.
+        </p>
       </Modal>
     </div>
   );

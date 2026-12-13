@@ -1,0 +1,8 @@
+dist
+node_modules
+.smoke
+.impeccable
+.playwright-mcp
+package-lock.json
+public/rutas
+docs/screenshots

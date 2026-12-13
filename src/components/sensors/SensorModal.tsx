@@ -46,7 +46,12 @@ function SensorRow({
   const [busy, setBusy] = useState(false);
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-cockpit-700/60 bg-cockpit-850/60 p-3 sm:flex-row sm:items-center">
-      <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', status.connected ? 'bg-emerald-500/10 text-emerald-300' : 'bg-cockpit-800 text-slate-500')}>
+      <div
+        className={cn(
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+          status.connected ? 'bg-emerald-500/10 text-emerald-300' : 'bg-cockpit-800 text-slate-500',
+        )}
+      >
         <Icon size={17} />
       </div>
       <div className="min-w-0 flex-1">
@@ -54,12 +59,14 @@ function SensorRow({
           <span className="text-sm font-medium text-slate-200">{title}</span>
           {status.connected ? <Badge tone="success">Conectado</Badge> : <Badge>Desconectado</Badge>}
           {status.battery !== undefined ? (
-            <span className="flex items-center gap-1 text-[10px] text-slate-500">
+            <span className="flex items-center gap-1 text-[0.625rem] text-slate-500">
               <BatteryMedium size={11} /> {status.battery}%
             </span>
           ) : null}
         </div>
-        <p className="truncate text-[11px] text-slate-500">{status.connected ? status.name ?? description : description}</p>
+        <p className="truncate text-[0.6875rem] text-slate-500">
+          {status.connected ? (status.name ?? description) : description}
+        </p>
       </div>
       <div className="flex shrink-0 gap-2">
         {status.connected ? (
@@ -151,7 +158,9 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
       size="lg"
       footer={
         <div className="flex items-center justify-between gap-3">
-          <div className="text-[11px] text-slate-500">El emparejamiento requiere Chrome/Edge (HTTPS o localhost).</div>
+          <div className="text-[0.6875rem] text-slate-500">
+            El emparejamiento requiere Chrome/Edge (HTTPS o localhost).
+          </div>
           <Button size="sm" variant="ghost" disabled={!anyConnected} onClick={() => void bleManager.disconnectAll()}>
             Desconectar todo
           </Button>
@@ -162,8 +171,8 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
         {!supported ? (
           <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
             <ShieldAlert size={16} className="mt-0.5 shrink-0" />
-            Este navegador no soporta Web Bluetooth. Puedes usar la app sin sensores (modo demo) o abrirla en Chrome/Edge en
-            escritorio o Android.
+            Este navegador no soporta Web Bluetooth. Puedes usar la app sin sensores (modo demo) o abrirla en
+            Chrome/Edge en escritorio o Android.
           </div>
         ) : null}
 
@@ -304,7 +313,7 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
               <Trash2 size={12} /> Limpiar
             </Button>
           </div>
-          <div className="max-h-40 overflow-y-auto rounded-xl border border-cockpit-700/60 bg-cockpit-950/60 p-2 font-mono text-[10px] leading-relaxed">
+          <div className="max-h-40 overflow-y-auto rounded-xl border border-cockpit-700/60 bg-cockpit-950/60 p-2 font-mono text-[0.625rem] leading-relaxed">
             {logs.length === 0 ? (
               <p className="p-2 text-slate-500">Sin actividad todavía.</p>
             ) : (
@@ -316,7 +325,11 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
                     <span className="shrink-0 text-slate-500">{new Date(log.at).toLocaleTimeString()}</span>
                     <span
                       className={cn(
-                        log.level === 'error' ? 'text-red-300' : log.level === 'warn' ? 'text-amber-300' : 'text-slate-300',
+                        log.level === 'error'
+                          ? 'text-red-300'
+                          : log.level === 'warn'
+                            ? 'text-amber-300'
+                            : 'text-slate-300',
                       )}
                     >
                       {log.message}

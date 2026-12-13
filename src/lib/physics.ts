@@ -12,11 +12,7 @@ export interface PhysicsInput {
  * Potencia mecánica necesaria para rodar a una velocidad dada.
  * P = v · (m·g·(sen θ + Crr·cos θ) + ½·ρ·CdA·v²)
  */
-export function powerForSpeed(
-  speedMs: number,
-  gradePct: number,
-  input: PhysicsInput,
-): number {
+export function powerForSpeed(speedMs: number, gradePct: number, input: PhysicsInput): number {
   if (speedMs <= 0) return 0;
   const { totalMassKg, cda = PHYSICS.defaultCdA, crr = PHYSICS.defaultCrr, airDensity = PHYSICS.airDensity } = input;
   const theta = Math.atan(gradePct / 100);
@@ -62,12 +58,7 @@ export function integrateSpeed(
   input: PhysicsInput,
 ): number {
   if (dt <= 0) return Math.max(0, Math.min(currentKmh, PHYSICS.maxSpeedKmh));
-  const {
-    totalMassKg,
-    cda = PHYSICS.defaultCdA,
-    crr = PHYSICS.defaultCrr,
-    airDensity = PHYSICS.airDensity,
-  } = input;
+  const { totalMassKg, cda = PHYSICS.defaultCdA, crr = PHYSICS.defaultCrr, airDensity = PHYSICS.airDensity } = input;
   const theta = Math.atan(gradePct / 100);
   const gravityForce = totalMassKg * PHYSICS.gravity * (Math.sin(theta) + crr * Math.cos(theta));
   // Inercia rotacional de ruedas y transmisión: ~5 % extra de masa.

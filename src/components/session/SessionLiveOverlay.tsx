@@ -10,23 +10,13 @@ import { ProgressBar } from '@/components/ui';
 import { SESSION_MAP_LAYERS, type SessionMapLayer } from '@/lib/mapLayers';
 import { cn } from '@/lib/utils';
 
-function Stat({
-  label,
-  value,
-  unit,
-  color,
-}: {
-  label: string;
-  value: string | number;
-  unit?: string;
-  color?: string;
-}) {
+function Stat({ label, value, unit, color }: { label: string; value: string | number; unit?: string; color?: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</div>
+      <div className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</div>
       <div className="numeric text-lg font-semibold leading-tight text-slate-100" style={color ? { color } : undefined}>
         {value}
-        {unit ? <span className="ml-1 text-[10px] font-medium text-slate-400">{unit}</span> : null}
+        {unit ? <span className="ml-1 text-[0.625rem] font-medium text-slate-400">{unit}</span> : null}
       </div>
     </div>
   );
@@ -42,12 +32,15 @@ const overlayButton =
  * solos) y se ofrece un resumen estable para lectores de pantalla.
  */
 export function SessionLiveOverlay({
+  hasMap = true,
   immersive,
   onToggleImmersive,
   mapLayer,
   onChangeLayer,
   dimmed,
 }: {
+  /** Sin mapa (sesiones libres/entreno): se ocultan sus controles. */
+  hasMap?: boolean;
   immersive: boolean;
   onToggleImmersive: () => void;
   mapLayer: SessionMapLayer;
@@ -139,14 +132,14 @@ export function SessionLiveOverlay({
           ) : (
             <>
               <div className="flex items-baseline justify-between gap-3">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Potencia</div>
-                <span className="text-[10px] text-slate-400">{ftpPct}% FTP</span>
+                <div className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-slate-400">Potencia</div>
+                <span className="text-[0.625rem] text-slate-400">{ftpPct}% FTP</span>
               </div>
               <div className="flex items-baseline gap-1.5">
                 <span className="numeric text-4xl font-bold leading-none text-slate-50">{power}</span>
                 <span className="text-xs text-slate-400">W</span>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.625rem]">
                 <span
                   className="rounded-full px-2 py-0.5 font-semibold"
                   style={{ background: `${powerZone.color}22`, color: powerZone.color }}
@@ -155,7 +148,10 @@ export function SessionLiveOverlay({
                 </span>
                 <span className="text-slate-400">{wkg.toFixed(2)} W/kg</span>
               </div>
-              <div aria-hidden className="relative mt-2 h-1.5 w-full min-w-[140px] overflow-hidden rounded-full bg-gradient-to-r from-slate-500 via-emerald-500 via-40% to-red-500">
+              <div
+                aria-hidden
+                className="relative mt-2 h-1.5 w-full min-w-[140px] overflow-hidden rounded-full bg-gradient-to-r from-slate-500 via-emerald-500 via-40% to-red-500"
+              >
                 <div className="absolute inset-y-0 w-px bg-white/90" style={{ left: `${Math.min(99, markerPct)}%` }} />
               </div>
             </>
@@ -170,11 +166,11 @@ export function SessionLiveOverlay({
             )}
           >
             <div className="numeric text-2xl font-bold leading-none text-slate-50">{formatDuration(elapsed)}</div>
-            <div className="mt-1 font-mono text-[11px] text-slate-300">
+            <div className="mt-1 font-mono text-[0.6875rem] text-slate-300">
               {formatDistance(distance, units)}
               {route ? ` / ${formatDistance(route.distance, units)}` : ''}
             </div>
-            <div className="font-mono text-[11px] text-slate-400">{formatSpeed(speed, units)}</div>
+            <div className="font-mono text-[0.6875rem] text-slate-400">{formatSpeed(speed, units)}</div>
           </div>
         ) : null}
       </div>
@@ -187,7 +183,7 @@ export function SessionLiveOverlay({
             dimmed ? 'opacity-0' : 'opacity-100',
           )}
         >
-          <div className="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+          <div className="flex items-center justify-between gap-2 text-[0.625rem] text-slate-400">
             <span className="flex min-w-0 items-center gap-1">
               <Target size={11} className="shrink-0 text-accent" />
               <span className="truncate">{stepLabel}</span>
@@ -196,8 +192,15 @@ export function SessionLiveOverlay({
               {stepTarget} W · {formatDuration(stepRemaining)}
             </span>
           </div>
-          <ProgressBar className="mt-1.5" value={blockPct} max={100} height={4} color="#f97316" label="Progreso del bloque" />
-          <div className="mt-1 flex justify-between text-[10px] text-slate-500">
+          <ProgressBar
+            className="mt-1.5"
+            value={blockPct}
+            max={100}
+            height={4}
+            color="#f97316"
+            label="Progreso del bloque"
+          />
+          <div className="mt-1 flex justify-between text-[0.625rem] text-slate-500">
             <span>Cadencia objetivo: {stepCadence ?? '--'} rpm</span>
             <span>
               Bloque {currentStepIndex + 1}/{workout.blocks.length}
@@ -211,7 +214,7 @@ export function SessionLiveOverlay({
           <div className="flex justify-end">
             <div
               className={cn(
-                'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] backdrop-blur transition-opacity duration-500',
+                'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6875rem] backdrop-blur transition-opacity duration-500',
                 ghostDelta !== null && ghostDelta <= 0
                   ? 'border-emerald-500/30 bg-cockpit-950/80 text-emerald-300'
                   : 'border-amber-500/30 bg-cockpit-950/80 text-amber-300',
@@ -244,19 +247,41 @@ export function SessionLiveOverlay({
             </>
           ) : null}
           <div className="ml-auto flex items-center gap-1">
-            <button onClick={() => applyButtonAction('lap')} className={overlayButton} aria-label={`Marcar vuelta (${lap})`}>
+            <button
+              onClick={() => applyButtonAction('lap')}
+              className={overlayButton}
+              aria-label={`Marcar vuelta (${lap})`}
+            >
               <Flag size={14} />
             </button>
-            <button onClick={() => applyButtonAction('zoom_map')} className={overlayButton} aria-label="Cambiar zoom del mapa">
+            <button
+              onClick={() => applyButtonAction('zoom_map')}
+              className={overlayButton}
+              aria-label="Cambiar zoom del mapa"
+            >
               <ZoomIn size={14} />
             </button>
-            <button onClick={() => shiftGear(-1)} disabled={gearIndex <= 1} className={overlayButton} aria-label="Bajar marcha">
+            <button
+              onClick={() => shiftGear(-1)}
+              disabled={gearIndex <= 1}
+              className={overlayButton}
+              aria-label="Bajar marcha"
+            >
               <Minus size={14} />
             </button>
-            <button onClick={() => shiftGear(1)} disabled={gearIndex >= gearCount} className={overlayButton} aria-label="Subir marcha">
+            <button
+              onClick={() => shiftGear(1)}
+              disabled={gearIndex >= gearCount}
+              className={overlayButton}
+              aria-label="Subir marcha"
+            >
               <Plus size={14} />
             </button>
-            <button onClick={togglePause} className={overlayButton} aria-label={paused ? 'Reanudar la sesión' : 'Pausar la sesión'}>
+            <button
+              onClick={togglePause}
+              className={overlayButton}
+              aria-label={paused ? 'Reanudar la sesión' : 'Pausar la sesión'}
+            >
               {paused ? <Play size={14} /> : <Pause size={14} />}
             </button>
             <button
@@ -267,21 +292,29 @@ export function SessionLiveOverlay({
             >
               <Layers size={14} />
             </button>
-            <button onClick={onToggleImmersive} className={overlayButton} aria-label={immersive ? 'Salir de pantalla completa' : 'Pantalla completa'}>
-              {immersive ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            </button>
-            <select
-              value={mapLayer}
-              onChange={e => onChangeLayer(e.target.value as SessionMapLayer)}
-              aria-label="Capa del mapa"
-              className="touch-target h-8 rounded-lg border border-cockpit-600 bg-cockpit-800 px-1.5 text-[10px] text-slate-200"
-            >
-              {SESSION_MAP_LAYERS.map(layer => (
-                <option key={layer.id} value={layer.id}>
-                  {layer.label}
-                </option>
-              ))}
-            </select>
+            {hasMap ? (
+              <button
+                onClick={onToggleImmersive}
+                className={overlayButton}
+                aria-label={immersive ? 'Salir de pantalla completa' : 'Pantalla completa'}
+              >
+                {immersive ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </button>
+            ) : null}
+            {hasMap ? (
+              <select
+                value={mapLayer}
+                onChange={e => onChangeLayer(e.target.value as SessionMapLayer)}
+                aria-label="Capa del mapa"
+                className="touch-target h-8 rounded-lg border border-cockpit-600 bg-cockpit-800 px-1.5 text-[0.625rem] text-slate-200"
+              >
+                {SESSION_MAP_LAYERS.map(layer => (
+                  <option key={layer.id} value={layer.id}>
+                    {layer.label}
+                  </option>
+                ))}
+              </select>
+            ) : null}
           </div>
         </div>
 
@@ -292,10 +325,11 @@ export function SessionLiveOverlay({
               dimmed ? 'opacity-0' : 'opacity-100',
             )}
           >
-            <div className="mb-1 flex items-center justify-between text-[10px] text-slate-400">
+            <div className="mb-1 flex items-center justify-between text-[0.625rem] text-slate-400">
               <span>Perfil · próximos {Math.round(preview?.windowMeters ?? 0)} m</span>
               <span className="font-mono">
-                {Math.round(windowPoints[0]?.ele ?? 0)} → {Math.round(windowPoints[windowPoints.length - 1]?.ele ?? 0)} m
+                {Math.round(windowPoints[0]?.ele ?? 0)} → {Math.round(windowPoints[windowPoints.length - 1]?.ele ?? 0)}{' '}
+                m
               </span>
             </div>
             <ElevationSparkline points={windowPoints} height={34} color="#a855f7" />

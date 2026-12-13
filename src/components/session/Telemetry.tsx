@@ -24,7 +24,13 @@ function LivePowerSparkline({ powers, ftp }: { powers: number[]; ftp: number }) 
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-10 w-full" aria-label="Potencia reciente">
       <polygon points={`0,100 ${geometry.points} 100,100`} fill="rgba(34,211,238,0.14)" />
-      <polyline points={geometry.points} fill="none" stroke="#22d3ee" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+      <polyline
+        points={geometry.points}
+        fill="none"
+        stroke="#22d3ee"
+        strokeWidth="1.6"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }
@@ -74,18 +80,20 @@ export function SessionHud() {
             </div>
             <div className="mt-2 flex items-center gap-2">
               <span
-                className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                className="rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold"
                 style={{ background: `${powerZone.color}22`, color: powerZone.color }}
               >
                 Z{powerZone.zone} · {powerZone.name}
               </span>
-              {simulatedPower ? <span className="text-[10px] text-amber-300/80">Potencia simulada (sin sensores)</span> : null}
+              {simulatedPower ? (
+                <span className="text-[0.625rem] text-amber-300/80">Potencia simulada (sin sensores)</span>
+              ) : null}
             </div>
           </div>
           <div className="text-right">
             <div className="label">W/kg</div>
             <div className="numeric text-3xl font-semibold text-slate-100">{wkg.toFixed(2)}</div>
-            <div className="mt-1 text-[10px] text-slate-500">FTP {profile.ftp} W</div>
+            <div className="mt-1 text-[0.625rem] text-slate-500">FTP {profile.ftp} W</div>
           </div>
         </div>
 
@@ -93,7 +101,7 @@ export function SessionHud() {
           <div className="relative h-2.5 overflow-hidden rounded-full bg-gradient-to-r from-slate-500 via-emerald-500 via-40% to-red-500">
             <div className="absolute inset-y-0 w-px bg-white/80" style={{ left: `${Math.min(99, markerPct)}%` }} />
           </div>
-          <div className="mt-1 flex justify-between text-[10px] text-slate-500">
+          <div className="mt-1 flex justify-between text-[0.625rem] text-slate-500">
             <span>0%</span>
             <span>FTP</span>
             <span>130%</span>
@@ -120,11 +128,14 @@ export function SessionHud() {
           <span className="ml-1 text-sm text-slate-500">bpm</span>
         </div>
         {hrZone ? (
-          <span className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ background: `${hrZone.color}22`, color: hrZone.color }}>
+          <span
+            className="mt-1 inline-block rounded-full px-2 py-0.5 text-[0.625rem] font-medium"
+            style={{ background: `${hrZone.color}22`, color: hrZone.color }}
+          >
             Z{hrZone.zone} · {hrZone.name}
           </span>
         ) : (
-          <p className="mt-1 text-[10px] text-slate-500">Conecta un pulsómetro</p>
+          <p className="mt-1 text-[0.625rem] text-slate-500">Conecta un pulsómetro</p>
         )}
         <div className="mt-4 space-y-3 border-t border-cockpit-700/60 pt-3">
           <Metric label="Cadencia" value={cadence || '--'} unit="rpm" size="sm" />
@@ -143,7 +154,7 @@ export function SessionHud() {
           <Metric label="Distancia" value={formatDistance(distance, units)} size="sm" />
           <Metric label="Pendiente" value={`${grade > 0 ? '+' : ''}${grade.toFixed(1)}`} unit="%" size="sm" />
         </div>
-        <div className="mt-3 flex items-center gap-2 border-t border-cockpit-700/60 pt-3 text-[11px] text-slate-500">
+        <div className="mt-3 flex items-center gap-2 border-t border-cockpit-700/60 pt-3 text-[0.6875rem] text-slate-500">
           <Timer size={12} /> {formatDuration(elapsed)}
           <span className="ml-auto flex items-center gap-1">
             <Mountain size={12} /> {formatSpeed(speed, units)}

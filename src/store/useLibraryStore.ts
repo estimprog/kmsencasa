@@ -1,11 +1,5 @@
 import { create } from 'zustand';
-import type {
-  AchievementState,
-  GhostTrack,
-  RouteData,
-  SessionRecord,
-  Workout,
-} from '@/types';
+import type { AchievementState, GhostTrack, RouteData, SessionRecord, Workout } from '@/types';
 import { createSampleRoutes } from '@/data/routes';
 import { BUILTIN_WORKOUT_VERSION, createBuiltInWorkouts } from '@/data/workouts';
 import { evaluateAchievements } from '@/data/achievements';
@@ -30,6 +24,7 @@ import {
   putSession,
   putWorkout,
 } from '@/services/storage/db';
+import { notifyDataChanged } from '@/services/storage/sync';
 
 /** Contexto del ciclista que no se puede deducir del historial de sesiones. */
 function achievementContext() {
@@ -100,9 +95,7 @@ async function loadScopedData(profileId: string) {
     workouts: workoutsRaw
       .filter(w => w.builtin || belongsTo(w.profileId, profileId))
       .sort((a, b) => Number(!!b.builtin) - Number(!!a.builtin) || a.name.localeCompare(b.name)),
-    sessions: sessionsRaw
-      .filter(s => belongsTo(s.profileId, profileId))
-      .sort((a, b) => b.date - a.date),
+    sessions: sessionsRaw.filter(s => belongsTo(s.profileId, profileId)).sort((a, b) => b.date - a.date),
     achievements: achievementsRaw.filter(a => belongsTo(a.profileId, profileId)).map(mapAchievement),
     ghosts: ghostsRaw.filter(g => belongsTo(g.profileId, profileId)).map(mapGhost),
   };
@@ -147,13 +140,12 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
       routes = createSampleRoutes();
       await Promise.all(routes.map(r => putRoute(r)));
     }
-    let workouts = await getAllWorkouts();
+    const workouts = await getAllWorkouts();
     const builtinVersion = (await kvGet<number>('builtinWorkoutVersion')) ?? 0;
     if (!workouts.some(w => w.builtin) || builtinVersion !== BUILTIN_WORKOUT_VERSION) {
       const builtins = createBuiltInWorkouts();
       await Promise.all(builtins.map(w => putWorkout(w)));
       await kvSet('builtinWorkoutVersion', BUILTIN_WORKOUT_VERSION);
-      workouts = await getAllWorkouts();
     }
     const profileId = activeProfileId();
     const data = await loadScopedData(profileId);
@@ -177,12 +169,16 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
 
   addRoute: async route => {
     await putRoute(route);
-    set({ routes: [...get().routes.filter(r => r.id !== route.id), route].sort((a, b) => a.name.localeCompare(b.name)) });
+    notifyDataChanged('library');
+    set({
+      routes: [...get().routes.filter(r => r.id !== route.id), route].sort((a, b) => a.name.localeCompare(b.name)),
+    });
   },
 
   removeRoute: async id => {
     await deleteRoute(id);
     await deleteGhostsForRoute(id);
+    notifyDataChanged('library');
     set({
       routes: get().routes.filter(r => r.id !== id),
       ghosts: get().ghosts.filter(g => g.routeId !== id),
@@ -193,6 +189,7 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
     const profileId = activeProfileId();
     const stored: Workout = workout.builtin ? workout : { ...workout, profileId };
     await putWorkout(stored);
+    notifyDataChanged('library');
     set({
       workouts: [...get().workouts.filter(w => w.id !== stored.id), stored].sort(
         (a, b) => Number(!!b.builtin) - Number(!!a.builtin) || a.name.localeCompare(b.name),
@@ -202,12 +199,14 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
 
   removeWorkout: async id => {
     await deleteWorkout(id);
+    notifyDataChanged('library');
     set({ workouts: get().workouts.filter(w => w.id !== id) });
   },
 
   addSession: async session => {
     const profileId = activeProfileId();
     await putSession({ ...session, profileId });
+    notifyDataChanged('library');
     // En memoria sólo metadatos: la telemetría se relee del store dedicado.
     const { samples: _samples, ghost: _ghost, ...stored }: SessionRecord = { ...session, profileId };
     const sessions = [stored, ...get().sessions].sort((a, b) => b.date - a.date);
@@ -218,6 +217,7 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
 
   removeSession: async id => {
     await deleteSession(id);
+    notifyDataChanged('library');
     set({ sessions: get().sessions.filter(s => s.id !== id) });
   },
 
@@ -225,6 +225,7 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
     const profileId = activeProfileId();
     const stored = storedGhost(ghost, profileId);
     await putGhost(stored);
+    notifyDataChanged('library');
     const existing = get().ghosts.find(g => g.routeId === ghost.routeId);
     if (existing && existing.duration <= ghost.duration) return;
     set({ ghosts: [...get().ghosts.filter(g => g.routeId !== ghost.routeId), ghost] });

@@ -51,7 +51,7 @@ export function WorkoutCard({
         <Clock size={12} /> {formatDuration(duration)}
         <span>·</span>
         <span>{workout.blocks.length} bloques</span>
-        <span className="ml-auto font-mono text-[11px]">
+        <span className="ml-auto font-mono text-[0.6875rem]">
           IF {intensity.toFixed(2)} · {tss} TSS
         </span>
       </div>

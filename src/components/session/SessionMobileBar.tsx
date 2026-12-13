@@ -16,7 +16,7 @@ export function SessionMobileBar() {
   const controlMode = useSessionStore(s => s.controlMode);
 
   const base =
-    'touch-target flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-cockpit-600 bg-cockpit-800 text-[11px] font-medium text-slate-200 active:scale-95';
+    'touch-target flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-cockpit-600 bg-cockpit-800 text-[0.6875rem] font-medium text-slate-200 active:scale-95';
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1.5 border-t border-cockpit-700/70 bg-cockpit-950/95 px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
@@ -28,10 +28,20 @@ export function SessionMobileBar() {
         {paused ? <Play size={16} /> : <Pause size={16} />}
         {paused ? 'Seguir' : 'Pausa'}
       </button>
-      <button onClick={() => shiftGear(-1)} disabled={gearIndex <= 1} aria-label="Bajar marcha" className={cn(base, 'disabled:opacity-30')}>
+      <button
+        onClick={() => shiftGear(-1)}
+        disabled={gearIndex <= 1}
+        aria-label="Bajar marcha"
+        className={cn(base, 'disabled:opacity-30')}
+      >
         <Minus size={14} /> M
       </button>
-      <button onClick={() => shiftGear(1)} disabled={gearIndex >= gearCount} aria-label="Subir marcha" className={cn(base, 'disabled:opacity-30')}>
+      <button
+        onClick={() => shiftGear(1)}
+        disabled={gearIndex >= gearCount}
+        aria-label="Subir marcha"
+        className={cn(base, 'disabled:opacity-30')}
+      >
         <Plus size={14} /> M
       </button>
       {controlMode === 'erg' ? (

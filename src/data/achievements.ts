@@ -120,10 +120,7 @@ export interface AchievementStats {
 }
 
 /** Calcula el progreso actual a partir del historial y del contexto del ciclista. */
-export function computeAchievementStats(
-  sessions: SessionRecord[],
-  context: AchievementContext = {},
-): AchievementStats {
+export function computeAchievementStats(sessions: SessionRecord[], context: AchievementContext = {}): AchievementStats {
   const completed = sessions.filter(s => s.completed);
   const totalDistanceKm = completed.reduce((a, s) => a + s.distance, 0) / 1000;
   const totalElevationM = completed.reduce((a, s) => a + s.elevationGain, 0);

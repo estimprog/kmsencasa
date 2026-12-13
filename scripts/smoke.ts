@@ -64,7 +64,10 @@ const session: SessionRecord = {
 
 async function main() {
   const routes = createSampleRoutes();
-  console.log('RUTAS:', routes.map(r => `${r.name}: ${(r.distance / 1000).toFixed(2)} km, +${r.elevationGain} m, max ${r.maxGrade}%`));
+  console.log(
+    'RUTAS:',
+    routes.map(r => `${r.name}: ${(r.distance / 1000).toFixed(2)} km, +${r.elevationGain} m, max ${r.maxGrade}%`),
+  );
 
   const fitBytes = sessionToFit(session);
   console.log('FIT bytes:', fitBytes.length);
@@ -77,20 +80,32 @@ async function main() {
   };
   const parser = new FitParser({ force: false, speedUnit: 'km/h', lengthUnit: 'm' });
   const parsed = await new Promise<Record<string, unknown>>((resolve, reject) => {
-    const ret = parser.parse(Buffer.from(fitBytes) as unknown as ArrayBuffer, (err: string | null, data?: Record<string, unknown>) => {
-      if (err) reject(new Error(err));
-      else resolve(data ?? {});
-    });
+    const ret = parser.parse(
+      Buffer.from(fitBytes) as unknown as ArrayBuffer,
+      (err: string | null, data?: Record<string, unknown>) => {
+        if (err) reject(new Error(err));
+        else resolve(data ?? {});
+      },
+    );
     if (ret && typeof (ret as Promise<unknown>).then === 'function') {
       (ret as Promise<Record<string, unknown>>).then(resolve).catch(reject);
     }
   });
-  const records = ((parsed.activity as { records?: unknown[] } | undefined)?.records ?? parsed.records ?? []) as unknown[];
+  const records = ((parsed.activity as { records?: unknown[] } | undefined)?.records ??
+    parsed.records ??
+    []) as unknown[];
   const fitLaps = ((parsed.activity as { laps?: unknown[] } | undefined)?.laps ?? parsed.laps ?? []) as unknown[];
   console.log('FIT re-parsed records:', records.length, 'laps:', fitLaps.length, 'first:', JSON.stringify(records[0]));
 
   const tcx = sessionToTcx(session);
-  console.log('TCX trackpoints:', (tcx.match(/<Trackpoint>/g) ?? []).length, 'laps:', (tcx.match(/<Lap /g) ?? []).length, 'has watts:', tcx.includes('<Watts>'));
+  console.log(
+    'TCX trackpoints:',
+    (tcx.match(/<Trackpoint>/g) ?? []).length,
+    'laps:',
+    (tcx.match(/<Lap /g) ?? []).length,
+    'has watts:',
+    tcx.includes('<Watts>'),
+  );
 
   const payload = {
     version: 1,
@@ -133,10 +148,34 @@ async function main() {
 
   const softGear = gearGradeOffset(3.1, 5.31);
   const hardGear = gearGradeOffset(9.57, 5.31);
-  const simSoft = splitGrades({ routeGrade: 4, controlMode: 'sim', resistance: 30, manualGrade: 0, gearOffset: softGear });
-  const simHard = splitGrades({ routeGrade: 4, controlMode: 'sim', resistance: 30, manualGrade: 0, gearOffset: hardGear });
-  const erg = splitGrades({ routeGrade: null, controlMode: 'erg', resistance: 30, manualGrade: 5, gearOffset: hardGear });
-  const res = splitGrades({ routeGrade: null, controlMode: 'resistance', resistance: 30, manualGrade: 0, gearOffset: hardGear });
+  const simSoft = splitGrades({
+    routeGrade: 4,
+    controlMode: 'sim',
+    resistance: 30,
+    manualGrade: 0,
+    gearOffset: softGear,
+  });
+  const simHard = splitGrades({
+    routeGrade: 4,
+    controlMode: 'sim',
+    resistance: 30,
+    manualGrade: 0,
+    gearOffset: hardGear,
+  });
+  const erg = splitGrades({
+    routeGrade: null,
+    controlMode: 'erg',
+    resistance: 30,
+    manualGrade: 5,
+    gearOffset: hardGear,
+  });
+  const res = splitGrades({
+    routeGrade: null,
+    controlMode: 'resistance',
+    resistance: 30,
+    manualGrade: 0,
+    gearOffset: hardGear,
+  });
   console.log(
     `MARCHAS: offset ${softGear.toFixed(2)}%..${hardGear.toFixed(2)}% · rodillo sim ${simSoft.trainerGrade.toFixed(2)}%/${simHard.trainerGrade.toFixed(2)}% · mostrada ${simHard.terrainGrade}%`,
   );
@@ -165,7 +204,12 @@ async function main() {
   console.log('FANTASMA t@750m:', ghostTimeAtDistance(ghost, 750), 'd@30s:', ghostDistanceAtTime(ghost, 30));
   const gears = buildGears({ count: 24, chainring: 50, smallestCog: 11, largestCog: 34, wheelCircumference: 2.105 });
   console.log('MARCHAS 1 (blanda):', gears[0].development, 'm · 24 (dura):', gears[23].development, 'm');
-  console.log('MEJOR 60s:', bestAveragePower(samples, 60)?.watts, 'W · FTP desde 20min 300W:', estimatedFtpFrom20Min(300));
+  console.log(
+    'MEJOR 60s:',
+    bestAveragePower(samples, 60)?.watts,
+    'W · FTP desde 20min 300W:',
+    estimatedFtpFrom20Min(300),
+  );
   const hrView = new DataView(new Uint8Array([0x06, 150]).buffer);
   console.log('PULSO parse:', JSON.stringify(parseHeartRate(hrView)));
   const cscView = (wheelRevs: number, wheelTime: number, crankRevs: number, crankTime: number) => {
@@ -214,7 +258,11 @@ async function main() {
 
   /* ---------------- Comprobaciones unitarias de dominio ---------------- */
   const zones = powerZones(200);
-  check(zones.length === 7 && zones[0].max === 110 && zones[1].min === 111, 'zonas de potencia contiguas', zones.slice(0, 2));
+  check(
+    zones.length === 7 && zones[0].max === 110 && zones[1].min === 111,
+    'zonas de potencia contiguas',
+    zones.slice(0, 2),
+  );
 
   const gearList = buildGears({ count: 24, chainring: 50, smallestCog: 11, largestCog: 34, wheelCircumference: 2.105 });
   check(gearList[0].development < gearList[23].development, 'marchas de blanda a dura');
@@ -241,8 +289,21 @@ async function main() {
     'mrc',
     'smoke-mrc',
   );
-  console.log('MRC import:', mrc.blocks.length, 'bloques ·', mrc.blocks.map(b => `${b.targetValue}->${b.targetEndValue ?? b.targetValue}`).join(' '));
-  console.log('RAMPA 50->75% a mitad (FTP 200):', blockTargetAt({ id: 'x', type: 'ramp', duration: 60, targetMode: 'ftp', targetValue: 50, targetEndValue: 75 }, 200, 0.5), 'W');
+  console.log(
+    'MRC import:',
+    mrc.blocks.length,
+    'bloques ·',
+    mrc.blocks.map(b => `${b.targetValue}->${b.targetEndValue ?? b.targetValue}`).join(' '),
+  );
+  console.log(
+    'RAMPA 50->75% a mitad (FTP 200):',
+    blockTargetAt(
+      { id: 'x', type: 'ramp', duration: 60, targetMode: 'ftp', targetValue: 50, targetEndValue: 75 },
+      200,
+      0.5,
+    ),
+    'W',
+  );
 }
 
 void main();

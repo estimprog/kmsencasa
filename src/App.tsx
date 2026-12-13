@@ -30,7 +30,9 @@ const SummaryView = lazy(() => import('@/views/SummaryView').then(m => ({ defaul
 function LoadingScreen() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cockpit-950">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/10 text-3xl ring-1 ring-accent/30">🚴</div>
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/10 text-3xl ring-1 ring-accent/30">
+        🚴
+      </div>
       <div className="text-center">
         <p className="text-lg font-bold tracking-tight text-white">KmsEnCasa</p>
         <p className="mt-1 text-xs text-slate-500">Cargando tus datos locales…</p>
@@ -45,7 +47,7 @@ function ViewFallback() {
     <div className="flex min-h-[50vh] items-center justify-center">
       <div className="flex flex-col items-center gap-2">
         <Spinner size={28} className="text-accent" />
-        <span className="text-[11px] text-slate-500">Cargando módulo…</span>
+        <span className="text-[0.6875rem] text-slate-500">Cargando módulo…</span>
       </div>
     </div>
   );

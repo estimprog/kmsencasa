@@ -19,7 +19,7 @@ export function Footer() {
 
   return (
     <footer className="mt-auto border-t border-cockpit-700/50 px-4 py-5 md:px-8">
-      <div className="flex flex-col gap-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 text-[0.6875rem] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-medium text-slate-400">
             © {new Date().getFullYear()} {APP.developer} · {APP.name}
@@ -27,7 +27,12 @@ export function Footer() {
           <a className="inline-flex items-center gap-1 hover:text-slate-400" href={`mailto:${APP.email}`}>
             <Mail size={11} /> {APP.email}
           </a>
-          <a className="inline-flex items-center gap-1 hover:text-slate-400" href={APP.website} target="_blank" rel="noreferrer">
+          <a
+            className="inline-flex items-center gap-1 hover:text-slate-400"
+            href={APP.website}
+            target="_blank"
+            rel="noreferrer"
+          >
             <Globe size={11} /> Web personal
           </a>
           {visits !== null ? (

@@ -22,10 +22,7 @@ export function AdBanner({ className = '' }: { className?: string }) {
   const client = settings.adsenseClientId || AD_CONFIG.adClient || ENV.adsenseClientId;
   const slot = settings.adsenseSlotId || AD_CONFIG.adSlot || ENV.adsenseSlotId;
   const allowed =
-    AD_CONFIG.enabled &&
-    (AD_ALLOWED_VIEWS as readonly string[]).includes(view) &&
-    !!consent.decidedAt &&
-    consent.ads;
+    AD_CONFIG.enabled && (AD_ALLOWED_VIEWS as readonly string[]).includes(view) && !!consent.decidedAt && consent.ads;
   const configured = !!client && !!slot;
 
   useEffect(() => {
@@ -45,10 +42,12 @@ export function AdBanner({ className = '' }: { className?: string }) {
   if (!allowed || !configured) return null;
 
   return (
-    <div className={`overflow-hidden rounded-2xl border border-cockpit-700/50 bg-cockpit-900/40 px-3 py-2 ${className}`}>
+    <div
+      className={`overflow-hidden rounded-2xl border border-cockpit-700/50 bg-cockpit-900/40 px-3 py-2 ${className}`}
+    >
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Publicidad</span>
-        <span className="text-[10px] text-slate-500">Google AdSense</span>
+        <span className="text-[0.625rem] font-medium uppercase tracking-[0.2em] text-slate-500">Publicidad</span>
+        <span className="text-[0.625rem] text-slate-500">Google AdSense</span>
       </div>
       <ins
         ref={insRef}

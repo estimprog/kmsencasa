@@ -9,12 +9,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { useLibraryStore } from '@/store/useLibraryStore';
 import { useAppStore } from '@/store/useAppStore';
 import { clamp, average, normalizedPower, caloriesFromPower, trainingStressScore, uuid } from '@/lib/utils';
-import {
-  estimateRemainingTime,
-  gradeInWindow,
-  positionAtDistance,
-  remainingElevationGain,
-} from '@/lib/geo';
+import { estimateRemainingTime, gradeInWindow, positionAtDistance, remainingElevationGain } from '@/lib/geo';
 import { buildGears, referenceDevelopment } from '@/lib/gears';
 import { gearGradeOffset, integrateSpeed, shouldTriggerFan, splitGrades } from '@/lib/physics';
 import { PHYSICS } from '@/config/app';
@@ -210,9 +205,7 @@ export function finalizeSession(completed: boolean): SessionRecord | null {
     .getState()
     .addSession(summary)
     .catch(err => {
-      useAppStore
-        .getState()
-        .toast(`No se pudo guardar la sesión en el historial: ${(err as Error).message}`, 'error');
+      useAppStore.getState().toast(`No se pudo guardar la sesión en el historial: ${(err as Error).message}`, 'error');
     });
   if (state.fanOn && useSettingsStore.getState().settings.fan.enabled) {
     void sendFanState(false, useSettingsStore.getState().settings.fan, { hr: state.heartRate, power: state.power });
@@ -456,7 +449,11 @@ export function useSessionEngine(): void {
         }
         if (remaining <= 30 && remaining > 5 && !r.announced30 && stepInfo.step.block.duration > 60) {
           r.announced30 = true;
-          speak(settings.voiceLanguage === 'es' ? 'Quedan 30 segundos.' : 'Thirty seconds left.', settings.voiceLanguage, settings.voiceEnabled);
+          speak(
+            settings.voiceLanguage === 'es' ? 'Quedan 30 segundos.' : 'Thirty seconds left.',
+            settings.voiceLanguage,
+            settings.voiceEnabled,
+          );
         }
         stepPatch.stepElapsed = Math.round(workoutTime - stepInfo.step.startSec);
         stepPatch.stepRemaining = Math.round(remaining);
@@ -544,7 +541,8 @@ export function useSessionEngine(): void {
         const remaining = Math.max(0, state.route.distance - distance);
         preview = {
           currentGrade: Math.round(gradeInWindow(state.route, distance, 100) * 10) / 10,
-          nextGrade: Math.round(gradeInWindow(state.route, Math.min(distance + 250, state.route.distance), 250) * 10) / 10,
+          nextGrade:
+            Math.round(gradeInWindow(state.route, Math.min(distance + 250, state.route.distance), 250) * 10) / 10,
           windowMeters: Math.min(1000, remaining),
           remaining,
           elevationRemaining: Math.round(remainingElevationGain(state.route, distance)),

@@ -26,6 +26,16 @@ interface KmsDB extends DBSchema {
 
 let dbPromise: Promise<IDBPDatabase<KmsDB>> | null = null;
 
+/**
+ * Serializa escrituras entre pestañas cuando Web Locks está disponible:
+ * evita transacciones entrelazadas sobre la misma base.
+ */
+async function withWriteLock<T>(operation: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+  if (!locks) return operation();
+  return locks.request('kmsencasa-write', operation);
+}
+
 export function getDb(): Promise<IDBPDatabase<KmsDB>> {
   if (!dbPromise) {
     dbPromise = openDB<KmsDB>('kmsencasa', 3, {
@@ -70,8 +80,10 @@ export async function kvGet<T>(key: KvKey): Promise<T | undefined> {
 }
 
 export async function kvSet(key: KvKey, value: unknown): Promise<void> {
-  const db = await getDb();
-  await db.put('kv', value, key);
+  await withWriteLock(async () => {
+    const db = await getDb();
+    await db.put('kv', value, key);
+  });
 }
 
 export async function kvDelete(key: KvKey): Promise<void> {
@@ -109,7 +121,10 @@ export async function clearProfiles(): Promise<void> {
  */
 export async function deleteProfileData(profileId: string): Promise<void> {
   const db = await getDb();
-  const tx = db.transaction(['profiles', 'sessions', 'sessionSamples', 'workouts', 'achievements', 'ghosts'], 'readwrite');
+  const tx = db.transaction(
+    ['profiles', 'sessions', 'sessionSamples', 'workouts', 'achievements', 'ghosts'],
+    'readwrite',
+  );
   const owns = (recordProfileId: string | undefined, key?: string) =>
     (recordProfileId ?? 'default') === profileId || !!key?.startsWith(`${profileId}:`);
 
@@ -180,22 +195,26 @@ export async function getAllSessions(): Promise<SessionRecord[]> {
  * `sessions` y las muestras a `sessionSamples`.
  */
 export async function putSession(session: SessionRecord): Promise<void> {
-  const db = await getDb();
-  const tx = db.transaction(['sessions', 'sessionSamples'], 'readwrite');
-  const { samples, ghost: _ghost, ...meta } = session;
-  await tx.objectStore('sessions').put(meta);
-  // Si la sesión llega sin telemetría (p. ej. un guardado parcial) se conserva
-  // la que ya hubiera: nunca se borra por omisión.
-  if (samples?.length) await tx.objectStore('sessionSamples').put(samples, session.id);
-  await tx.done;
+  await withWriteLock(async () => {
+    const db = await getDb();
+    const tx = db.transaction(['sessions', 'sessionSamples'], 'readwrite');
+    const { samples, ghost: _ghost, ...meta } = session;
+    await tx.objectStore('sessions').put(meta);
+    // Si la sesión llega sin telemetría (p. ej. un guardado parcial) se conserva
+    // la que ya hubiera: nunca se borra por omisión.
+    if (samples?.length) await tx.objectStore('sessionSamples').put(samples, session.id);
+    await tx.done;
+  });
 }
 
 export async function deleteSession(id: string): Promise<void> {
-  const db = await getDb();
-  const tx = db.transaction(['sessions', 'sessionSamples'], 'readwrite');
-  await tx.objectStore('sessions').delete(id);
-  await tx.objectStore('sessionSamples').delete(id);
-  await tx.done;
+  await withWriteLock(async () => {
+    const db = await getDb();
+    const tx = db.transaction(['sessions', 'sessionSamples'], 'readwrite');
+    await tx.objectStore('sessions').delete(id);
+    await tx.objectStore('sessionSamples').delete(id);
+    await tx.done;
+  });
 }
 
 /** Telemetría completa de una sesión (bajo demanda). */
@@ -247,8 +266,7 @@ export async function deleteGhostsForRoute(realRouteId: string): Promise<void> {
   const ghosts = await db.getAll('ghosts');
   for (const ghost of ghosts) {
     const real =
-      ghost.realRouteId ??
-      (ghost.routeId.includes(':') ? ghost.routeId.split(':').slice(1).join(':') : ghost.routeId);
+      ghost.realRouteId ?? (ghost.routeId.includes(':') ? ghost.routeId.split(':').slice(1).join(':') : ghost.routeId);
     if (real === realRouteId) await db.delete('ghosts', ghost.routeId);
   }
 }

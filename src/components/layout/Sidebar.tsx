@@ -47,7 +47,9 @@ export function Sidebar() {
         </span>
         <span>
           <span className="block text-base font-bold tracking-tight text-white">{APP.name}</span>
-          <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Ciclismo indoor</span>
+          <span className="block text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-slate-400">
+            Ciclismo indoor
+          </span>
         </span>
       </button>
 
@@ -67,7 +69,7 @@ export function Sidebar() {
             onClick={() => setView(v)}
             aria-pressed={view === v}
             className={cn(
-              'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] transition-colors',
+              'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[0.6875rem] transition-colors',
               view === v ? 'bg-accent/10 text-accent-soft' : 'text-slate-400 hover:bg-cockpit-800 hover:text-slate-200',
             )}
           >
@@ -83,16 +85,21 @@ export function Sidebar() {
         <Radio size={17} className={connected ? 'text-emerald-400' : 'text-slate-500'} />
         <span className="flex-1">
           <span className="block text-xs font-medium text-slate-300">Sensores</span>
-          <span className="block text-[11px] text-slate-400">
+          <span className="block text-[0.6875rem] text-slate-400">
             {connected ? `${connected} conectado${connected === 1 ? '' : 's'}` : 'Ninguno conectado'}
           </span>
         </span>
         <span className={cn('h-2 w-2 rounded-full', connected ? 'bg-emerald-400' : 'bg-slate-600')} />
-        <ChevronRight size={14} className="text-slate-600 transition-all group-hover:translate-x-0.5 group-hover:text-accent" />
+        <ChevronRight
+          size={14}
+          className="text-slate-600 transition-all group-hover:translate-x-0.5 group-hover:text-accent"
+        />
       </button>
 
-      <div className="mt-4 px-2 text-[11px] leading-relaxed text-slate-400">
-        <div>v{APP.version} · {APP.developer}</div>
+      <div className="mt-4 px-2 text-[0.6875rem] leading-relaxed text-slate-400">
+        <div>
+          v{APP.version} · {APP.developer}
+        </div>
         <div>
           <a className="hover:text-slate-400" href={APP.website} target="_blank" rel="noreferrer">
             Web personal

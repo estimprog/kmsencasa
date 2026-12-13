@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <p className="mt-2 text-xs leading-relaxed text-slate-500">
               Ha ocurrido un error inesperado. Tus datos guardados en el navegador no se han borrado.
             </p>
-            <pre className="mt-3 max-h-28 overflow-auto rounded-xl bg-cockpit-950 p-3 text-left text-[10px] text-red-300">
+            <pre className="mt-3 max-h-28 overflow-auto rounded-xl bg-cockpit-950 p-3 text-left text-[0.625rem] text-red-300">
               {this.state.error.message}
             </pre>
             <div className="mt-4 flex justify-center gap-2">

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { AppSettings, ButtonMapping } from '@/types';
 import { DEFAULT_GEAR_CONFIG } from '@/config/app';
 import { kvGet, kvSet } from '@/services/storage/db';
+import { notifyDataChanged } from '@/services/storage/sync';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   units: 'metric',
@@ -38,6 +39,8 @@ interface SettingsState {
   settings: AppSettings;
   hydrated: boolean;
   hydrate: () => Promise<void>;
+  /** Relee los ajustes de IndexedDB (otra pestaña los cambió). */
+  reloadFromDb: () => Promise<void>;
   update: (patch: Partial<AppSettings>) => void;
   updateGears: (patch: Partial<AppSettings['gears']>) => void;
   updateFan: (patch: Partial<AppSettings['fan']>) => void;
@@ -65,20 +68,33 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
       hydrated: true,
     });
   },
+  reloadFromDb: async () => {
+    const stored = await kvGet<AppSettings>('settings');
+    if (!stored) return;
+    set({
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...stored,
+        gears: { ...DEFAULT_SETTINGS.gears, ...stored.gears },
+        fan: { ...DEFAULT_SETTINGS.fan, ...stored.fan },
+      },
+    });
+  },
   update: patch => {
     const settings = { ...get().settings, ...patch };
     set({ settings });
-    void kvSet('settings', settings);
+    // Avisa al resto de pestañas cuando la escritura ya está en IndexedDB.
+    void kvSet('settings', settings).then(() => notifyDataChanged('settings'));
   },
   updateGears: patch => {
     const settings = { ...get().settings, gears: { ...get().settings.gears, ...patch } };
     set({ settings });
-    void kvSet('settings', settings);
+    void kvSet('settings', settings).then(() => notifyDataChanged('settings'));
   },
   updateFan: patch => {
     const settings = { ...get().settings, fan: { ...get().settings.fan, ...patch } };
     set({ settings });
-    void kvSet('settings', settings);
+    void kvSet('settings', settings).then(() => notifyDataChanged('settings'));
   },
   setButtonMappings: mappings => {
     const settings = { ...get().settings, buttonMappings: mappings };
@@ -86,7 +102,9 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     void kvSet('settings', settings);
   },
   upsertButtonMapping: mapping => {
-    const rest = get().settings.buttonMappings.filter(m => !(m.deviceId === mapping.deviceId && m.code === mapping.code));
+    const rest = get().settings.buttonMappings.filter(
+      m => !(m.deviceId === mapping.deviceId && m.code === mapping.code),
+    );
     const mappings = [...rest, mapping];
     get().setButtonMappings(mappings);
   },
@@ -95,6 +113,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   },
   reset: () => {
     set({ settings: DEFAULT_SETTINGS });
-    void kvSet('settings', DEFAULT_SETTINGS);
+    void kvSet('settings', DEFAULT_SETTINGS).then(() => notifyDataChanged('settings'));
   },
 }));

@@ -17,8 +17,8 @@ import { toFitDateTime } from '@/services/parsers/fit';
 /* ------------------------------------------------------------------ */
 
 const CRC_TABLE = [
-  0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401,
-  0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400,
+  0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401, 0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01,
+  0x8801, 0x4400,
 ];
 
 function computeCrc(bytes: number[] | Uint8Array, initial = 0): number {
@@ -123,7 +123,10 @@ class FitWriter {
       profileVersion & 0xff,
       (profileVersion >> 8) & 0xff,
       ...u32(this.data.length),
-      0x2e, 0x46, 0x49, 0x54, // ".FIT"
+      0x2e,
+      0x46,
+      0x49,
+      0x54, // ".FIT"
     ];
     const headerCrc = computeCrc(header);
     const full = [...header, headerCrc & 0xff, (headerCrc >> 8) & 0xff, ...this.data];

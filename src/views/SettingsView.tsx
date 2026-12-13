@@ -26,18 +26,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import {
-  Badge,
-  Button,
-  Card,
-  CardTitle,
-  Field,
-  Modal,
-  SectionTitle,
-  Select,
-  TextInput,
-  Toggle,
-} from '@/components/ui';
+import { Badge, Button, Card, CardTitle, Field, Modal, SectionTitle, Select, TextInput, Toggle } from '@/components/ui';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useProfileStore } from '@/store/useProfileStore';
 import { useConsentStore } from '@/store/useConsentStore';
@@ -52,12 +41,7 @@ import { buildGears } from '@/lib/gears';
 import { powerMatch } from '@/services/ble/powermatch';
 import { connectFanBle, fanBleConnected } from '@/services/ble/fan';
 import { clearAllData } from '@/services/storage/db';
-import {
-  backupBlob,
-  decryptBackup,
-  encryptBackup,
-  parseBackupFile,
-} from '@/services/crypto/backup';
+import { backupBlob, decryptBackup, encryptBackup, parseBackupFile } from '@/services/crypto/backup';
 import {
   currentToken,
   downloadBackup,
@@ -99,14 +83,26 @@ export function SettingsView() {
         <p className="text-xs text-slate-500">Configura la app, tus sensores, backups cifrados y privacidad.</p>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Secciones de ajustes">
+      <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Secciones de ajustes">
         {TABS.map(t => {
           const Icon = t.icon;
           return (
             <button
               key={t.id}
+              role="tab"
+              id={`settings-tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`settings-panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
               onClick={() => setTab(t.id)}
-              aria-pressed={tab === t.id}
+              onKeyDown={e => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                const index = TABS.findIndex(x => x.id === tab);
+                const next = TABS[(index + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+                setTab(next.id);
+                document.getElementById(`settings-tab-${next.id}`)?.focus();
+              }}
               className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 tab === t.id
                   ? 'border-accent/40 bg-accent/10 text-accent-soft'
@@ -119,12 +115,14 @@ export function SettingsView() {
         })}
       </div>
 
-      {tab === 'general' ? <GeneralTab /> : null}
-      {tab === 'gears' ? <GearsTab /> : null}
-      {tab === 'sensors' ? <SensorsTab /> : null}
-      {tab === 'data' ? <DataTab /> : null}
-      {tab === 'privacy' ? <PrivacyTab /> : null}
-      {tab === 'about' ? <AboutTab /> : null}
+      <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
+        {tab === 'general' ? <GeneralTab /> : null}
+        {tab === 'gears' ? <GearsTab /> : null}
+        {tab === 'sensors' ? <SensorsTab /> : null}
+        {tab === 'data' ? <DataTab /> : null}
+        {tab === 'privacy' ? <PrivacyTab /> : null}
+        {tab === 'about' ? <AboutTab /> : null}
+      </div>
     </div>
   );
 }
@@ -154,7 +152,10 @@ function GeneralTab() {
             </Select>
           </Field>
           <Field label="Auto-lap" hint="Marca vueltas automáticas en el historial">
-            <Select value={settings.autoLapEverySec} onChange={e => update({ autoLapEverySec: Number(e.target.value) })}>
+            <Select
+              value={settings.autoLapEverySec}
+              onChange={e => update({ autoLapEverySec: Number(e.target.value) })}
+            >
               <option value={0}>Desactivado</option>
               <option value={300}>Cada 5 minutos</option>
               <option value={600}>Cada 10 minutos</option>
@@ -162,7 +163,10 @@ function GeneralTab() {
             </Select>
           </Field>
           <Field label="Suavizado de potencia" hint="Sólo afecta al HUD">
-            <Select value={settings.powerSmoothingSec} onChange={e => update({ powerSmoothingSec: Number(e.target.value) })}>
+            <Select
+              value={settings.powerSmoothingSec}
+              onChange={e => update({ powerSmoothingSec: Number(e.target.value) })}
+            >
               <option value={0}>Instantánea</option>
               <option value={3}>Media de 3 s</option>
               <option value={10}>Media de 10 s</option>
@@ -177,7 +181,7 @@ function GeneralTab() {
             </Select>
           </Field>
         </div>
-        <p className="mt-3 text-[11px] text-slate-500">
+        <p className="mt-3 text-[0.6875rem] text-slate-500">
           La interfaz está en español; los avisos de voz pueden ser en español o inglés.
         </p>
       </Card>
@@ -252,10 +256,22 @@ function GearsTab() {
   const gears = useSettingsStore(s => s.settings.gears);
   const updateGears = useSettingsStore(s => s.updateGears);
   const built = buildGears(gears);
-  const num = (label: string, value: number, onChange: (v: number) => void, opts: { min: number; max: number; step?: number; suffix?: string; hint?: string }) => (
+  const num = (
+    label: string,
+    value: number,
+    onChange: (v: number) => void,
+    opts: { min: number; max: number; step?: number; suffix?: string; hint?: string },
+  ) => (
     <Field label={label} hint={opts.hint}>
       <div className="flex items-center gap-2">
-        <TextInput type="number" value={value} min={opts.min} max={opts.max} step={opts.step ?? 1} onChange={e => onChange(Number(e.target.value))} />
+        <TextInput
+          type="number"
+          value={value}
+          min={opts.min}
+          max={opts.max}
+          step={opts.step ?? 1}
+          onChange={e => onChange(Number(e.target.value))}
+        />
         {opts.suffix ? <span className="text-xs text-slate-500">{opts.suffix}</span> : null}
       </div>
     </Field>
@@ -271,11 +287,33 @@ function GearsTab() {
           tip="La marcha 1 es la más blanda y la última la más dura. El desarrollo (m) es lo que avanza la bici por vuelta de pedal."
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          {num('Número de marchas', gears.count, v => updateGears({ count: Math.max(1, Math.min(36, Math.round(v))) }), { min: 1, max: 36 })}
-          {num('Dientes del plato', gears.chainring, v => updateGears({ chainring: Math.max(20, Math.min(70, v)) }), { min: 20, max: 70 })}
-          {num('Piñón más pequeño', gears.smallestCog, v => updateGears({ smallestCog: Math.max(8, Math.min(30, v)) }), { min: 8, max: 30, hint: 'Marcha más dura' })}
-          {num('Piñón más grande', gears.largestCog, v => updateGears({ largestCog: Math.max(10, Math.min(52, v)) }), { min: 10, max: 52, hint: 'Marcha más blanda' })}
-          {num('Circunferencia de rueda', gears.wheelCircumference, v => updateGears({ wheelCircumference: Math.max(1.2, Math.min(2.6, v)) }), { min: 1.2, max: 2.6, step: 0.001, suffix: 'm' })}
+          {num(
+            'Número de marchas',
+            gears.count,
+            v => updateGears({ count: Math.max(1, Math.min(36, Math.round(v))) }),
+            { min: 1, max: 36 },
+          )}
+          {num('Dientes del plato', gears.chainring, v => updateGears({ chainring: Math.max(20, Math.min(70, v)) }), {
+            min: 20,
+            max: 70,
+          })}
+          {num(
+            'Piñón más pequeño',
+            gears.smallestCog,
+            v => updateGears({ smallestCog: Math.max(8, Math.min(30, v)) }),
+            { min: 8, max: 30, hint: 'Marcha más dura' },
+          )}
+          {num('Piñón más grande', gears.largestCog, v => updateGears({ largestCog: Math.max(10, Math.min(52, v)) }), {
+            min: 10,
+            max: 52,
+            hint: 'Marcha más blanda',
+          })}
+          {num(
+            'Circunferencia de rueda',
+            gears.wheelCircumference,
+            v => updateGears({ wheelCircumference: Math.max(1.2, Math.min(2.6, v)) }),
+            { min: 1.2, max: 2.6, step: 0.001, suffix: 'm' },
+          )}
         </div>
         <div className="mt-3 flex gap-2">
           <Button size="sm" variant="ghost" onClick={() => updateGears({ ...DEFAULT_GEAR_CONFIG })}>
@@ -288,7 +326,7 @@ function GearsTab() {
         <CardTitle title="Desarrollos resultantes" subtitle={`${built.length} marchas`} icon={<Wrench size={16} />} />
         <div className="max-h-80 overflow-y-auto rounded-xl border border-cockpit-700/60">
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-cockpit-850 text-[10px] uppercase tracking-wider text-slate-500">
+            <thead className="sticky top-0 bg-cockpit-850 text-[0.625rem] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-3 py-2 text-left">#</th>
                 <th className="px-3 py-2 text-right">Ratio</th>
@@ -296,9 +334,12 @@ function GearsTab() {
                 <th className="px-3 py-2 text-right">@ 90 rpm</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-cockpit-700/40 font-mono text-[11px] text-slate-400">
+            <tbody className="divide-y divide-cockpit-700/40 font-mono text-[0.6875rem] text-slate-400">
               {built.map(g => (
-                <tr key={g.index} className={g.index === Math.ceil(built.length / 2) ? 'bg-accent/5 text-accent-soft' : ''}>
+                <tr
+                  key={g.index}
+                  className={g.index === Math.ceil(built.length / 2) ? 'bg-accent/5 text-accent-soft' : ''}
+                >
                   <td className="px-3 py-1.5">{g.index}</td>
                   <td className="px-3 py-1.5 text-right">{g.ratio.toFixed(2)}</td>
                   <td className="px-3 py-1.5 text-right">{g.development.toFixed(2)} m</td>
@@ -352,9 +393,9 @@ function SensorsTab() {
             label="PowerMatch"
             description="Usa el potenciómetro externo como referencia y corrige la resistencia del rodillo."
           />
-          <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/50 p-3 text-[11px] leading-relaxed text-slate-500">
-            El rodillo se controla por FTMS: ERG (vatios), simulación (pendiente + Crr + CdA) y resistencia manual.
-            Los mandos Zwift Click/Play se capturan por sus servicios BLE propietarios y se mapean a acciones.
+          <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/50 p-3 text-[0.6875rem] leading-relaxed text-slate-500">
+            El rodillo se controla por FTMS: ERG (vatios), simulación (pendiente + Crr + CdA) y resistencia manual. Los
+            mandos Zwift Click/Play se capturan por sus servicios BLE propietarios y se mapean a acciones.
           </div>
         </div>
       </Card>
@@ -373,7 +414,10 @@ function SensorsTab() {
             label="Activar control del ventilador"
             description="Se enciende al superar el umbral de pulso o potencia y se apaga tras el retardo."
           />
-          <Field label="Webhook (Home Assistant, enchufe WiFi…)" hint="Debe ser HTTPS o localhost: los navegadores bloquean HTTP desde una página HTTPS.">
+          <Field
+            label="Webhook (Home Assistant, enchufe WiFi…)"
+            hint="Debe ser HTTPS o localhost: los navegadores bloquean HTTP desde una página HTTPS."
+          >
             <TextInput
               value={settings.fan.webhookUrl}
               onChange={e => updateFan({ webhookUrl: e.target.value })}
@@ -382,7 +426,12 @@ function SensorsTab() {
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Token (opcional)">
-              <TextInput type="password" value={settings.fan.webhookToken} onChange={e => updateFan({ webhookToken: e.target.value })} placeholder="Bearer…" />
+              <TextInput
+                type="password"
+                value={settings.fan.webhookToken}
+                onChange={e => updateFan({ webhookToken: e.target.value })}
+                placeholder="Bearer…"
+              />
             </Field>
             <Field label="Retardo de apagado">
               <div className="flex items-center gap-2">
@@ -423,16 +472,32 @@ function SensorsTab() {
             <summary className="cursor-pointer text-xs text-slate-400">Control BLE opcional (GATT genérico)</summary>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Field label="Servicio UUID">
-                <TextInput value={settings.fan.bleServiceUuid} onChange={e => updateFan({ bleServiceUuid: e.target.value })} placeholder="0000fff0-0000-1000-8000-00805f9b34fb" />
+                <TextInput
+                  value={settings.fan.bleServiceUuid}
+                  onChange={e => updateFan({ bleServiceUuid: e.target.value })}
+                  placeholder="0000fff0-0000-1000-8000-00805f9b34fb"
+                />
               </Field>
               <Field label="Característica UUID">
-                <TextInput value={settings.fan.bleCharacteristicUuid} onChange={e => updateFan({ bleCharacteristicUuid: e.target.value })} placeholder="0000fff1-…" />
+                <TextInput
+                  value={settings.fan.bleCharacteristicUuid}
+                  onChange={e => updateFan({ bleCharacteristicUuid: e.target.value })}
+                  placeholder="0000fff1-…"
+                />
               </Field>
               <Field label="Valor ON (hex)">
-                <TextInput value={settings.fan.bleOnValue} onChange={e => updateFan({ bleOnValue: e.target.value })} placeholder="01" />
+                <TextInput
+                  value={settings.fan.bleOnValue}
+                  onChange={e => updateFan({ bleOnValue: e.target.value })}
+                  placeholder="01"
+                />
               </Field>
               <Field label="Valor OFF (hex)">
-                <TextInput value={settings.fan.bleOffValue} onChange={e => updateFan({ bleOffValue: e.target.value })} placeholder="00" />
+                <TextInput
+                  value={settings.fan.bleOffValue}
+                  onChange={e => updateFan({ bleOffValue: e.target.value })}
+                  placeholder="00"
+                />
               </Field>
             </div>
             <Button
@@ -442,7 +507,10 @@ function SensorsTab() {
               onClick={async () => {
                 const ok = await connectFanBle(settings.fan);
                 setFanConnected(ok);
-                toast(ok ? 'Ventilador BLE conectado' : 'No se pudo conectar el ventilador BLE', ok ? 'success' : 'error');
+                toast(
+                  ok ? 'Ventilador BLE conectado' : 'No se pudo conectar el ventilador BLE',
+                  ok ? 'success' : 'error',
+                );
               }}
             >
               <Bluetooth size={13} /> {fanConnected ? 'Reconectar ventilador' : 'Conectar ventilador BLE'}
@@ -482,7 +550,9 @@ function DataTab() {
   const [driveError, setDriveError] = useState<string | null>(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [backupError, setBackupError] = useState<string | null>(null);
-  const [pendingRestore, setPendingRestore] = useState<{ payload: BackupPayload; source: 'file' | 'drive' } | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<{ payload: BackupPayload; source: 'file' | 'drive' } | null>(
+    null,
+  );
   const [pendingReset, setPendingReset] = useState<'settings' | 'profile' | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
@@ -688,9 +758,9 @@ function DataTab() {
             {showPassword ? 'Ocultar' : 'Mostrar'}
           </Button>
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-          AES-GCM 256 bits + PBKDF2-SHA256 (310.000 iteraciones). La repetición sólo se usa al exportar o subir. Si olvidas la
-          contraseña, el backup será irrecuperable: guárdala en un gestor de contraseñas.
+        <p className="mt-2 text-[0.6875rem] leading-relaxed text-slate-500">
+          AES-GCM 256 bits + PBKDF2-SHA256 (310.000 iteraciones). La repetición sólo se usa al exportar o subir. Si
+          olvidas la contraseña, el backup será irrecuperable: guárdala en un gestor de contraseñas.
         </p>
         <Field
           label="Alcance del backup"
@@ -708,7 +778,7 @@ function DataTab() {
         <Card>
           <CardTitle title="Backup local" subtitle="Archivo .kmscasa cifrado" icon={<HardDriveDownload size={16} />} />
           {backupError ? (
-            <div className="mb-3 flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] leading-relaxed text-red-200">
+            <div className="mb-3 flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[0.6875rem] leading-relaxed text-red-200">
               <span className="flex-1">{backupError}</span>
               <button
                 onClick={() => setBackupError(null)}
@@ -736,7 +806,7 @@ function DataTab() {
               onChange={e => void importLocal(e.target.files?.[0])}
             />
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+          <p className="mt-3 text-[0.6875rem] leading-relaxed text-slate-500">
             El backup de perfil incluye su historial, logros, entrenamientos y fantasmas (las rutas son compartidas). El
             completo incluye todos los perfiles del dispositivo. Guárdalo donde quieras: sólo tú puedes abrirlo.{' '}
             <strong className="text-amber-300/80">
@@ -753,7 +823,7 @@ function DataTab() {
             tip="Sólo se sube el backup ya cifrado. El scope drive.file limita el acceso a la carpeta que crea la app y el token vive en memoria."
           />
           {ENV.googleClientId ? (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[11px] text-slate-400">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[0.6875rem] text-slate-400">
               <Badge tone="success">.env</Badge> Google Client ID configurado por el desarrollador.
             </div>
           ) : (
@@ -801,9 +871,12 @@ function DataTab() {
             </Button>
           </div>
           {driveError ? (
-            <div className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] leading-relaxed text-amber-200">
+            <div className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-[0.6875rem] leading-relaxed text-amber-200">
               {driveError}{' '}
-              <button onClick={() => openModal('google-help')} className="underline underline-offset-2 hover:text-amber-100">
+              <button
+                onClick={() => openModal('google-help')}
+                className="underline underline-offset-2 hover:text-amber-100"
+              >
                 Ver guía
               </button>
             </div>
@@ -813,20 +886,28 @@ function DataTab() {
               {driveFiles.map(f => (
                 <label
                   key={f.id}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[0.6875rem] ${
                     selectedFile === f.id ? 'bg-accent/10 text-accent-soft' : 'text-slate-400 hover:bg-cockpit-800'
                   }`}
                 >
-                  <input type="radio" name="drive-file" checked={selectedFile === f.id} onChange={() => setSelectedFile(f.id)} className="accent-accent" />
+                  <input
+                    type="radio"
+                    name="drive-file"
+                    checked={selectedFile === f.id}
+                    onChange={() => setSelectedFile(f.id)}
+                    className="accent-accent"
+                  />
                   <span className="flex-1 truncate">{f.name}</span>
-                  <span className="shrink-0 text-slate-600">{f.modifiedTime ? formatDate(new Date(f.modifiedTime).getTime()) : ''}</span>
+                  <span className="shrink-0 text-slate-600">
+                    {f.modifiedTime ? formatDate(new Date(f.modifiedTime).getTime()) : ''}
+                  </span>
                 </label>
               ))}
             </div>
           ) : driveToken ? (
-            <p className="mt-3 text-[11px] text-slate-500">No hay backups en la carpeta todavía.</p>
+            <p className="mt-3 text-[0.6875rem] text-slate-500">No hay backups en la carpeta todavía.</p>
           ) : (
-            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-slate-500">
               Inicia sesión para guardar y restaurar tus backups cifrados. El token de acceso vive sólo en memoria.
             </p>
           )}
@@ -852,7 +933,8 @@ function DataTab() {
             </Button>
           )}
           <Badge tone="neutral" className="ml-auto self-center">
-            {library.sessions.length} sesiones · {library.routes.length} rutas · {library.workouts.length} entrenamientos
+            {library.sessions.length} sesiones · {library.routes.length} rutas · {library.workouts.length}{' '}
+            entrenamientos
           </Badge>
         </div>
       </Card>
@@ -867,9 +949,10 @@ function DataTab() {
         {pendingRestore ? (
           <div className="space-y-3">
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
-              Alcance: <strong>{pendingRestore.payload.scope === 'device' ? 'todo el dispositivo' : 'perfil activo'}</strong> ·{' '}
-              {pendingRestore.payload.sessions?.length ?? 0} sesiones · {pendingRestore.payload.profiles?.length ?? 1} perfiles ·{' '}
-              {pendingRestore.payload.routes?.length ?? 0} rutas.
+              Alcance:{' '}
+              <strong>{pendingRestore.payload.scope === 'device' ? 'todo el dispositivo' : 'perfil activo'}</strong> ·{' '}
+              {pendingRestore.payload.sessions?.length ?? 0} sesiones · {pendingRestore.payload.profiles?.length ?? 1}{' '}
+              perfiles · {pendingRestore.payload.routes?.length ?? 0} rutas.
               <br />
               Se sobrescribirán los datos actuales de ese alcance. Esta acción no se puede deshacer.
             </div>
@@ -888,12 +971,7 @@ function DataTab() {
         ) : null}
       </Modal>
 
-      <Modal
-        open={!!pendingReset}
-        onClose={() => setPendingReset(null)}
-        title="Restablecer datos"
-        size="sm"
-      >
+      <Modal open={!!pendingReset} onClose={() => setPendingReset(null)} title="Restablecer datos" size="sm">
         <p className="text-xs leading-relaxed text-slate-400">
           {pendingReset === 'settings'
             ? 'Se perderán todos los ajustes (unidades, marchas, ventilador, mapeo de botones, Google…). Rutas, sesiones y perfiles no se tocan.'
@@ -948,7 +1026,7 @@ function PrivacyTab() {
           <Badge tone={!consent.decidedAt ? 'warning' : consent.ads ? 'accent' : 'success'}>
             {!consent.decidedAt ? 'Pendiente de decisión' : consent.ads ? 'Publicidad aceptada' : 'Sólo necesarias'}
           </Badge>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-[0.6875rem] text-slate-500">
             {consent.decidedAt ? `Decidido el ${formatDate(consent.decidedAt)}` : 'Aún no has decidido.'}
           </span>
           <Button size="sm" className="ml-auto" onClick={() => openModal('cookie-settings')}>
@@ -969,33 +1047,45 @@ function PrivacyTab() {
         />
         <div className="grid gap-3 sm:grid-cols-2">
           {ENV.adsenseClientId ? (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[11px] text-slate-400">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[0.6875rem] text-slate-400">
               <Badge tone="success">.env</Badge> data-ad-client configurado.
             </div>
           ) : (
             <Field label="data-ad-client" hint="ca-pub-XXXXXXXXXXXXXXXX">
-              <TextInput value={settings.adsenseClientId} onChange={e => update({ adsenseClientId: e.target.value })} placeholder="ca-pub-…" />
+              <TextInput
+                value={settings.adsenseClientId}
+                onChange={e => update({ adsenseClientId: e.target.value })}
+                placeholder="ca-pub-…"
+              />
             </Field>
           )}
           {ENV.adsenseSlotId ? (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[11px] text-slate-400">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[0.6875rem] text-slate-400">
               <Badge tone="success">.env</Badge> data-ad-slot configurado.
             </div>
           ) : (
             <Field label="data-ad-slot" hint="ID del bloque de anuncios">
-              <TextInput value={settings.adsenseSlotId} onChange={e => update({ adsenseSlotId: e.target.value })} placeholder="1234567890" />
+              <TextInput
+                value={settings.adsenseSlotId}
+                onChange={e => update({ adsenseSlotId: e.target.value })}
+                placeholder="1234567890"
+              />
             </Field>
           )}
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-          Los anuncios se muestran únicamente en el inicio, nunca durante el entrenamiento, en el resumen posterior ni en
-          los modales de conexión de sensores.
+        <p className="mt-2 text-[0.6875rem] leading-relaxed text-slate-500">
+          Los anuncios se muestran únicamente en el inicio, nunca durante el entrenamiento, en el resumen posterior ni
+          en los modales de conexión de sensores.
         </p>
       </Card>
 
       <Card>
-        <CardTitle title="Almacenamiento local" subtitle="Sin cuentas ni servidores propios" icon={<Database size={16} />} />
-        <ul className="space-y-1.5 text-[11px] leading-relaxed text-slate-500">
+        <CardTitle
+          title="Almacenamiento local"
+          subtitle="Sin cuentas ni servidores propios"
+          icon={<Database size={16} />}
+        />
+        <ul className="space-y-1.5 text-[0.6875rem] leading-relaxed text-slate-500">
           <li>· Perfil, ajustes, rutas, entrenos, historial y logros: IndexedDB de este navegador.</li>
           <li>· Consentimiento de cookies: almacenamiento local técnico.</li>
           <li>· Contador de visitas anónimo: Abacus (sin cookies, una petición por sesión).</li>
@@ -1025,10 +1115,20 @@ function AboutTab() {
           <a className="flex items-center gap-2 text-slate-400 hover:text-accent" href={`mailto:${APP.email}`}>
             <Mail size={13} /> {APP.email}
           </a>
-          <a className="flex items-center gap-2 text-slate-400 hover:text-accent" href={APP.portfolio} target="_blank" rel="noreferrer">
+          <a
+            className="flex items-center gap-2 text-slate-400 hover:text-accent"
+            href={APP.portfolio}
+            target="_blank"
+            rel="noreferrer"
+          >
             <Github size={13} /> {APP.portfolio}
           </a>
-          <a className="flex items-center gap-2 text-slate-400 hover:text-accent" href={APP.medidasBiciPlus} target="_blank" rel="noreferrer">
+          <a
+            className="flex items-center gap-2 text-slate-400 hover:text-accent"
+            href={APP.medidasBiciPlus}
+            target="_blank"
+            rel="noreferrer"
+          >
             <ExternalLink size={13} /> Medidas Bici Plus
           </a>
         </div>
@@ -1045,17 +1145,31 @@ function AboutTab() {
       <Card>
         <CardTitle title="Stack técnico" subtitle="Tecnologías del navegador" icon={<Zap size={16} />} />
         <div className="flex flex-wrap gap-1.5">
-          {['React 18', 'TypeScript', 'Vite', 'Tailwind CSS', 'Zustand', 'IndexedDB (idb)', 'Leaflet', 'Recharts', 'Web Bluetooth', 'Web Crypto', 'Web Audio', 'Web Speech', 'Wake Lock'].map(item => (
+          {[
+            'React 18',
+            'TypeScript',
+            'Vite',
+            'Tailwind CSS',
+            'Zustand',
+            'IndexedDB (idb)',
+            'Leaflet',
+            'Recharts',
+            'Web Bluetooth',
+            'Web Crypto',
+            'Web Audio',
+            'Web Speech',
+            'Wake Lock',
+          ].map(item => (
             <Badge key={item} tone="neutral">
               {item}
             </Badge>
           ))}
         </div>
-        <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+        <p className="mt-3 text-[0.6875rem] leading-relaxed text-slate-500">
           Desplegable en GitHub Pages con rutas relativas. No afiliada a Zwift, Garmin, Strava ni a fabricantes de
           rodillos. Las marcas pertenecen a sus titulares.
         </p>
-        <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
+        <div className="mt-3 flex items-center gap-2 text-[0.6875rem] text-slate-500">
           <MapPin size={12} /> Web Bluetooth requiere HTTPS o localhost.
         </div>
       </Card>

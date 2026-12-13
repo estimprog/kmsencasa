@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bike, ChevronRight, ExternalLink, HeartPulse, Lock, User, Zap } from 'lucide-react';
 import { Badge, Button, Card, CardTitle, Field, SectionTitle, TextInput } from '@/components/ui';
 import { AutosavePill, type AutosaveStatus } from '@/components/ui/AutosavePill';
@@ -58,7 +58,8 @@ export function ProfileView() {
   const hzones = valid ? hrZones(draft.maxHr, draft.restHr) : [];
   const wkg = draft.weightKg > 0 ? draft.ftp / draft.weightKg : 0;
 
-  const saveNow = () => {
+  // Estable (usa refs y acciones de zustand): no reinicia el debounce en cada render.
+  const saveNow = useCallback(() => {
     const { draft: latestDraft, bikeDraft: latestBike } = latestRef.current;
     if (validationErrors(latestDraft).length) return;
     const maxHr = Math.round(clamp(latestDraft.maxHr, 100, 240));
@@ -75,7 +76,7 @@ export function ProfileView() {
     });
     updateBike(latestBike);
     dirtyRef.current = false;
-  };
+  }, [update, updateBike]);
 
   // Autoguardado con debounce de 450 ms, sólo cuando el usuario no está
   // escribiendo (evita guardar y clampear valores intermedios, p. ej. «7» en FTP).
@@ -91,16 +92,15 @@ export function ProfileView() {
       setStatus('saved');
     }, 450);
     return () => window.clearTimeout(id);
-  }, [draft, bikeDraft, valid, typing]);
+  }, [draft, bikeDraft, valid, typing, saveNow]);
 
   // Vuelca cambios pendientes si el usuario cambia de pantalla antes del debounce.
   useEffect(
     () => () => {
       if (dirtyRef.current) saveNow();
     },
-    // saveNow usa refs, así que el cleanup no necesita dependencias volátiles.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    // saveNow es estable y usa refs: el cleanup no necesita dependencias volátiles.
+    [saveNow],
   );
 
   const edit = (patch: Partial<typeof draft>) => {
@@ -146,11 +146,13 @@ export function ProfileView() {
         >
           Perfil del ciclista
         </SectionTitle>
-        <p className="text-xs text-slate-500">Tus datos nunca salen del navegador salvo que exportes un backup cifrado.</p>
+        <p className="text-xs text-slate-500">
+          Tus datos nunca salen del navegador salvo que exportes un backup cifrado.
+        </p>
       </div>
 
       {errors.length ? (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-[11px] text-red-300">
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-[0.6875rem] text-red-300">
           <ul className="list-disc space-y-0.5 pl-4">
             {errors.map(error => (
               <li key={error}>{error}</li>
@@ -201,7 +203,7 @@ export function ProfileView() {
               </div>
               <button
                 onClick={() => setView('workouts')}
-                className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-accent hover:underline"
+                className="mt-1 inline-flex items-center gap-0.5 text-[0.6875rem] text-accent hover:underline"
               >
                 Ir a Entrenamientos <ChevronRight size={10} />
               </button>
@@ -220,7 +222,8 @@ export function ProfileView() {
             })}
           </div>
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-cockpit-700 bg-cockpit-850/60 px-3 py-2 text-xs text-slate-400">
-            <Zap size={14} className="text-accent" /> FTP/kg: <span className="numeric font-semibold text-slate-200">{wkg.toFixed(2)} W/kg</span>
+            <Zap size={14} className="text-accent" /> FTP/kg:{' '}
+            <span className="numeric font-semibold text-slate-200">{wkg.toFixed(2)} W/kg</span>
           </div>
         </Card>
 
@@ -232,10 +235,27 @@ export function ProfileView() {
             tip="Altura de sillín, retroceso, alcance y bielas. Son datos opcionales que se guardan con tu perfil."
           />
           <div className="grid gap-3 sm:grid-cols-2">
-            {numberField('Altura del sillín', bikeDraft.saddleHeightMm, v => editBike({ saddleHeightMm: v }), { min: 400, max: 900, suffix: 'mm' })}
-            {numberField('Retroceso del sillín', bikeDraft.saddleSetbackMm, v => editBike({ saddleSetbackMm: v }), { min: 0, max: 200, suffix: 'mm' })}
-            {numberField('Alcance (reach)', bikeDraft.reachMm, v => editBike({ reachMm: v }), { min: 200, max: 600, suffix: 'mm' })}
-            {numberField('Longitud de bielas', bikeDraft.crankLengthMm, v => editBike({ crankLengthMm: v }), { min: 140, max: 200, step: 2.5, suffix: 'mm' })}
+            {numberField('Altura del sillín', bikeDraft.saddleHeightMm, v => editBike({ saddleHeightMm: v }), {
+              min: 400,
+              max: 900,
+              suffix: 'mm',
+            })}
+            {numberField('Retroceso del sillín', bikeDraft.saddleSetbackMm, v => editBike({ saddleSetbackMm: v }), {
+              min: 0,
+              max: 200,
+              suffix: 'mm',
+            })}
+            {numberField('Alcance (reach)', bikeDraft.reachMm, v => editBike({ reachMm: v }), {
+              min: 200,
+              max: 600,
+              suffix: 'mm',
+            })}
+            {numberField('Longitud de bielas', bikeDraft.crankLengthMm, v => editBike({ crankLengthMm: v }), {
+              min: 140,
+              max: 200,
+              step: 2.5,
+              suffix: 'mm',
+            })}
             <Field label="Notas" className="sm:col-span-2">
               <TextInput
                 value={bikeDraft.notes ?? ''}
@@ -246,7 +266,7 @@ export function ProfileView() {
           </div>
           <div className="mt-3 rounded-xl border border-cockpit-700/60 bg-cockpit-850/40 p-3">
             <p className="label mb-1.5">Más apps de ciclismo de estimprog</p>
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.6875rem] text-slate-500">
               <ExternalLink size={11} className="shrink-0" />
               <a
                 href={APP.medidasBiciPlus}
@@ -266,11 +286,14 @@ export function ProfileView() {
           <ul className="space-y-1.5">
             {pzones.map(z => (
               <li key={z.zone} className="flex items-center gap-3 rounded-lg bg-cockpit-850/50 px-3 py-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md text-[10px] font-bold" style={{ background: `${z.color}22`, color: z.color }}>
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-[0.625rem] font-bold"
+                  style={{ background: `${z.color}22`, color: z.color }}
+                >
                   Z{z.zone}
                 </span>
                 <span className="flex-1 text-xs text-slate-300">{z.name}</span>
-                <span className="numeric text-[11px] text-slate-500">
+                <span className="numeric text-[0.6875rem] text-slate-400">
                   {z.min}–{z.zone === 7 ? '∞' : z.max} W
                 </span>
               </li>
@@ -279,27 +302,34 @@ export function ProfileView() {
         </Card>
 
         <Card>
-          <CardTitle title="Zonas de pulso" subtitle="Método Karvonen (reserva cardiaca)" icon={<HeartPulse size={16} />} />
+          <CardTitle
+            title="Zonas de pulso"
+            subtitle="Método Karvonen (reserva cardiaca)"
+            icon={<HeartPulse size={16} />}
+          />
           {valid ? (
             <ul className="space-y-1.5">
               {hzones.map(z => (
                 <li key={z.zone} className="flex items-center gap-3 rounded-lg bg-cockpit-850/50 px-3 py-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md text-[10px] font-bold" style={{ background: `${z.color}22`, color: z.color }}>
+                  <span
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-[0.625rem] font-bold"
+                    style={{ background: `${z.color}22`, color: z.color }}
+                  >
                     Z{z.zone}
                   </span>
                   <span className="flex-1 text-xs text-slate-300">{z.name}</span>
-                  <span className="numeric text-[11px] text-slate-500">
+                  <span className="numeric text-[0.6875rem] text-slate-400">
                     {z.min}–{z.max} bpm
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-[11px] text-red-300">
+            <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-[0.6875rem] text-red-300">
               Corrige la FC máxima y la FC en reposo para calcular las zonas.
             </p>
           )}
-          <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
+          <div className="mt-3 flex items-center gap-2 text-[0.6875rem] text-slate-500">
             <Badge tone="neutral">FC máx {draft.maxHr}</Badge>
             <Badge tone="neutral">Reposo {draft.restHr}</Badge>
           </div>
@@ -385,17 +415,17 @@ export function ProfileView() {
                 </Button>
               ) : null}
             </div>
-            {pinStatus ? <span className="text-[11px] text-slate-500">{pinStatus}</span> : null}
+            {pinStatus ? <span className="text-[0.6875rem] text-slate-500">{pinStatus}</span> : null}
           </div>
-          <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-            Si activas un PIN, se pedirá al cambiar a este perfil. No se puede recuperar: si lo olvidas, podrás seguir usando
-            el perfil activo, pero el selector pedirá el PIN.
+          <p className="mt-2 text-[0.625rem] leading-relaxed text-slate-500">
+            Si activas un PIN, se pedirá al cambiar a este perfil. No se puede recuperar: si lo olvidas, podrás seguir
+            usando el perfil activo, pero el selector pedirá el PIN.
           </p>
         </Card>
       </div>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-cockpit-700/50 bg-cockpit-900/40 px-4 py-3">
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[0.6875rem] text-slate-500">
           Los cambios se guardan automáticamente en este navegador.
         </span>
         <AutosavePill status={status} message={!valid ? 'Revisa los valores' : undefined} />

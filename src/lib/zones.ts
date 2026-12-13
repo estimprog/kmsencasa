@@ -69,7 +69,10 @@ export function zoneForHr(maxHr: number, restHr: number, bpm: number): Zone {
 }
 
 /** Reparto de tiempo en zonas para el resumen post-sesión. */
-export function timeInPowerZones(ftp: number, samples: Array<{ power: number; t: number }>): Array<{ zone: Zone; seconds: number }> {
+export function timeInPowerZones(
+  ftp: number,
+  samples: Array<{ power: number; t: number }>,
+): Array<{ zone: Zone; seconds: number }> {
   const zones = powerZones(ftp);
   const seconds = zones.map(() => 0);
   for (let i = 1; i < samples.length; i++) {

@@ -35,19 +35,15 @@ export function RoutePreviewPanel() {
           <Route size={14} className="text-accent" /> Sesión libre
         </div>
         <p className="mt-1 leading-relaxed">
-          Sin ruta cargada. Usa los controles para cambiar pendiente, resistencia o ERG, o inicia una ruta desde la sección
-          Rutas.
+          Sin ruta cargada. Usa los controles para cambiar pendiente, resistencia o ERG, o inicia una ruta desde la
+          sección Rutas.
         </p>
       </div>
     );
   }
 
   if (!preview) {
-    return (
-      <div className="panel animate-pulse p-4 text-xs text-slate-500">
-        Calculando vista previa de la ruta…
-      </div>
-    );
+    return <div className="panel animate-pulse p-4 text-xs text-slate-500">Calculando vista previa de la ruta…</div>;
   }
 
   return (
@@ -57,7 +53,7 @@ export function RoutePreviewPanel() {
           <Route size={14} className="shrink-0 text-accent" />
           <span className="truncate text-xs font-medium text-slate-200">{route.name}</span>
         </div>
-        <span className="shrink-0 font-mono text-[10px] text-slate-500">
+        <span className="shrink-0 font-mono text-[0.625rem] text-slate-500">
           {formatDistance(distance, units)} / {formatDistance(route.distance, units)}
         </span>
       </div>
@@ -69,20 +65,23 @@ export function RoutePreviewPanel() {
           <div className="numeric text-lg font-semibold" style={{ color: gradeColor(preview.currentGrade) }}>
             {formatGrade(preview.currentGrade)}
           </div>
-          <div className="text-[10px] text-slate-500">{gradeLabel(preview.currentGrade)}</div>
+          <div className="text-[0.625rem] text-slate-500">{gradeLabel(preview.currentGrade)}</div>
         </div>
         <div>
           <div className="label">Próximos 250 m</div>
-          <div className="numeric flex items-center gap-1 text-lg font-semibold" style={{ color: gradeColor(preview.nextGrade) }}>
+          <div
+            className="numeric flex items-center gap-1 text-lg font-semibold"
+            style={{ color: gradeColor(preview.nextGrade) }}
+          >
             {preview.nextGrade >= preview.currentGrade ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
             {formatGrade(preview.nextGrade)}
           </div>
-          <div className="text-[10px] text-slate-500">{gradeLabel(preview.nextGrade)}</div>
+          <div className="text-[0.625rem] text-slate-500">{gradeLabel(preview.nextGrade)}</div>
         </div>
         <div>
           <div className="label">Restante</div>
           <div className="numeric text-lg font-semibold text-slate-200">{formatDistance(preview.remaining, units)}</div>
-          <div className="flex items-center gap-1 text-[10px] text-slate-500">
+          <div className="flex items-center gap-1 text-[0.625rem] text-slate-500">
             <Mountain size={10} /> +{preview.elevationRemaining} m
           </div>
         </div>
@@ -91,7 +90,7 @@ export function RoutePreviewPanel() {
           <div className="numeric text-lg font-semibold text-slate-200">
             {Number.isFinite(preview.etaSec) ? formatDuration(preview.etaSec) : '--'}
           </div>
-          <div className="flex items-center gap-1 text-[10px] text-slate-500">
+          <div className="flex items-center gap-1 text-[0.625rem] text-slate-500">
             <Timer size={10} /> a {formatSpeed(speed, units)}
           </div>
         </div>
@@ -108,20 +107,20 @@ export function RoutePreviewPanel() {
           <div className="label">Potencia</div>
           <div className="numeric text-lg font-semibold text-slate-200">
             {power}
-            <span className="ml-1 text-[10px] font-medium text-slate-500">W</span>
+            <span className="ml-1 text-[0.625rem] font-medium text-slate-500">W</span>
           </div>
         </div>
         <div>
           <div className="label">Cadencia</div>
           <div className="numeric text-lg font-semibold text-slate-200">
             {cadence || '--'}
-            <span className="ml-1 text-[10px] font-medium text-slate-500">rpm</span>
+            <span className="ml-1 text-[0.625rem] font-medium text-slate-500">rpm</span>
           </div>
         </div>
       </div>
 
       <div className="mt-3 border-t border-cockpit-700/60 pt-2">
-        <div className="mb-1 flex items-center justify-between text-[10px] text-slate-500">
+        <div className="mb-1 flex items-center justify-between text-[0.625rem] text-slate-500">
           <span>Vista previa · {Math.round(preview.windowMeters)} m</span>
           <span className="font-mono">
             {Math.round(windowPoints[0]?.ele ?? 0)} → {Math.round(windowPoints[windowPoints.length - 1]?.ele ?? 0)} m

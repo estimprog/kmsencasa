@@ -136,7 +136,10 @@ export interface DriveFile {
 
 export async function ensureBackupFolder(token: string): Promise<string> {
   const q = encodeURIComponent(`name='${FOLDER_NAME}' and mimeType='${FOLDER_MIME}' and trashed=false`);
-  const res = await driveFetch(token, `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`);
+  const res = await driveFetch(
+    token,
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`,
+  );
   const data = (await res.json()) as { files: DriveFile[] };
   if (data.files?.length) return data.files[0].id;
   const create = await driveFetch(token, 'https://www.googleapis.com/drive/v3/files?fields=id', {

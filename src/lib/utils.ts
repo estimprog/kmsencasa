@@ -109,7 +109,7 @@ export function normalizedPower(powerSamples: number[], sampleSeconds = 1): numb
 export function trainingStressScore(np: number, ftp: number, seconds: number): number {
   if (!ftp || !np || !seconds) return 0;
   const intensity = np / ftp;
-  return Math.round((seconds * np * intensity) / (ftp * 3600) * 100);
+  return Math.round(((seconds * np * intensity) / (ftp * 3600)) * 100);
 }
 
 /** Calorías aproximadas (kJ ≈ kcal con eficiencia ~24%). */

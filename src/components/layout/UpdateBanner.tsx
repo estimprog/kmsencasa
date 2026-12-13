@@ -10,7 +10,7 @@ import { useAppUpdate } from '@/hooks/useAppUpdate';
  * sin que el usuario pulse el botón.
  */
 export function UpdateBanner() {
-  const { updateAvailable, updating, error, applyUpdate } = useAppUpdate();
+  const { updateAvailable, newVersion, updating, error, applyUpdate } = useAppUpdate();
   const [dismissed, setDismissed] = useState(false);
 
   if (!updateAvailable || dismissed) return null;
@@ -22,11 +22,13 @@ export function UpdateBanner() {
           <DownloadCloud size={16} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-slate-200">Hay una nueva versión de KmsEnCasa disponible.</p>
-          <p className="text-[11px] leading-relaxed text-slate-500">
+          <p className="text-xs font-medium text-slate-200">
+            Hay una nueva versión de KmsEnCasa disponible{newVersion ? ` (v${newVersion})` : ''}.
+          </p>
+          <p className="text-[0.6875rem] leading-relaxed text-slate-500">
             No se actualizará sola. Termina o guarda tu sesión y pulsa actualizar cuando quieras.
           </p>
-          {error ? <p className="mt-0.5 text-[10px] text-red-300">No se pudo actualizar: {error}</p> : null}
+          {error ? <p className="mt-0.5 text-[0.625rem] text-red-300">No se pudo actualizar: {error}</p> : null}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button size="sm" variant="primary" disabled={updating} onClick={() => void applyUpdate()}>

@@ -1,6 +1,7 @@
 export const APP = {
   name: 'KmsEnCasa',
-  version: '1.0.0',
+  // Inyectada por Vite desde package.json; con fallback fuera del build (tests).
+  version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0',
   developer: 'estimprog',
   email: 'estimprog@gmail.com',
   website: 'https://estimprog.github.io/web-personal/',

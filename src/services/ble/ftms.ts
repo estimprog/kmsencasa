@@ -12,7 +12,14 @@ export interface ParsedIndoorBikeData extends TrainerMetrics {
 export function parseIndoorBikeData(view: DataView): ParsedIndoorBikeData {
   const flags = view.getUint16(0, true);
   let offset = 2;
-  const metrics: ParsedIndoorBikeData = { power: 0, cadence: 0, speedKmh: 0, hasPower: false, hasCadence: false, hasSpeed: false };
+  const metrics: ParsedIndoorBikeData = {
+    power: 0,
+    cadence: 0,
+    speedKmh: 0,
+    hasPower: false,
+    hasCadence: false,
+    hasSpeed: false,
+  };
 
   // bit 0 = More Data: si es 0, está presente la velocidad instantánea.
   if ((flags & 0x0001) === 0) {
@@ -37,11 +44,10 @@ export function parseIndoorBikeData(view: DataView): ParsedIndoorBikeData {
     metrics.resistance = view.getInt16(offset, true);
     offset += 2;
   }
-  // bit 6 = potencia instantánea (sint16)
+  // bit 6 = potencia instantánea (sint16), último campo que leemos
   if (flags & 0x0040) {
     metrics.power = Math.max(0, view.getInt16(offset, true));
     metrics.hasPower = true;
-    offset += 2;
   }
   return metrics;
 }

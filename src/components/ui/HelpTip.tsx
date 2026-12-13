@@ -112,9 +112,11 @@ export function HelpTip({
             width: coords.width,
             transform: placement === 'top' ? 'translateY(-100%)' : undefined,
           }}
-          className="z-[1300] rounded-xl border border-accent/25 bg-cockpit-850/95 p-2.5 text-left text-[11px] font-normal normal-case leading-relaxed tracking-normal text-slate-300 shadow-cockpit backdrop-blur"
+          className="z-[1300] rounded-xl border border-accent/25 bg-cockpit-850/95 p-2.5 text-left text-[0.6875rem] font-normal normal-case leading-relaxed tracking-normal text-slate-300 shadow-cockpit backdrop-blur"
         >
-          {title ? <strong className="mb-0.5 block text-[11px] font-semibold text-slate-100">{title}</strong> : null}
+          {title ? (
+            <strong className="mb-0.5 block text-[0.6875rem] font-semibold text-slate-100">{title}</strong>
+          ) : null}
           {text}
         </span>
       ) : null}

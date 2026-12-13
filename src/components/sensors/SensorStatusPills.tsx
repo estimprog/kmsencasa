@@ -59,10 +59,10 @@ export function SensorStatusPills({
             key={kind}
             onClick={() => handle(kind)}
             disabled={disabled}
-            title={`${LABELS[kind]}: ${status.connected ? status.name ?? 'conectado' : 'desconectado'}${status.battery !== undefined ? ` · batería ${status.battery}%` : ''}`}
+            title={`${LABELS[kind]}: ${status.connected ? (status.name ?? 'conectado') : 'desconectado'}${status.battery !== undefined ? ` · batería ${status.battery}%` : ''}`}
             aria-label={`${LABELS[kind]}: ${status.connected ? `conectado${status.name ? ` (${status.name})` : ''}` : 'desconectado'}`}
             className={cn(
-              'focus-ring touch-target relative flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium transition-colors',
+              'focus-ring touch-target relative flex items-center gap-1.5 rounded-full border px-2 py-1 text-[0.625rem] font-medium transition-colors',
               status.connected
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                 : 'border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-slate-200',
@@ -79,7 +79,9 @@ export function SensorStatusPills({
               <>
                 <Icon size={12} />
                 {!compact ? <span className="hidden sm:inline">{LABELS[kind]}</span> : null}
-                <span className={cn('h-1.5 w-1.5 rounded-full', status.connected ? 'bg-emerald-400' : 'bg-slate-600')} />
+                <span
+                  className={cn('h-1.5 w-1.5 rounded-full', status.connected ? 'bg-emerald-400' : 'bg-slate-600')}
+                />
               </>
             )}
           </button>

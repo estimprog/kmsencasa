@@ -28,8 +28,7 @@ function makeBlock(params: {
   label?: string;
 }): WorkoutBlock {
   const targetValue = Math.round(params.targetValue * 10) / 10;
-  const hasEnd =
-    params.targetEndValue !== undefined && Math.abs(params.targetEndValue - params.targetValue) >= 0.5;
+  const hasEnd = params.targetEndValue !== undefined && Math.abs(params.targetEndValue - params.targetValue) >= 0.5;
   return {
     id: uuid(),
     type: params.type,
@@ -243,7 +242,8 @@ export function parseErgMrc(text: string, kind: 'erg' | 'mrc', fallbackName: str
     ? descriptionLine.replace(/^\s*DESCRIPTION\s*=\s*/i, '').trim()
     : `Entrenamiento importado desde ${kind.toUpperCase()}`;
 
-  const dataLines = dataStart >= 0 ? allLines.slice(dataStart + 1) : headerEnd >= 0 ? allLines.slice(headerEnd + 1) : allLines;
+  const dataLines =
+    dataStart >= 0 ? allLines.slice(dataStart + 1) : headerEnd >= 0 ? allLines.slice(headerEnd + 1) : allLines;
   const points = parsePoints(dataLines);
   if (points.length < 2) throw new Error(`El archivo ${kind.toUpperCase()} no contiene suficientes puntos de datos.`);
 

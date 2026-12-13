@@ -76,13 +76,7 @@ export interface LocalProfile extends RiderProfile {
 /* Entrenamientos                                                      */
 /* ------------------------------------------------------------------ */
 
-export type WorkoutBlockType =
-  | 'warmup'
-  | 'interval'
-  | 'recovery'
-  | 'ramp'
-  | 'cooldown'
-  | 'steady';
+export type WorkoutBlockType = 'warmup' | 'interval' | 'recovery' | 'ramp' | 'cooldown' | 'steady';
 
 export type WorkoutTargetMode = 'ftp' | 'watts';
 

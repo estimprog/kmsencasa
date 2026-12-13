@@ -27,6 +27,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tests unitarios
+        run: npm run test
+      - name: Smoke test
+        run: npm run smoke
       - name: Crear .env desde variables del repositorio (opcional)
         run: |
           {

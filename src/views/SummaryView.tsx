@@ -22,7 +22,9 @@ export function SummaryView() {
   const updateProfile = useProfileStore(s => s.update);
   const units = useSettingsStore(s => s.settings.units);
   const achievements = useLibraryStore(s => s.achievements);
-  const ghost = useLibraryStore(s => (summary?.routeId ? s.ghosts.find(g => g.routeId === summary.routeId) : undefined));
+  const ghost = useLibraryStore(s =>
+    summary?.routeId ? s.ghosts.find(g => g.routeId === summary.routeId) : undefined,
+  );
   const setView = useAppStore(s => s.setView);
   const toast = useAppStore(s => s.toast);
 
@@ -74,10 +76,14 @@ export function SummaryView() {
           </SectionTitle>
           <div className="flex items-center gap-2">
             <h3 className="text-sm text-slate-300">{summary.routeName ?? summary.workoutName ?? 'Sesión libre'}</h3>
-            <Badge tone={summary.completed ? 'success' : 'warning'}>{summary.completed ? 'Completada' : 'Incompleta'}</Badge>
+            <Badge tone={summary.completed ? 'success' : 'warning'}>
+              {summary.completed ? 'Completada' : 'Incompleta'}
+            </Badge>
             {isRecord ? <Badge tone="warning">🏆 Nuevo récord</Badge> : null}
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">{formatDateTime(summary.date)} · guardada en tu historial local</p>
+          <p className="mt-0.5 text-[0.6875rem] text-slate-500">
+            {formatDateTime(summary.date)} · guardada en tu historial local
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => void downloadSession(summary, 'tcx')}>
@@ -123,7 +129,7 @@ export function SummaryView() {
             <h3 className="flex items-center gap-2 text-sm font-medium text-slate-200">
               <Zap size={15} className="text-accent" /> Potencia y pulso
             </h3>
-            <span className="font-mono text-[10px] text-slate-500">{samples.length} muestras · 1 Hz</span>
+            <span className="font-mono text-[0.625rem] text-slate-500">{samples.length} muestras · 1 Hz</span>
           </div>
           <PowerChart samples={samples} height={280} />
         </Card>
@@ -141,8 +147,18 @@ export function SummaryView() {
             <Metric label="Potencia normalizada" value={summary.normalizedPower} unit="W" size="sm" />
             <Metric label="Potencia máxima" value={summary.maxPower} unit="W" size="sm" />
             <Metric label="Intensidad (IF)" value={intensity.toFixed(2)} size="sm" />
-            <Metric label="Pulso medio" value={summary.avgHr || '--'} unit={summary.avgHr ? 'bpm' : undefined} size="sm" />
-            <Metric label="Pulso máximo" value={summary.maxHr || '--'} unit={summary.maxHr ? 'bpm' : undefined} size="sm" />
+            <Metric
+              label="Pulso medio"
+              value={summary.avgHr || '--'}
+              unit={summary.avgHr ? 'bpm' : undefined}
+              size="sm"
+            />
+            <Metric
+              label="Pulso máximo"
+              value={summary.maxHr || '--'}
+              unit={summary.maxHr ? 'bpm' : undefined}
+              size="sm"
+            />
             <Metric label="Cadencia media" value={summary.avgCadence} unit="rpm" size="sm" />
             <Metric label="TSS" value={summary.tss ?? '--'} size="sm" />
           </div>
@@ -153,7 +169,10 @@ export function SummaryView() {
         <Card>
           <h3 className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-200">
             Distribución por zonas de potencia
-            <HelpTip align="left" text="Tiempo acumulado en cada zona Z1-Z7 según tu FTP actual. Sirve para ver si el entrenamiento fue suave, umbral o explosivo." />
+            <HelpTip
+              align="left"
+              text="Tiempo acumulado en cada zona Z1-Z7 según tu FTP actual. Sirve para ver si el entrenamiento fue suave, umbral o explosivo."
+            />
           </h3>
           <ZoneBars data={zones} />
         </Card>
@@ -166,11 +185,13 @@ export function SummaryView() {
                 <span className="text-slate-300">Mejor marca de la ruta</span>
                 <span className="numeric font-semibold text-slate-100">{formatDuration(ghost.duration)}</span>
               </div>
-              <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+              <div className="mt-1 flex items-center justify-between text-[0.6875rem] text-slate-500">
                 <span>{formatDate(ghost.date)}</span>
                 {ghostDelta !== null ? (
                   <span className={ghostDelta <= 0 ? 'text-emerald-300' : 'text-amber-300'}>
-                    {ghostDelta <= 0 ? `${Math.abs(Math.round(ghostDelta))} s más rápido` : `${Math.round(ghostDelta)} s por detrás`}
+                    {ghostDelta <= 0
+                      ? `${Math.abs(Math.round(ghostDelta))} s más rápido`
+                      : `${Math.round(ghostDelta)} s por detrás`}
                   </span>
                 ) : null}
               </div>
@@ -221,11 +242,11 @@ export function SummaryView() {
         <Card>
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-sm font-medium text-slate-200">Vueltas</h3>
-            <span className="font-mono text-[10px] text-slate-500">{summary.laps.length} splits</span>
+            <span className="font-mono text-[0.625rem] text-slate-500">{summary.laps.length} splits</span>
           </div>
           <div className="max-h-64 overflow-y-auto rounded-xl border border-cockpit-700/60">
-            <table className="w-full text-left text-[11px]">
-              <thead className="sticky top-0 bg-cockpit-850 text-[10px] uppercase tracking-wider text-slate-500">
+            <table className="w-full text-left text-[0.6875rem]">
+              <thead className="sticky top-0 bg-cockpit-850 text-[0.625rem] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-2.5 py-2">#</th>
                   <th className="px-2.5 py-2">Tiempo</th>
@@ -257,10 +278,10 @@ export function SummaryView() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-100">Test de FTP estimado</p>
-            <p className="text-[11px] leading-relaxed text-slate-500">
+            <p className="text-[0.6875rem] leading-relaxed text-slate-500">
               Mejor esfuerzo de 20 min: <strong className="text-slate-300">{best20.watts} W</strong> · FTP sugerido:{' '}
-              <strong className="text-accent-soft">{suggestedFtp} W</strong> (95% del mejor esfuerzo). Sólo es válido si el
-              bloque fue a tope.
+              <strong className="text-accent-soft">{suggestedFtp} W</strong> (95% del mejor esfuerzo). Sólo es válido si
+              el bloque fue a tope.
             </p>
           </div>
           <Button

@@ -1,15 +1,17 @@
-import type {
-  AchievementState,
-  BackupPayload,
-  GhostTrack,
-  LocalProfile,
-  SessionRecord,
-  Workout,
-} from '@/types';
+import type { AchievementState, BackupPayload, GhostTrack, LocalProfile, SessionRecord, Workout } from '@/types';
 import { useProfileStore } from '@/store/useProfileStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useLibraryStore } from '@/store/useLibraryStore';
-import { getDb, getAllAchievements, getAllGhosts, getAllProfiles, getAllRoutes, getAllSessionSamples, getAllSessions, getAllWorkouts } from '@/services/storage/db';
+import {
+  getDb,
+  getAllAchievements,
+  getAllGhosts,
+  getAllProfiles,
+  getAllRoutes,
+  getAllSessionSamples,
+  getAllSessions,
+  getAllWorkouts,
+} from '@/services/storage/db';
 import { ACTIVE_PROFILE_KEY, DEFAULT_PROFILE, PROFILE_COLORS } from '@/data/defaultProfile';
 
 export type BackupScope = 'profile' | 'device';
@@ -129,7 +131,8 @@ export async function applyBackupPayload(payload: BackupPayload): Promise<{ scop
     await tx.objectStore('ghosts').clear();
     for (const profile of profiles) await tx.objectStore('profiles').put(profile);
     for (const route of payload.routes ?? []) await tx.objectStore('routes').put(route);
-    for (const workout of payload.workouts ?? []) await tx.objectStore('workouts').put(normalizeWorkout(workout, activeId));
+    for (const workout of payload.workouts ?? [])
+      await tx.objectStore('workouts').put(normalizeWorkout(workout, activeId));
     for (const session of payload.sessions ?? []) {
       const normalized = normalizeSession(session, activeId);
       const { samples, ghost: _ghost, ...meta } = normalized;

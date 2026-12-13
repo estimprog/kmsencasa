@@ -8,6 +8,7 @@ const CHECK_INTERVAL_MS = 5 * 60 * 1000;
  */
 export function useAppUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [newVersion, setNewVersion] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const checking = useRef(false);
@@ -28,8 +29,11 @@ export function useAppUpdate() {
       try {
         const response = await fetch(new URL('version.json', document.baseURI).toString(), { cache: 'no-store' });
         if (!response.ok) return;
-        const data = (await response.json()) as { buildId?: string };
-        if (!cancelled && data.buildId && data.buildId !== __BUILD_ID__) setUpdateAvailable(true);
+        const data = (await response.json()) as { buildId?: string; version?: string };
+        if (!cancelled && data.buildId && data.buildId !== __BUILD_ID__) {
+          setNewVersion(data.version ?? null);
+          setUpdateAvailable(true);
+        }
       } catch {
         /* sin conexión o version.json ausente: se reintenta después */
       } finally {
@@ -82,5 +86,5 @@ export function useAppUpdate() {
     }
   }, []);
 
-  return { updateAvailable, updating, error, applyUpdate };
+  return { updateAvailable, newVersion, updating, error, applyUpdate };
 }

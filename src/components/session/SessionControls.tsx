@@ -47,7 +47,7 @@ export function SessionControls() {
               onClick={() => setControlMode(m.id)}
               aria-pressed={controlMode === m.id}
               className={cn(
-                'flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-medium transition-colors',
+                'flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[0.625rem] font-medium transition-colors',
                 controlMode === m.id
                   ? 'border-accent/50 bg-accent/10 text-accent-soft'
                   : 'border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-slate-300',
@@ -64,17 +64,31 @@ export function SessionControls() {
         <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/50 p-3">
           <div className="flex items-center justify-between">
             <span className="label">Potencia objetivo</span>
-            <span className="font-mono text-[10px] text-slate-500">{powermatch ? `PM ${powerMatchAdj.erg >= 0 ? '+' : ''}${powerMatchAdj.erg} W` : 'ERG'}</span>
+            <span className="font-mono text-[0.625rem] text-slate-500">
+              {powermatch ? `PM ${powerMatchAdj.erg >= 0 ? '+' : ''}${powerMatchAdj.erg} W` : 'ERG'}
+            </span>
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <Button size="icon" variant="secondary" className="min-h-[48px] min-w-[48px]" onClick={() => nudgePower(-10)} aria-label="-10 W">
+            <Button
+              size="icon"
+              variant="secondary"
+              className="min-h-[48px] min-w-[48px]"
+              onClick={() => nudgePower(-10)}
+              aria-label="-10 W"
+            >
               <Minus size={18} />
             </Button>
             <div className="numeric flex-1 text-center text-4xl font-bold text-slate-50">
               {targetPower}
               <span className="ml-1 text-sm font-medium text-slate-500">W</span>
             </div>
-            <Button size="icon" variant="secondary" className="min-h-[48px] min-w-[48px]" onClick={() => nudgePower(10)} aria-label="+10 W">
+            <Button
+              size="icon"
+              variant="secondary"
+              className="min-h-[48px] min-w-[48px]"
+              onClick={() => nudgePower(10)}
+              aria-label="+10 W"
+            >
               <Plus size={18} />
             </Button>
           </div>
@@ -98,7 +112,7 @@ export function SessionControls() {
             </span>
           </div>
           {mode === 'route' && route ? (
-            <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+            <p className="mt-1 text-[0.625rem] leading-relaxed text-slate-500">
               La pendiente la marca la ruta: {route.name}. Las marchas virtuales ajustan la resistencia.
             </p>
           ) : (
@@ -133,7 +147,7 @@ export function SessionControls() {
                   <Plus size={18} />
                 </Button>
               </div>
-              <div className="mt-1 flex justify-between text-[10px] text-slate-500">
+              <div className="mt-1 flex justify-between text-[0.625rem] text-slate-500">
                 <span>-10%</span>
                 <span>0%</span>
                 <span>+20%</span>
@@ -185,17 +199,28 @@ export function SessionControls() {
           {paused ? <Play size={15} /> : <Pause size={15} />}
           {paused ? 'Reanudar' : 'Pausa'}
         </Button>
-        <Button variant="secondary" onClick={() => applyButtonAction('lap')} title="Vuelta" aria-label={`Marcar vuelta (${lap})`}>
+        <Button
+          variant="secondary"
+          onClick={() => applyButtonAction('lap')}
+          title="Vuelta"
+          aria-label={`Marcar vuelta (${lap})`}
+        >
           <Flag size={15} /> {lap}
         </Button>
-        <Button variant="secondary" onClick={() => applyButtonAction('zoom_map')} title="Zoom mapa" aria-label="Cambiar zoom del mapa">
+        <Button
+          variant="secondary"
+          onClick={() => applyButtonAction('zoom_map')}
+          title="Zoom mapa"
+          aria-label="Cambiar zoom del mapa"
+        >
           <ZoomIn size={15} />
         </Button>
       </div>
 
-      <div className="flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[10px] text-slate-500">
+      <div className="flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[0.625rem] text-slate-500">
         <span className="flex items-center gap-1">
-          <Wind size={11} className={fanOn ? 'text-accent' : ''} /> Ventilador {fanEnabled ? (fanOn ? 'on' : 'espera') : 'off'}
+          <Wind size={11} className={fanOn ? 'text-accent' : ''} /> Ventilador{' '}
+          {fanEnabled ? (fanOn ? 'on' : 'espera') : 'off'}
           <span className="text-slate-700">·</span>
           <Monitor size={11} className={wakeLockActive ? 'text-emerald-400' : 'text-slate-600'} />
           {wakeLockActive ? 'Pantalla encendida' : 'Pantalla normal'}

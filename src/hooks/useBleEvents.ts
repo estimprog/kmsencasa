@@ -50,7 +50,9 @@ export function useBleEvents(): void {
       },
       onControlResponse: (opcode, resultCode, success) => {
         if (!success) {
-          useAppStore.getState().toast(`El rodillo rechazó el comando (0x${opcode.toString(16)}, código ${resultCode})`, 'warning');
+          useAppStore
+            .getState()
+            .toast(`El rodillo rechazó el comando (0x${opcode.toString(16)}, código ${resultCode})`, 'warning');
         }
       },
     });

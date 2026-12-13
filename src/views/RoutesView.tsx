@@ -176,7 +176,9 @@ export function RoutesView() {
           >
             Rutas
           </SectionTitle>
-          <p className="text-xs text-slate-500">Importa archivos locales o entrena con las rutas de ejemplo ya cargadas.</p>
+          <p className="text-xs text-slate-500">
+            Importa archivos locales o entrena con las rutas de ejemplo ya cargadas.
+          </p>
         </div>
         <div className="relative w-full sm:w-64">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -220,7 +222,9 @@ export function RoutesView() {
         <div className="text-sm text-slate-300">
           {importing ? importStatus || 'Procesando archivo…' : 'Arrastra aquí tu archivo de ruta o pulsa para elegirlo'}
         </div>
-        <div className="text-[11px] text-slate-500">.gpx · .fit (con GPS) · .tcx · todo se procesa en tu navegador</div>
+        <div className="text-[0.6875rem] text-slate-500">
+          .gpx · .fit (con GPS) · .tcx · todo se procesa en tu navegador
+        </div>
         {importing ? (
           <Button
             size="sm"
@@ -244,9 +248,13 @@ export function RoutesView() {
       </div>
 
       {importError ? (
-        <div className="flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] leading-relaxed text-red-200">
+        <div className="flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[0.6875rem] leading-relaxed text-red-200">
           <span className="flex-1">{importError}</span>
-          <button onClick={() => setImportError(null)} aria-label="Descartar error" className="touch-target shrink-0 text-red-300/70 hover:text-red-200">
+          <button
+            onClick={() => setImportError(null)}
+            aria-label="Descartar error"
+            className="touch-target shrink-0 text-red-300/70 hover:text-red-200"
+          >
             ×
           </button>
         </div>
@@ -256,7 +264,7 @@ export function RoutesView() {
         <MapPin size={15} className="text-accent" />
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium text-slate-300">Rutas GPX incluidas</p>
-          <p className="text-[10px] text-slate-500">
+          <p className="text-[0.625rem] text-slate-500">
             {BUNDLED_GPX_FILES.length} recorridos reales (puertos, gran fondos, vueltas) para elegir.
           </p>
         </div>
@@ -270,7 +278,11 @@ export function RoutesView() {
       </h3>
 
       {filtered.length === 0 ? (
-        <EmptyState icon={<MapPin size={24} />} title="No hay rutas" description="Importa un GPX, FIT o TCX para empezar." />
+        <EmptyState
+          icon={<MapPin size={24} />}
+          title="No hay rutas"
+          description="Importa un GPX, FIT o TCX para empezar."
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map(route => (
@@ -285,22 +297,17 @@ export function RoutesView() {
       )}
 
       <Card className="border-dashed bg-transparent p-4">
-        <p className="text-[11px] leading-relaxed text-slate-500">
-          <strong className="text-slate-400">Consejo:</strong> las rutas se guardan en IndexedDB. Para conservarlas entre
-          dispositivos exporta un backup cifrado desde Ajustes. Los archivos FIT de actividades indoor sin GPS no se pueden
-          usar como ruta.
+        <p className="text-[0.6875rem] leading-relaxed text-slate-500">
+          <strong className="text-slate-400">Consejo:</strong> las rutas se guardan en IndexedDB. Para conservarlas
+          entre dispositivos exporta un backup cifrado desde Ajustes. Los archivos FIT de actividades indoor sin GPS no
+          se pueden usar como ruta.
         </p>
       </Card>
 
-      <Modal
-        open={!!pendingDelete}
-        onClose={() => setPendingDelete(null)}
-        title="Eliminar ruta"
-        size="sm"
-      >
+      <Modal open={!!pendingDelete} onClose={() => setPendingDelete(null)} title="Eliminar ruta" size="sm">
         <p className="text-xs leading-relaxed text-slate-400">
-          ¿Seguro que quieres eliminar <strong className="text-slate-200">{pendingDelete?.name}</strong>? Las sesiones del
-          historial y el fantasma no se borran, pero no podrás volver a iniciar la ruta.
+          ¿Seguro que quieres eliminar <strong className="text-slate-200">{pendingDelete?.name}</strong>? Las sesiones
+          del historial y el fantasma no se borran, pero no podrás volver a iniciar la ruta.
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setPendingDelete(null)}>
@@ -328,7 +335,7 @@ export function RoutesView() {
         size="md"
         footer={
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-500">{bundledSelected.size} seleccionadas</span>
+            <span className="text-[0.6875rem] text-slate-500">{bundledSelected.size} seleccionadas</span>
             <div className="flex gap-2">
               <Button
                 variant="ghost"
@@ -360,7 +367,7 @@ export function RoutesView() {
           <p className="py-8 text-center text-xs text-slate-500">No se pudieron cargar las rutas.</p>
         ) : (
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-slate-500">
+            <div className="flex items-center justify-between text-[0.6875rem] text-slate-500">
               <span>{bundledRoutes.length} disponibles</span>
               <div className="flex gap-2">
                 <button
@@ -385,9 +392,12 @@ export function RoutesView() {
                       className="accent-accent"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-medium text-slate-200">{displayRouteName(route, fileName)}</span>
-                      <span className="mt-0.5 block text-[10px] text-slate-500">
-                        {formatDistance(route.distance, units)} · +{route.elevationGain} m · pend. media {route.avgGrade.toFixed(1)}%
+                      <span className="block truncate text-xs font-medium text-slate-200">
+                        {displayRouteName(route, fileName)}
+                      </span>
+                      <span className="mt-0.5 block text-[0.625rem] text-slate-500">
+                        {formatDistance(route.distance, units)} · +{route.elevationGain} m · pend. media{' '}
+                        {route.avgGrade.toFixed(1)}%
                       </span>
                     </span>
                     <ElevationSparkline points={route.points} height={30} className="w-20 shrink-0" />

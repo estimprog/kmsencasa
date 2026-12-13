@@ -117,7 +117,7 @@ export function VideoSync({ speed }: { speed: number }) {
         <div className="flex items-center gap-2 border-b border-cockpit-700/60 px-3 py-2">
           <Play size={14} className="text-accent" />
           <span className="text-xs font-medium text-slate-200">Vídeo sincronizado</span>
-          <span className="ml-auto rounded-full bg-cockpit-800 px-2 py-0.5 font-mono text-[10px] text-accent-soft">
+          <span className="ml-auto rounded-full bg-cockpit-800 px-2 py-0.5 font-mono text-[0.625rem] text-accent-soft">
             ×{autoSync ? displayRate.toFixed(2) : '1.00'}
           </span>
           <button
@@ -147,13 +147,13 @@ export function VideoSync({ speed }: { speed: number }) {
           <div className="flex gap-1.5">
             <button
               onClick={() => setMode('local')}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] ${mode === 'local' ? 'bg-accent/15 text-accent-soft' : 'text-slate-500 hover:text-slate-300'}`}
+              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[0.6875rem] ${mode === 'local' ? 'bg-accent/15 text-accent-soft' : 'text-slate-500 hover:text-slate-300'}`}
             >
               <FileVideo size={12} /> Archivo
             </button>
             <button
               onClick={() => setMode('youtube')}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] ${mode === 'youtube' ? 'bg-accent/15 text-accent-soft' : 'text-slate-500 hover:text-slate-300'}`}
+              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[0.6875rem] ${mode === 'youtube' ? 'bg-accent/15 text-accent-soft' : 'text-slate-500 hover:text-slate-300'}`}
             >
               <Link2 size={12} /> YouTube
             </button>
@@ -164,7 +164,12 @@ export function VideoSync({ speed }: { speed: number }) {
               <label className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-cockpit-600 py-8 text-center text-xs text-slate-500 hover:border-accent/40 hover:text-slate-300">
                 <FileVideo size={22} />
                 Cargar vídeo local (.mp4 / .webm)
-                <input type="file" accept="video/mp4,video/webm,video/*" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm,video/*"
+                  className="hidden"
+                  onChange={e => onFile(e.target.files?.[0])}
+                />
               </label>
             ) : (
               <div className="flex min-h-0 flex-1 flex-col">
@@ -176,7 +181,7 @@ export function VideoSync({ speed }: { speed: number }) {
                   className="min-h-[140px] w-full flex-1 rounded-xl bg-black object-contain"
                   title={fileName}
                 />
-                <p className="mt-1 truncate text-[10px] text-slate-500">{fileName}</p>
+                <p className="mt-1 truncate text-[0.625rem] text-slate-500">{fileName}</p>
               </div>
             )
           ) : (
@@ -191,7 +196,7 @@ export function VideoSync({ speed }: { speed: number }) {
                 />
               </div>
               {ytError ? (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[0.6875rem] text-amber-200">
                   <span>No se pudo cargar YouTube ({ytError}). ¿Sin conexión?</span>
                   <Button size="sm" variant="ghost" onClick={() => setYtAttempt(n => n + 1)}>
                     Reintentar
@@ -203,11 +208,11 @@ export function VideoSync({ speed }: { speed: number }) {
                   className="relative aspect-video w-full overflow-hidden rounded-xl bg-black [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full"
                 />
               ) : (
-                <p className="text-[11px] text-slate-500">Pega una URL de YouTube para verla mientras ruedas.</p>
+                <p className="text-[0.6875rem] text-slate-500">Pega una URL de YouTube para verla mientras ruedas.</p>
               )}
-              <p className="text-[10px] leading-relaxed text-slate-500">
-                En YouTube la velocidad se sincroniza con las tasas disponibles del reproductor (0.25×–2×) mediante su API.
-                En vídeo local el ajuste es continuo.
+              <p className="text-[0.625rem] leading-relaxed text-slate-500">
+                En YouTube la velocidad se sincroniza con las tasas disponibles del reproductor (0.25×–2×) mediante su
+                API. En vídeo local el ajuste es continuo.
               </p>
             </div>
           )}

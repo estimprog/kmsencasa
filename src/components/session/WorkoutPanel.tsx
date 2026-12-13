@@ -44,17 +44,24 @@ export function WorkoutPanel() {
           <div className="label">Entrenamiento</div>
           <p className="truncate text-xs font-medium text-slate-200">{workout.name}</p>
         </div>
-        <span className="shrink-0 font-mono text-[10px] text-slate-500">
+        <span className="shrink-0 font-mono text-[0.625rem] text-slate-500">
           {formatDuration(workoutTime)} / {formatDuration(total)}
         </span>
       </div>
-      <ProgressBar className="mt-2" value={workoutTime} max={total} height={5} color="#f97316" label="Progreso del entrenamiento" />
+      <ProgressBar
+        className="mt-2"
+        value={workoutTime}
+        max={total}
+        height={5}
+        color="#f97316"
+        label="Progreso del entrenamiento"
+      />
 
       {current ? (
         <div className="mt-3 rounded-xl border border-cockpit-700/60 bg-cockpit-850/60 p-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">
+              <div className="text-[0.625rem] uppercase tracking-wider text-slate-500">
                 Bloque {currentStepIndex + 1} / {steps.length}
               </div>
               <div className="text-sm font-semibold text-slate-100">
@@ -62,7 +69,7 @@ export function WorkoutPanel() {
               </div>
             </div>
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              className="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold"
               style={{ background: `${BLOCK_COLORS[current.block.type]}22`, color: BLOCK_COLORS[current.block.type] }}
             >
               {TYPE_NAMES[current.block.type]}
@@ -74,33 +81,38 @@ export function WorkoutPanel() {
               {current.block.freeEffort ? (
                 <>
                   <div className="numeric text-xl font-bold text-violet-300">LIBRE</div>
-                  <div className="text-[10px] text-slate-500">referencia {stepTarget} W · ERG off</div>
+                  <div className="text-[0.625rem] text-slate-500">referencia {stepTarget} W · ERG off</div>
                 </>
               ) : (
                 <>
                   <div className="numeric text-xl font-bold text-accent-soft">
                     {stepTarget} W
                     {current.block.targetEndValue !== undefined ? (
-                      <span className="text-xs font-medium text-slate-400"> → {blockTargetEndWatts(current.block, ftp)} W</span>
+                      <span className="text-xs font-medium text-slate-400">
+                        {' '}
+                        → {blockTargetEndWatts(current.block, ftp)} W
+                      </span>
                     ) : null}
                   </div>
-                  <div className="text-[10px] text-slate-500">{Math.round((stepTarget / Math.max(1, ftp)) * 100)}% FTP</div>
+                  <div className="text-[0.625rem] text-slate-500">
+                    {Math.round((stepTarget / Math.max(1, ftp)) * 100)}% FTP
+                  </div>
                 </>
               )}
             </div>
             <div>
               <div className="label">Restante</div>
               <div className="numeric text-xl font-bold text-slate-100">{formatDuration(stepRemaining)}</div>
-              <div className="text-[10px] text-slate-500">del bloque</div>
+              <div className="text-[0.625rem] text-slate-500">del bloque</div>
             </div>
             <div>
               <div className="label">Cadencia</div>
               <div className="numeric text-xl font-bold text-slate-100">{stepCadence ?? '--'}</div>
-              <div className="text-[10px] text-slate-500">rpm objetivo</div>
+              <div className="text-[0.625rem] text-slate-500">rpm objetivo</div>
             </div>
           </div>
           {next ? (
-            <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[10px] text-slate-500">
+            <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[0.625rem] text-slate-500">
               <span>
                 Siguiente: {next.block.label ?? TYPE_NAMES[next.block.type]} · {blockTargetWatts(next.block, ftp)} W
               </span>
@@ -121,7 +133,7 @@ export function WorkoutPanel() {
               <li
                 key={`${step.block.id}-${i}`}
                 className={cn(
-                  'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11px]',
+                  'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[0.6875rem]',
                   active ? 'bg-cockpit-800 text-slate-100' : done ? 'text-slate-600' : 'text-slate-500',
                 )}
               >
@@ -129,15 +141,17 @@ export function WorkoutPanel() {
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ background: done ? '#334155' : BLOCK_COLORS[step.block.type] }}
                 />
-                <span className="w-10 shrink-0 font-mono text-[10px] text-slate-600">{formatDuration(step.startSec)}</span>
+                <span className="w-10 shrink-0 font-mono text-[0.625rem] text-slate-600">
+                  {formatDuration(step.startSec)}
+                </span>
                 <span className="flex-1 truncate">{step.block.label ?? TYPE_NAMES[step.block.type]}</span>
-                <span className="shrink-0 font-mono text-[10px]">{blockTargetWatts(step.block, ftp)} W</span>
+                <span className="shrink-0 font-mono text-[0.625rem]">{blockTargetWatts(step.block, ftp)} W</span>
               </li>
             );
           })}
         </ul>
       </div>
-      <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[10px] text-slate-500">
+      <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[0.625rem] text-slate-500">
         <span className="flex items-center gap-1">
           {voiceEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
           {voiceEnabled ? 'Avisos por voz activados' : 'Avisos por voz desactivados'}

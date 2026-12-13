@@ -99,7 +99,9 @@ export function WorkoutBuilder({
   const ftp = useProfileStore(s => s.profile.ftp);
   const [name, setName] = useState(initial?.name ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [blocks, setBlocks] = useState<WorkoutBlock[]>(initial?.blocks ?? [newBlock('warmup'), newBlock('interval'), newBlock('recovery'), newBlock('cooldown')]);
+  const [blocks, setBlocks] = useState<WorkoutBlock[]>(
+    initial?.blocks ?? [newBlock('warmup'), newBlock('interval'), newBlock('recovery'), newBlock('cooldown')],
+  );
   const [nameError, setNameError] = useState(false);
 
   const total = blocks.reduce((a, b) => a + b.duration, 0);
@@ -168,7 +170,9 @@ export function WorkoutBuilder({
     <Card className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-100">{initial ? 'Editar entrenamiento' : 'Nuevo entrenamiento'}</h2>
+          <h2 className="text-base font-semibold text-slate-100">
+            {initial ? 'Editar entrenamiento' : 'Nuevo entrenamiento'}
+          </h2>
           <p className="text-xs text-slate-500">Constructor por bloques · objetivos en % FTP o vatios fijos</p>
         </div>
         <Button size="icon" variant="ghost" onClick={onCancel} aria-label="Cerrar constructor">
@@ -189,7 +193,9 @@ export function WorkoutBuilder({
             className={nameError ? 'border-red-500/70' : undefined}
             aria-invalid={nameError}
           />
-          {nameError ? <span className="mt-1 block text-[10px] text-red-300">Ponle un nombre al entrenamiento.</span> : null}
+          {nameError ? (
+            <span className="mt-1 block text-[0.625rem] text-red-300">Ponle un nombre al entrenamiento.</span>
+          ) : null}
         </Field>
         <Field label="Descripción">
           <TextInput value={description} onChange={e => setDescription(e.target.value)} placeholder="Para qué sirve…" />
@@ -197,7 +203,7 @@ export function WorkoutBuilder({
       </div>
 
       <div className="sticky top-24 z-10 rounded-xl border border-cockpit-700/60 bg-cockpit-900/95 p-3 shadow-cockpit backdrop-blur md:top-14">
-        <div className="mb-2 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="mb-2 flex items-center justify-between text-[0.6875rem] text-slate-500">
           <span>Perfil previsto</span>
           <span className="font-mono">
             {formatDuration(total)} · IF {intensity.toFixed(2)} · {tss} TSS
@@ -211,7 +217,7 @@ export function WorkoutBuilder({
           <button
             key={t.id}
             onClick={() => setBlocks(prev => [...prev, newBlock(t.id)])}
-            className="flex items-center gap-1 rounded-full border border-cockpit-700 bg-cockpit-850 px-2.5 py-1 text-[11px] text-slate-400 hover:border-accent/40 hover:text-slate-200"
+            className="flex items-center gap-1 rounded-full border border-cockpit-700 bg-cockpit-850 px-2.5 py-1 text-[0.6875rem] text-slate-400 hover:border-accent/40 hover:text-slate-200"
           >
             <Plus size={11} />
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: t.color }} />
@@ -227,7 +233,7 @@ export function WorkoutBuilder({
             <div key={block.id} className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/40 p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ background: type?.color }} />
-                <span className="w-6 shrink-0 font-mono text-[10px] text-slate-500">{index + 1}</span>
+                <span className="w-6 shrink-0 font-mono text-[0.625rem] text-slate-500">{index + 1}</span>
                 <Select
                   value={block.type}
                   onChange={e => updateBlock(block.id, { type: e.target.value as WorkoutBlockType })}
@@ -242,7 +248,7 @@ export function WorkoutBuilder({
                 </Select>
                 <div className="flex items-center gap-1">
                   <DurationInput seconds={block.duration} onChange={duration => updateBlock(block.id, { duration })} />
-                  <span className="text-[10px] text-slate-500">min:ss</span>
+                  <span className="text-[0.625rem] text-slate-500">min:ss</span>
                 </div>
                 <Select
                   value={block.targetMode}
@@ -263,7 +269,7 @@ export function WorkoutBuilder({
                     className="h-8 w-20 text-xs"
                     aria-label="Objetivo"
                   />
-                  <span className="text-[10px] text-slate-500">{block.targetMode === 'ftp' ? '%' : 'W'}</span>
+                  <span className="text-[0.625rem] text-slate-500">{block.targetMode === 'ftp' ? '%' : 'W'}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <TextInput
@@ -271,7 +277,9 @@ export function WorkoutBuilder({
                     min={30}
                     max={160}
                     value={block.cadence ?? ''}
-                    onChange={e => updateBlock(block.id, { cadence: e.target.value ? Number(e.target.value) : undefined })}
+                    onChange={e =>
+                      updateBlock(block.id, { cadence: e.target.value ? Number(e.target.value) : undefined })
+                    }
                     placeholder="Ej. 90"
                     className="h-8 w-20 text-xs"
                     aria-label="Cadencia objetivo (rpm)"
@@ -282,7 +290,12 @@ export function WorkoutBuilder({
                     <Copy size={13} />
                   </Button>
                   {block.type === 'interval' ? (
-                    <Button size="icon" variant="ghost" onClick={() => repeatSeries(index)} aria-label="Repetir serie ×2">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => repeatSeries(index)}
+                      aria-label="Repetir serie ×2"
+                    >
                       <Repeat2 size={13} />
                     </Button>
                   ) : null}
@@ -302,7 +315,7 @@ export function WorkoutBuilder({
                   </Button>
                 </div>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-2 pl-9 text-[10px] text-slate-500">
+              <div className="mt-1 flex flex-wrap items-center gap-2 pl-9 text-[0.625rem] text-slate-500">
                 <span>
                   {block.targetMode === 'ftp'
                     ? `${Math.round((block.targetValue / 100) * ftp)} W a ${ftp} W de FTP`
@@ -329,7 +342,7 @@ export function WorkoutBuilder({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-cockpit-700/50 pt-3">
-        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+        <div className="flex items-center gap-2 text-[0.6875rem] text-slate-500">
           <Badge tone="accent">{blocks.length} bloques</Badge>
           <span>{formatDuration(total)}</span>
         </div>

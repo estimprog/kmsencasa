@@ -29,24 +29,14 @@ export function NavLink({
   );
 }
 
-export function NavChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
+export function NavChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       onClick={onClick}
       aria-pressed={active}
       className={cn(
         'touch-target flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-        active
-          ? 'border-accent/40 bg-accent/10 text-accent-soft'
-          : 'border-cockpit-700 bg-cockpit-850 text-slate-400',
+        active ? 'border-accent/40 bg-accent/10 text-accent-soft' : 'border-cockpit-700 bg-cockpit-850 text-slate-400',
       )}
     >
       {children}

@@ -92,7 +92,9 @@ export function ProfileGate() {
                 key={profile.id}
                 onClick={() => void choose(profile)}
                 className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${
-                  isActive ? 'border-accent/40 bg-accent/5' : 'border-cockpit-700 bg-cockpit-900/80 hover:border-accent/30'
+                  isActive
+                    ? 'border-accent/40 bg-accent/5'
+                    : 'border-cockpit-700 bg-cockpit-900/80 hover:border-accent/30'
                 }`}
               >
                 <span
@@ -106,10 +108,12 @@ export function ProfileGate() {
                     {profile.name}
                     {profile.pinHash ? <Lock size={11} className="shrink-0 text-slate-500" /> : null}
                   </span>
-                  <span className="block text-[11px] text-slate-500">
+                  <span className="block text-[0.6875rem] text-slate-500">
                     FTP {profile.ftp} W · {(profile.ftp / Math.max(1, profile.weightKg)).toFixed(2)} W/kg
                   </span>
-                  <span className="block text-[10px] text-slate-500">{profile.weightKg} kg · FC máx {profile.maxHr}</span>
+                  <span className="block text-[0.625rem] text-slate-500">
+                    {profile.weightKg} kg · FC máx {profile.maxHr}
+                  </span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-slate-500" />
               </button>
@@ -155,11 +159,7 @@ export function ProfileGate() {
         </div>
       </div>
 
-      <ProfileCreator
-        open={creatorOpen}
-        onClose={() => setCreatorOpen(false)}
-        onCreated={() => finish()}
-      />
+      <ProfileCreator open={creatorOpen} onClose={() => setCreatorOpen(false)} onCreated={() => finish()} />
     </div>
   );
 }

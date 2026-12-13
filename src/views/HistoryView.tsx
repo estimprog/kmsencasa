@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Bike, Download, FileDown, Flame, History, Play, Route as RouteIcon, Search, Trash2, Upload } from 'lucide-react';
+import {
+  ArrowLeft,
+  Bike,
+  Download,
+  FileDown,
+  Flame,
+  History,
+  Play,
+  Route as RouteIcon,
+  Search,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Metric, Modal, SectionTitle, Select, TextInput } from '@/components/ui';
 import { HelpTip } from '@/components/ui/HelpTip';
 import { PowerChart } from '@/components/charts/PowerChart';
@@ -39,7 +51,8 @@ export function HistoryView() {
   const filtered = sessions.filter(
     s =>
       (modeFilter === 'all' || s.mode === modeFilter) &&
-      (!query.trim() || (s.routeName ?? s.workoutName ?? 'Sesión libre').toLowerCase().includes(query.trim().toLowerCase())),
+      (!query.trim() ||
+        (s.routeName ?? s.workoutName ?? 'Sesión libre').toLowerCase().includes(query.trim().toLowerCase())),
   );
 
   useEffect(() => {
@@ -138,10 +151,13 @@ export function HistoryView() {
                 <h2 className="text-lg font-semibold text-slate-100">
                   {selected.routeName ?? selected.workoutName ?? 'Sesión libre'}
                 </h2>
-                <Badge tone={selected.completed ? 'success' : 'warning'}>{selected.completed ? 'Completada' : 'Incompleta'}</Badge>
+                <Badge tone={selected.completed ? 'success' : 'warning'}>
+                  {selected.completed ? 'Completada' : 'Incompleta'}
+                </Badge>
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                {formatDateTime(selected.date)} · {selected.mode === 'route' ? 'Ruta GPS' : selected.mode === 'workout' ? 'Entrenamiento' : 'Modo libre'}
+                {formatDateTime(selected.date)} ·{' '}
+                {selected.mode === 'route' ? 'Ruta GPS' : selected.mode === 'workout' ? 'Entrenamiento' : 'Modo libre'}
               </p>
             </div>
             <span className="flex items-center gap-1">
@@ -162,8 +178,18 @@ export function HistoryView() {
             <Metric label="NP" value={selected.normalizedPower} unit="W" size="sm" />
             <Metric label="Potencia máx" value={selected.maxPower} unit="W" size="sm" />
             <Metric label="Cadencia media" value={selected.avgCadence} unit="rpm" size="sm" />
-            <Metric label="Pulso medio" value={selected.avgHr || '--'} unit={selected.avgHr ? 'bpm' : undefined} size="sm" />
-            <Metric label="Pulso máx" value={selected.maxHr || '--'} unit={selected.maxHr ? 'bpm' : undefined} size="sm" />
+            <Metric
+              label="Pulso medio"
+              value={selected.avgHr || '--'}
+              unit={selected.avgHr ? 'bpm' : undefined}
+              size="sm"
+            />
+            <Metric
+              label="Pulso máx"
+              value={selected.maxHr || '--'}
+              unit={selected.maxHr ? 'bpm' : undefined}
+              size="sm"
+            />
           </div>
         </Card>
 
@@ -178,7 +204,11 @@ export function HistoryView() {
 
         <Card>
           <h3 className="mb-3 text-sm font-medium text-slate-200">Tiempo en zonas de potencia</h3>
-          {selectedSamples ? <ZoneBars data={zones} /> : <p className="py-4 text-center text-xs text-slate-500">Cargando…</p>}
+          {selectedSamples ? (
+            <ZoneBars data={zones} />
+          ) : (
+            <p className="py-4 text-center text-xs text-slate-500">Cargando…</p>
+          )}
         </Card>
       </div>
     );
@@ -196,7 +226,14 @@ export function HistoryView() {
       {sessions.length > 0 ? (
         <Card className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-4">
           <Metric label="Sesiones" value={sessions.length} size="sm" />
-          <Metric label="Distancia total" value={formatDistance(sessions.reduce((a, s) => a + s.distance, 0), units)} size="sm" />
+          <Metric
+            label="Distancia total"
+            value={formatDistance(
+              sessions.reduce((a, s) => a + s.distance, 0),
+              units,
+            )}
+            size="sm"
+          />
           <Metric label="Tiempo total" value={formatDuration(sessions.reduce((a, s) => a + s.duration, 0))} size="sm" />
           <Metric label="TSS acumulado" value={Math.round(sessions.reduce((a, s) => a + (s.tss ?? 0), 0))} size="sm" />
         </Card>
@@ -228,7 +265,10 @@ export function HistoryView() {
         <>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[220px] flex-1">
-              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+              />
               <TextInput
                 value={query}
                 onChange={e => setQuery(e.target.value)}
@@ -248,7 +288,7 @@ export function HistoryView() {
               <option value="workout">Entrenamientos</option>
               <option value="free">Libres</option>
             </Select>
-            <label className="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <label className="flex items-center gap-1.5 text-[0.6875rem] text-slate-400">
               <input
                 type="checkbox"
                 className="accent-accent"
@@ -274,7 +314,11 @@ export function HistoryView() {
           ) : null}
 
           {filtered.length === 0 ? (
-            <EmptyState icon={<History size={24} />} title="Ninguna sesión coincide" description="Prueba con otra búsqueda o filtro." />
+            <EmptyState
+              icon={<History size={24} />}
+              title="Ninguna sesión coincide"
+              description="Prueba con otra búsqueda o filtro."
+            />
           ) : (
             <>
               <Card className="divide-y divide-cockpit-700/50 p-0">
@@ -291,20 +335,29 @@ export function HistoryView() {
                       onClick={() => openHistorySession(session.id)}
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${session.completed ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}>
-                        {session.mode === 'route' ? <RouteIcon size={15} /> : session.mode === 'workout' ? <Flame size={15} /> : <Bike size={15} />}
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${session.completed ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}
+                      >
+                        {session.mode === 'route' ? (
+                          <RouteIcon size={15} />
+                        ) : session.mode === 'workout' ? (
+                          <Flame size={15} />
+                        ) : (
+                          <Bike size={15} />
+                        )}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm text-slate-200">
                           {session.routeName ?? session.workoutName ?? 'Sesión libre'}
                         </span>
-                        <span className="block text-[11px] text-slate-500">
-                          {formatDate(session.date)} · {formatDuration(session.duration)} · {formatDistance(session.distance, units)}
+                        <span className="block text-[0.6875rem] text-slate-500">
+                          {formatDate(session.date)} · {formatDuration(session.duration)} ·{' '}
+                          {formatDistance(session.distance, units)}
                         </span>
                       </span>
                       <span className="text-right">
                         <span className="numeric block text-sm text-slate-200">{session.avgPower} W</span>
-                        <span className="block text-[11px] text-slate-400">NP {session.normalizedPower} W</span>
+                        <span className="block text-[0.6875rem] text-slate-400">NP {session.normalizedPower} W</span>
                       </span>
                     </button>
                   </div>
@@ -322,8 +375,8 @@ export function HistoryView() {
 
           <Modal open={bulkConfirm} onClose={() => setBulkConfirm(false)} title="Eliminar sesiones" size="sm">
             <p className="text-xs leading-relaxed text-slate-400">
-              ¿Eliminar <strong className="text-slate-200">{selectedIds.size}</strong> sesiones del historial? Esta acción no se
-              puede deshacer.
+              ¿Eliminar <strong className="text-slate-200">{selectedIds.size}</strong> sesiones del historial? Esta
+              acción no se puede deshacer.
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setBulkConfirm(false)}>

@@ -37,13 +37,25 @@ export function SessionMap({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const map = L.map(container, { zoomControl: true, attributionControl: true }).setView([route.points[0]?.lat ?? 0, route.points[0]?.lng ?? 0], zoom);
+    const map = L.map(container, { zoomControl: true, attributionControl: true }).setView(
+      [route.points[0]?.lat ?? 0, route.points[0]?.lng ?? 0],
+      zoom,
+    );
     const latlngs = route.points.map(p => [p.lat, p.lng] as L.LatLngTuple);
     if (latlngs.length > 1) {
       L.polyline(latlngs, { color: '#22d3ee', weight: 3, opacity: 0.85 }).addTo(map);
       map.fitBounds(L.latLngBounds(latlngs), { padding: [26, 26] });
     }
-    L.circleMarker(latlngs[0] ?? [0, 0], {
+    // Los marcadores de Leaflet no son enfocables por defecto: se exponen al
+    // teclado y al lector de pantalla con un nombre claro.
+    const focusable = (marker: L.CircleMarker, label: string) => {
+      const el = marker.getElement();
+      if (!el) return;
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'img');
+      el.setAttribute('aria-label', label);
+    };
+    const startMarker = L.circleMarker(latlngs[0] ?? [0, 0], {
       radius: 5,
       color: '#94a3b8',
       fillColor: '#0b0f16',
@@ -52,6 +64,7 @@ export function SessionMap({
     })
       .bindTooltip('Salida')
       .addTo(map);
+    focusable(startMarker, 'Punto de salida de la ruta');
     riderRef.current = L.circleMarker(latlngs[0] ?? [0, 0], {
       radius: 7,
       color: '#f8fafc',
@@ -61,6 +74,7 @@ export function SessionMap({
     })
       .bindTooltip('Tú')
       .addTo(map);
+    focusable(riderRef.current, 'Tu posición en la ruta');
     ghostRef.current = L.circleMarker(latlngs[0] ?? [0, 0], {
       radius: 6,
       color: '#c084fc',
@@ -71,6 +85,7 @@ export function SessionMap({
     })
       .bindTooltip('Fantasma')
       .addTo(map);
+    focusable(ghostRef.current, 'Posición del fantasma');
     map.on('dragstart', () => {
       setFollow(false);
       followRef.current = false;
@@ -142,7 +157,7 @@ export function SessionMap({
       {!follow ? (
         <button
           onClick={() => setFollow(true)}
-          className="absolute right-3 top-3 z-[500] flex items-center gap-1.5 rounded-full border border-cockpit-600 bg-cockpit-900/90 px-3 py-1.5 text-[11px] text-slate-200 shadow-cockpit backdrop-blur hover:border-accent/50"
+          className="absolute right-3 top-3 z-[500] flex items-center gap-1.5 rounded-full border border-cockpit-600 bg-cockpit-900/90 px-3 py-1.5 text-[0.6875rem] text-slate-200 shadow-cockpit backdrop-blur hover:border-accent/50"
         >
           <Crosshair size={13} /> Centrar en mí
         </button>

@@ -21,9 +21,7 @@ function subtle(): SubtleCrypto {
 }
 
 async function deriveKey(password: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
-  const material = await subtle().importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, [
-    'deriveKey',
-  ]);
+  const material = await subtle().importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
   return subtle().deriveKey(
     {
       name: 'PBKDF2',
@@ -86,7 +84,7 @@ export async function decryptBackup(backup: EncryptedBackup, password: string): 
     return parsed;
   } catch (err) {
     if (err instanceof Error && err.message.includes('no reconocido')) throw err;
-    throw new Error('No se pudo descifrar el backup (contraseña incorrecta o archivo dañado).');
+    throw new Error('No se pudo descifrar el backup (contraseña incorrecta o archivo dañado).', { cause: err });
   }
 }
 

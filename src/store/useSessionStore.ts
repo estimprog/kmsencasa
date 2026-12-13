@@ -211,8 +211,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     const startGear = Math.ceil(gears.length / 2);
     const gear = gearAtIndex(gears, startGear);
     const firstStep = args.workout ? workoutSteps(args.workout)[0] : null;
-    const controlMode: ControlMode =
-      args.mode === 'workout' ? 'erg' : args.mode === 'route' ? 'sim' : 'resistance';
+    const controlMode: ControlMode = args.mode === 'workout' ? 'erg' : args.mode === 'route' ? 'sim' : 'resistance';
     set({
       active: true,
       paused: false,

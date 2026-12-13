@@ -54,7 +54,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (view === 'session') {
     return (
       <div className="min-h-screen bg-cockpit-950">
-        {children}
+        {/* Mismo landmark que en el resto de vistas: el skip link apunta a #main. */}
+        <main id="main" ref={mainRef} tabIndex={-1} className="focus:outline-none">
+          {children}
+        </main>
         <ToastContainer />
         <GlobalModals />
       </div>
@@ -80,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="text-sm font-bold text-white">KmsEnCasa</span>
             </button>
             <div className="hidden md:block">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">KmsEnCasa</p>
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-slate-400">KmsEnCasa</p>
               <h1 className="text-sm font-semibold text-slate-200">{TITLES[view]}</h1>
             </div>
             <div className="ml-auto flex items-center gap-3">

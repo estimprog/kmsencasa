@@ -14,10 +14,14 @@ export function exportSessionBlob(session: SessionRecord, format: ExportFormat):
   return new Blob([bytes as unknown as BlobPart], { type: 'application/vnd.garmin.fit' });
 }
 
-export async function downloadSession(session: SessionRecord, format: ExportFormat): Promise<'picker' | 'download' | 'cancelled'> {
+export async function downloadSession(
+  session: SessionRecord,
+  format: ExportFormat,
+): Promise<'picker' | 'download' | 'cancelled'> {
   // La telemetría no se mantiene en memoria en el historial: se lee al exportar.
-  const full: SessionRecord =
-    session.samples?.length ? session : { ...session, samples: (await getSessionSamples(session.id)) ?? [] };
+  const full: SessionRecord = session.samples?.length
+    ? session
+    : { ...session, samples: (await getSessionSamples(session.id)) ?? [] };
   const label = session.routeName ?? session.workoutName ?? session.mode;
   const base = slugify(`kmsencasa-${label}-${new Date(session.date).toISOString().slice(0, 10)}`);
   return saveBlob(exportSessionBlob(full, format), `${base}.${format}`, `Sesión ${format.toUpperCase()} de KmsEnCasa`);

@@ -58,7 +58,8 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
 export const YOUTUBE_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
 export function nearestYouTubeRate(rate: number): number {
-  return YOUTUBE_RATES.reduce((best, candidate) =>
-    Math.abs(candidate - rate) < Math.abs(best - rate) ? candidate : best,
-  YOUTUBE_RATES[0]);
+  return YOUTUBE_RATES.reduce(
+    (best, candidate) => (Math.abs(candidate - rate) < Math.abs(best - rate) ? candidate : best),
+    YOUTUBE_RATES[0],
+  );
 }

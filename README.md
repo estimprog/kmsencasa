@@ -10,8 +10,8 @@ Simulador y controlador de rodillos interactivos de ciclismo, 100 % en el navega
 
 ## Capturas
 
-| Inicio | Sesión · HUD | Sesión · Mapa |
-| --- | --- | --- |
+| Inicio                                             | Sesión · HUD                                       | Sesión · Mapa                                     |
+| -------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
 | ![Panel de inicio](docs/screenshots/dashboard.png) | ![HUD de sesión](docs/screenshots/session-hud.png) | ![Mapa de ruta](docs/screenshots/session-map.png) |
 
 ## Características
@@ -76,16 +76,16 @@ Copia `.env.example` a `.env` en la raíz. **`.env` está en `.gitignore` y nunc
 cp .env.example .env
 ```
 
-| Variable | Uso |
-| --- | --- |
-| `VITE_GOOGLE_CLIENT_ID` | Client ID de Google Identity Services / Drive (`drive.file`). |
-| `VITE_ADSENSE_CLIENT_ID` | `data-ad-client` de AdSense (`ca-pub-…`). |
-| `VITE_ADSENSE_SLOT_ID` | `data-ad-slot` del bloque de anuncios. |
-| `VITE_MAP_TILE_URL` | Plantilla de teselas del mapa (opcional). Admite `{z}`, `{x}`, `{y}`, `{s}`, `{r}` y `{apiKey}`. |
-| `VITE_MAP_TILE_ATTRIBUTION` | Atribución del proveedor de teselas. |
-| `VITE_MAP_API_KEY` | API key del mapa, sustituida en `{apiKey}`. |
+| Variable                    | Uso                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `VITE_GOOGLE_CLIENT_ID`     | Client ID de Google Identity Services / Drive (`drive.file`).                                    |
+| `VITE_ADSENSE_CLIENT_ID`    | `data-ad-client` de AdSense (`ca-pub-…`).                                                        |
+| `VITE_ADSENSE_SLOT_ID`      | `data-ad-slot` del bloque de anuncios.                                                           |
+| `VITE_MAP_TILE_URL`         | Plantilla de teselas del mapa (opcional). Admite `{z}`, `{x}`, `{y}`, `{s}`, `{r}` y `{apiKey}`. |
+| `VITE_MAP_TILE_ATTRIBUTION` | Atribución del proveedor de teselas.                                                             |
+| `VITE_MAP_API_KEY`          | API key del mapa, sustituida en `{apiKey}`.                                                      |
 
-**Importante:** Vite incrusta las variables `VITE_*` en el JavaScript final del navegador. No son secretos de servidor: el Client ID y los IDs de AdSense son públicos, y una tile key debe restringirse por dominio/HTTP referrer en el proveedor. Nunca pongas un *client secret* en `.env`.
+**Importante:** Vite incrusta las variables `VITE_*` en el JavaScript final del navegador. No son secretos de servidor: el Client ID y los IDs de AdSense son públicos, y una tile key debe restringirse por dominio/HTTP referrer en el proveedor. Nunca pongas un _client secret_ en `.env`.
 
 El mapa por defecto usa OpenStreetMap con un filtro oscuro y **no necesita API key**. Si usas un proveedor con key:
 
@@ -101,16 +101,16 @@ Para la versión publicada en GitHub Pages puedes definir estas mismas variables
 
 Web Bluetooth sólo está disponible en algunos navegadores y siempre con **HTTPS** o `localhost`:
 
-| Plataforma | Navegador | Web Bluetooth |
-| --- | --- | --- |
-| Android | Chrome / Edge / Samsung Internet | ✅ |
-| Windows | Chrome / Edge | ✅ |
-| macOS | Chrome / Edge | ✅ |
-| macOS | Safari | ❌ (modo demo) |
-| iOS / iPadOS | Safari / Chrome (WebKit) | ❌ (modo demo) |
-| iOS / iPadOS | Bluefy / WebBLE | ⚠️ según versión |
-| Linux | Chrome / Chromium (BlueZ) | ✅ |
-| Smart TV | Navegadores de TV | ❌ (úsala como pantalla) |
+| Plataforma   | Navegador                        | Web Bluetooth            |
+| ------------ | -------------------------------- | ------------------------ |
+| Android      | Chrome / Edge / Samsung Internet | ✅                       |
+| Windows      | Chrome / Edge                    | ✅                       |
+| macOS        | Chrome / Edge                    | ✅                       |
+| macOS        | Safari                           | ❌ (modo demo)           |
+| iOS / iPadOS | Safari / Chrome (WebKit)         | ❌ (modo demo)           |
+| iOS / iPadOS | Bluefy / WebBLE                  | ⚠️ según versión         |
+| Linux        | Chrome / Chromium (BlueZ)        | ✅                       |
+| Smart TV     | Navegadores de TV                | ❌ (úsala como pantalla) |
 
 - En la app, la pantalla **Ayuda** muestra el diagnóstico real de tu navegador con un porcentaje de compatibilidad y qué funciones están disponibles.
 - Los sensores se eligen con el selector del navegador; la app pide los servicios FTMS/HR/CPS/CSC y los servicios propietarios de Zwift.

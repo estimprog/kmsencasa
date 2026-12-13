@@ -91,7 +91,7 @@ export function ProfileSwitcher() {
         className="focus-ring flex items-center gap-2 rounded-full border border-cockpit-700 bg-cockpit-850 py-1 pl-1 pr-3 text-xs text-slate-300 hover:border-accent/40"
       >
         <span
-          className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-cockpit-950"
+          className="flex h-6 w-6 items-center justify-center rounded-full text-[0.625rem] font-bold text-cockpit-950"
           style={{ background: safeProfileColor(active?.color) }}
         >
           {initials(active?.name ?? 'Ciclista')}
@@ -102,7 +102,7 @@ export function ProfileSwitcher() {
 
       {open ? (
         <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-cockpit-700 bg-cockpit-900/98 shadow-cockpit backdrop-blur">
-          <div className="flex items-center gap-2 border-b border-cockpit-700/60 px-3 py-2 text-[10px] uppercase tracking-wider text-slate-500">
+          <div className="flex items-center gap-2 border-b border-cockpit-700/60 px-3 py-2 text-[0.625rem] uppercase tracking-wider text-slate-500">
             <Users size={12} /> Perfiles de este dispositivo
           </div>
           <ul className="max-h-64 overflow-y-auto p-1.5">
@@ -128,11 +128,15 @@ export function ProfileSwitcher() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-medium text-slate-200">{profile.name}</span>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[0.625rem] text-slate-500">
                         {profile.ftp} W · {(profile.ftp / Math.max(1, profile.weightKg)).toFixed(2)} W/kg
                       </span>
                     </span>
-                    {isActive ? <Check size={14} className="shrink-0 text-accent" /> : profile.pinHash ? <Lock size={12} className="shrink-0 text-slate-500" /> : null}
+                    {isActive ? (
+                      <Check size={14} className="shrink-0 text-accent" />
+                    ) : profile.pinHash ? (
+                      <Lock size={12} className="shrink-0 text-slate-500" />
+                    ) : null}
                   </button>
                   {profiles.length > 1 ? (
                     <button
@@ -221,7 +225,8 @@ export function ProfileSwitcher() {
         size="sm"
       >
         <p className="text-xs leading-relaxed text-slate-400">
-          Se borrarán <strong className="text-slate-200">sus sesiones, logros, entrenamientos propios y fantasmas</strong>. Las
+          Se borrarán{' '}
+          <strong className="text-slate-200">sus sesiones, logros, entrenamientos propios y fantasmas</strong>. Las
           rutas compartidas, los entrenamientos oficiales y los ajustes del dispositivo se conservan. Esta acción no se
           puede deshacer.
         </p>

@@ -71,7 +71,14 @@ export function ElevationSparkline({
         </linearGradient>
       </defs>
       <polygon points={`0,100 ${line} 100,100`} fill={`url(#spark-${color.replace('#', '')})`} />
-      <polyline points={line} fill="none" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <polyline
+        points={line}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.6"
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+      />
       {geometry.marker ? (
         <g>
           <line

@@ -37,8 +37,8 @@ export function AchievementsView() {
           Logros
         </SectionTitle>
         <p className="text-xs text-slate-500">
-          Medallas locales guardadas en tu navegador. Sin cuentas ni servidores. Pulsa una medalla pendiente para ir a donde
-          se consigue.
+          Medallas locales guardadas en tu navegador. Sin cuentas ni servidores. Pulsa una medalla pendiente para ir a
+          donde se consigue.
         </p>
       </div>
 
@@ -91,10 +91,14 @@ export function AchievementsView() {
               }
               aria-label={isUnlocked ? undefined : `Ir a la sección para conseguir ${def.name}`}
               className={`relative overflow-hidden transition-colors ${
-                isUnlocked ? 'border-amber-500/25' : 'cursor-pointer opacity-90 hover:border-accent/40 hover:opacity-100'
+                isUnlocked
+                  ? 'border-amber-500/25'
+                  : 'cursor-pointer opacity-90 hover:border-accent/40 hover:opacity-100'
               }`}
             >
-              {isUnlocked ? <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-amber-500/5 blur-2xl" /> : null}
+              {isUnlocked ? (
+                <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-amber-500/5 blur-2xl" />
+              ) : null}
               <div className="relative flex items-start gap-3">
                 <div
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl ${
@@ -108,7 +112,7 @@ export function AchievementsView() {
                     <h3 className="truncate text-sm font-semibold text-slate-100">{def.name}</h3>
                     {isUnlocked ? <Award size={14} className="shrink-0 text-amber-300" /> : null}
                   </div>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{def.description}</p>
+                  <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-slate-500">{def.description}</p>
                   <ProgressBar
                     className="mt-2"
                     value={pct}
@@ -117,7 +121,7 @@ export function AchievementsView() {
                     color={isUnlocked ? '#eab308' : '#22d3ee'}
                     label={`Progreso del logro ${def.name}`}
                   />
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
+                  <div className="mt-1 flex items-center justify-between gap-2 text-[0.625rem]">
                     <span className="text-slate-500">
                       {isUnlocked ? 'Conseguido' : pct === 0 ? 'Sin iniciar' : `En progreso · ${pct}%`}
                     </span>
@@ -136,10 +140,10 @@ export function AchievementsView() {
         })}
       </div>
 
-      <div className="flex items-center gap-2 rounded-2xl border border-cockpit-700/50 bg-cockpit-900/40 p-4 text-[11px] text-slate-500">
+      <div className="flex items-center gap-2 rounded-2xl border border-cockpit-700/50 bg-cockpit-900/40 p-4 text-[0.6875rem] text-slate-500">
         <Trophy size={14} className="text-amber-300" />
-        {unlocked} de {ACHIEVEMENTS.length} medallas conseguidas. Se recalculan al terminar cada sesión, al guardar tu perfil
-        y al conectar un sensor.
+        {unlocked} de {ACHIEVEMENTS.length} medallas conseguidas. Se recalculan al terminar cada sesión, al guardar tu
+        perfil y al conectar un sensor.
       </div>
     </div>
   );

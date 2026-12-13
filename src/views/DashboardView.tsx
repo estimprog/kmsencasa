@@ -72,7 +72,9 @@ export function DashboardView() {
               <Badge tone="accent">
                 <Bike size={11} /> Cockpit indoor
               </Badge>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Sin anuncios mientras ruedas</span>
+              <span className="text-[0.6875rem] uppercase tracking-[0.2em] text-slate-400">
+                Sin anuncios mientras ruedas
+              </span>
             </div>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-4xl">
               Tus kilómetros, <span className="text-accent">en casa</span>.
@@ -99,13 +101,17 @@ export function DashboardView() {
                   <button
                     key={step.label}
                     onClick={step.action}
-                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-[11px] transition-colors ${
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-[0.6875rem] transition-colors ${
                       step.done
                         ? 'border-emerald-500/25 bg-emerald-500/5 text-emerald-300'
                         : 'border-cockpit-700 bg-cockpit-850/50 text-slate-300 hover:border-accent/40'
                     }`}
                   >
-                    {step.done ? <CheckCircle2 size={14} className="shrink-0" /> : <Circle size={14} className="shrink-0 text-slate-500" />}
+                    {step.done ? (
+                      <CheckCircle2 size={14} className="shrink-0" />
+                    ) : (
+                      <Circle size={14} className="shrink-0 text-slate-500" />
+                    )}
                     <span className="min-w-0 flex-1">{step.label}</span>
                   </button>
                 ))}
@@ -113,7 +119,10 @@ export function DashboardView() {
             ) : null}
 
             <p className="mt-2 flex max-w-prose items-start gap-1.5 text-xs leading-relaxed text-slate-400">
-              <Radio size={12} className={`mt-0.5 shrink-0 ${connectedSensors ? 'text-emerald-400' : 'text-slate-500'}`} />
+              <Radio
+                size={12}
+                className={`mt-0.5 shrink-0 ${connectedSensors ? 'text-emerald-400' : 'text-slate-500'}`}
+              />
               {connectedSensors === 0
                 ? 'Modo simulación listo · Conecta tu rodillo para datos reales'
                 : !trainerConnected
@@ -147,16 +156,27 @@ export function DashboardView() {
       {/* Stats semana */}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <SectionTitle hint="últimos 7 días" tip="Resumen de las sesiones completadas en los últimos 7 días: distancia, tiempo, desnivel y potencia media.">
+          <SectionTitle
+            hint="últimos 7 días"
+            tip="Resumen de las sesiones completadas en los últimos 7 días: distancia, tiempo, desnivel y potencia media."
+          >
             Tu semana
           </SectionTitle>
-          <button onClick={() => setView('history')} className="flex items-center gap-1 text-xs text-accent hover:underline">
+          <button
+            onClick={() => setView('history')}
+            className="flex items-center gap-1 text-xs text-accent hover:underline"
+          >
             Historial <ArrowRight size={12} />
           </button>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Card className="p-4">
-            <Metric label="Distancia" value={formatDistance(weekDistance, units)} size="md" hint={`${week.length} sesiones`} />
+            <Metric
+              label="Distancia"
+              value={formatDistance(weekDistance, units)}
+              size="md"
+              hint={`${week.length} sesiones`}
+            />
           </Card>
           <Card className="p-4">
             <Metric label="Tiempo" value={formatDuration(weekTime)} size="md" hint="en el rodillo" />
@@ -165,7 +185,13 @@ export function DashboardView() {
             <Metric label="Desnivel" value={`${Math.round(weekElevation)}`} unit="m" size="md" hint="acumulado" />
           </Card>
           <Card className="p-4">
-            <Metric label="Potencia media" value={weekPower || '--'} unit={weekPower ? 'W' : undefined} size="md" hint="de la semana" />
+            <Metric
+              label="Potencia media"
+              value={weekPower || '--'}
+              unit={weekPower ? 'W' : undefined}
+              size="md"
+              hint="de la semana"
+            />
           </Card>
         </div>
       </section>
@@ -174,16 +200,24 @@ export function DashboardView() {
         <div className="space-y-5">
           <section>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <SectionTitle hint={`${routes.length} rutas`} tip="Las rutas se guardan en IndexedDB. Puedes importar GPX, FIT o TCX y entrenar sobre ellas con mapa y perfil de altitud.">
+              <SectionTitle
+                hint={`${routes.length} rutas`}
+                tip="Las rutas se guardan en IndexedDB. Puedes importar GPX, FIT o TCX y entrenar sobre ellas con mapa y perfil de altitud."
+              >
                 Rutas listas para rodar
               </SectionTitle>
-              <button onClick={() => setView('routes')} className="flex items-center gap-1 text-xs text-accent hover:underline">
+              <button
+                onClick={() => setView('routes')}
+                className="flex items-center gap-1 text-xs text-accent hover:underline"
+              >
                 Ver todas <ArrowRight size={12} />
               </button>
             </div>
             {routes.length === 0 ? (
               <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <p className="text-xs text-slate-400">Todavía no hay rutas. Importa un GPX/FIT/TCX o usa las incluidas.</p>
+                <p className="text-xs text-slate-400">
+                  Todavía no hay rutas. Importa un GPX/FIT/TCX o usa las incluidas.
+                </p>
                 <Button size="sm" onClick={() => setView('routes')}>
                   Añadir ruta
                 </Button>
@@ -191,18 +225,28 @@ export function DashboardView() {
             ) : (
               <div className="grid gap-3 md:grid-cols-2">
                 {routes.slice(0, 2).map(route => (
-                  <RouteCard key={route.id} route={route} onStart={() => launchSession({ mode: 'route', routeId: route.id })} />
+                  <RouteCard
+                    key={route.id}
+                    route={route}
+                    onStart={() => launchSession({ mode: 'route', routeId: route.id })}
+                  />
                 ))}
               </div>
             )}
           </section>
 
           <section>
-            <SectionTitle hint="destacado" tip="Los entrenamientos estructurados controlan el rodillo en ERG y te avisan del siguiente bloque con voz y pitidos.">
+            <SectionTitle
+              hint="destacado"
+              tip="Los entrenamientos estructurados controlan el rodillo en ERG y te avisan del siguiente bloque con voz y pitidos."
+            >
               Entrenamiento destacado
             </SectionTitle>
             {suggested ? (
-              <WorkoutCard workout={suggested} onStart={() => launchSession({ mode: 'workout', workoutId: suggested.id })} />
+              <WorkoutCard
+                workout={suggested}
+                onStart={() => launchSession({ mode: 'workout', workoutId: suggested.id })}
+              />
             ) : (
               <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <p className="text-xs text-slate-400">No hay entrenamientos disponibles.</p>
@@ -228,20 +272,29 @@ export function DashboardView() {
                     }}
                     className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-cockpit-800/50"
                   >
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${session.completed ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}>
-                      {session.mode === 'route' ? <RouteIcon size={15} /> : session.mode === 'workout' ? <Flame size={15} /> : <Bike size={15} />}
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${session.completed ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}
+                    >
+                      {session.mode === 'route' ? (
+                        <RouteIcon size={15} />
+                      ) : session.mode === 'workout' ? (
+                        <Flame size={15} />
+                      ) : (
+                        <Bike size={15} />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-medium text-slate-200">
                         {session.routeName ?? session.workoutName ?? 'Sesión libre'}
                       </span>
-                      <span className="block text-[10px] text-slate-500">
-                        {formatDate(session.date)} · {formatDuration(session.duration)} · {formatDistance(session.distance, units)}
+                      <span className="block text-[0.625rem] text-slate-500">
+                        {formatDate(session.date)} · {formatDuration(session.duration)} ·{' '}
+                        {formatDistance(session.distance, units)}
                       </span>
                     </span>
                     <span className="text-right">
                       <span className="numeric block text-xs text-slate-300">{session.avgPower} W</span>
-                      <span className="block text-[10px] text-slate-500">NP {session.normalizedPower} W</span>
+                      <span className="block text-[0.625rem] text-slate-500">NP {session.normalizedPower} W</span>
                     </span>
                   </button>
                 ))
@@ -253,8 +306,13 @@ export function DashboardView() {
         <div className="space-y-5">
           <section>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <SectionTitle tip="Cada sesión terminada se guarda localmente con su telemetría y se puede exportar a TCX o FIT.">Logros</SectionTitle>
-              <button onClick={() => setView('achievements')} className="flex items-center gap-1 text-xs text-accent hover:underline">
+              <SectionTitle tip="Cada sesión terminada se guarda localmente con su telemetría y se puede exportar a TCX o FIT.">
+                Logros
+              </SectionTitle>
+              <button
+                onClick={() => setView('achievements')}
+                className="flex items-center gap-1 text-xs text-accent hover:underline"
+              >
                 Todos <ArrowRight size={12} />
               </button>
             </div>
@@ -281,16 +339,22 @@ export function DashboardView() {
                         <span className="text-slate-300">
                           {def.icon} {def.name}
                         </span>
-                        <span className="numeric text-slate-500">{Math.round((state?.progress ?? 0) * 100)}%</span>
+                        <span className="numeric text-slate-400">{Math.round((state?.progress ?? 0) * 100)}%</span>
                       </div>
-                      <ProgressBar className="mt-1" value={(state?.progress ?? 0) * 100} max={100} height={4} color="#eab308" label={`Progreso de ${def.name}`} />
+                      <ProgressBar
+                        className="mt-1"
+                        value={(state?.progress ?? 0) * 100}
+                        max={100}
+                        height={4}
+                        color="#eab308"
+                        label={`Progreso de ${def.name}`}
+                      />
                     </div>
                   ))
                 )}
               </div>
             </Card>
           </section>
-
         </div>
       </div>
       <AdBanner />

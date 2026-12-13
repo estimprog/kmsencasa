@@ -40,8 +40,14 @@ interface BluetoothRemoteGATTCharacteristic extends EventTarget {
   writeValueWithoutResponse(value: BufferSource): Promise<void>;
   startNotifications(): Promise<BluetoothRemoteGATTCharacteristic>;
   stopNotifications(): Promise<BluetoothRemoteGATTCharacteristic>;
-  addEventListener(type: 'characteristicvaluechanged', listener: (this: BluetoothRemoteGATTCharacteristic, ev: Event) => void): void;
-  removeEventListener(type: 'characteristicvaluechanged', listener: (this: BluetoothRemoteGATTCharacteristic, ev: Event) => void): void;
+  addEventListener(
+    type: 'characteristicvaluechanged',
+    listener: (this: BluetoothRemoteGATTCharacteristic, ev: Event) => void,
+  ): void;
+  removeEventListener(
+    type: 'characteristicvaluechanged',
+    listener: (this: BluetoothRemoteGATTCharacteristic, ev: Event) => void,
+  ): void;
 }
 
 interface BluetoothRemoteGATTService {

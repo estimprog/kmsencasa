@@ -53,5 +53,8 @@ export const useSensorStore = create<SensorState>()((set, get) => ({
   setExternalCadence: rpm => set({ externalCadence: rpm }),
   setPowerMatch: adjustments => set({ powerMatch: adjustments }),
   setLastButton: button => set({ lastButton: button }),
-  connectedKinds: () => Object.values(get().statuses).filter(s => s.connected).map(s => s.kind),
+  connectedKinds: () =>
+    Object.values(get().statuses)
+      .filter(s => s.connected)
+      .map(s => s.kind),
 }));
