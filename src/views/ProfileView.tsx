@@ -7,23 +7,27 @@ import { useAppStore } from '@/store/useAppStore';
 import { hrZones, powerZones } from '@/lib/zones';
 import { clamp } from '@/lib/utils';
 import { APP } from '@/config/app';
+import { useI18n } from '@/i18n';
+import { labelKey } from '@/i18n/labels';
 
-function validationErrors(draft: {
-  weightKg: number;
-  bikeWeightKg: number;
-  ftp: number;
-  maxHr: number;
-  restHr: number;
-}): string[] {
+function validationErrors(
+  draft: { weightKg: number; bikeWeightKg: number; ftp: number; maxHr: number; restHr: number },
+  t: ReturnType<typeof useI18n>['t'],
+): string[] {
   const errors: string[] = [];
-  if (!(draft.weightKg > 0)) errors.push('El peso del ciclista debe ser mayor que 0.');
-  if (!(draft.bikeWeightKg > 0)) errors.push('El peso de la bici debe ser mayor que 0.');
-  if (!(draft.ftp > 0)) errors.push('El FTP debe ser mayor que 0.');
-  if (draft.restHr >= draft.maxHr) errors.push('La FC en reposo debe ser menor que la FC máxima.');
+  if (!(draft.weightKg > 0)) errors.push(t('profile.weightError'));
+  if (!(draft.bikeWeightKg > 0)) errors.push(t('profile.bikeWeightError'));
+  if (!(draft.ftp > 0)) errors.push(t('profile.ftpError'));
+  if (draft.restHr >= draft.maxHr) errors.push(t('profile.hrError'));
   return errors;
 }
 
 export function ProfileView() {
+  const { t } = useI18n();
+  const zoneText = (name: string) => {
+    const key = labelKey(name);
+    return key ? t(key) : name;
+  };
   const profile = useProfileStore(s => s.profile);
   const update = useProfileStore(s => s.update);
   const updateBike = useProfileStore(s => s.updateBike);
@@ -52,7 +56,7 @@ export function ProfileView() {
     setStatus('saved');
   }, [activeProfileId]);
 
-  const errors = validationErrors(draft);
+  const errors = validationErrors(draft, t);
   const valid = errors.length === 0;
   const pzones = powerZones(Math.max(1, draft.ftp));
   const hzones = valid ? hrZones(draft.maxHr, draft.restHr) : [];
@@ -61,7 +65,7 @@ export function ProfileView() {
   // Estable (usa refs y acciones de zustand): no reinicia el debounce en cada render.
   const saveNow = useCallback(() => {
     const { draft: latestDraft, bikeDraft: latestBike } = latestRef.current;
-    if (validationErrors(latestDraft).length) return;
+    if (validationErrors(latestDraft, t).length) return;
     const maxHr = Math.round(clamp(latestDraft.maxHr, 100, 240));
     const restHr = Math.min(Math.round(clamp(latestDraft.restHr, 30, 150)), maxHr - 1);
     update({
@@ -76,7 +80,7 @@ export function ProfileView() {
     });
     updateBike(latestBike);
     dirtyRef.current = false;
-  }, [update, updateBike]);
+  }, [update, updateBike, t]);
 
   // Autoguardado con debounce de 450 ms, sólo cuando el usuario no está
   // escribiendo (evita guardar y clampear valores intermedios, p. ej. «7» en FTP).
@@ -141,14 +145,12 @@ export function ProfileView() {
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
         <SectionTitle
-          hint={<AutosavePill status={status} message={!valid ? 'Revisa los valores' : undefined} />}
+          hint={<AutosavePill status={status} message={!valid ? t('profile.reviewValues') : undefined} />}
           tip="Tu perfil se guarda sólo en este navegador. Se autoguarda al editar; FTP y frecuencia cardiaca alimentan las zonas y los entrenamientos."
         >
-          Perfil del ciclista
+          {t('profile.title')}
         </SectionTitle>
-        <p className="text-xs text-slate-500">
-          Tus datos nunca salen del navegador salvo que exportes un backup cifrado.
-        </p>
+        <p className="text-xs text-slate-500">{t('profile.subtitle')}</p>
       </div>
 
       {errors.length ? (
@@ -164,31 +166,35 @@ export function ProfileView() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardTitle
-            title="Datos personales"
-            subtitle="Se usan para el modelo físico y las zonas"
+            title={t('profile.personal')}
+            subtitle={t('profile.personalSub')}
             icon={<User size={16} />}
-            tip="El FTP se usa para % FTP, zonas y TSS. La FC máxima y de reposo calculan las zonas de pulso por Karvonen."
+            tip={t('profile.personalTip')}
           />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Nombre" className="sm:col-span-2">
+            <Field label={t('profile.name')} className="sm:col-span-2">
               <TextInput value={draft.name} onChange={e => edit({ name: e.target.value })} />
             </Field>
-            {numberField('Peso del ciclista', draft.weightKg, v => edit({ weightKg: v }), {
+            {numberField(t('profile.weight'), draft.weightKg, v => edit({ weightKg: v }), {
               min: 30,
               max: 200,
               step: 0.1,
               suffix: 'kg',
               error: !(draft.weightKg > 0),
             })}
-            {numberField('Peso de la bici', draft.bikeWeightKg, v => edit({ bikeWeightKg: v }), {
+            {numberField(t('profile.bikeWeight'), draft.bikeWeightKg, v => edit({ bikeWeightKg: v }), {
               min: 1,
               max: 40,
               step: 0.1,
               suffix: 'kg',
               error: !(draft.bikeWeightKg > 0),
             })}
-            {numberField('Altura', draft.heightCm, v => edit({ heightCm: v }), { min: 120, max: 230, suffix: 'cm' })}
-            <Field label="FTP" hint="Potencia en umbral de 1 h">
+            {numberField(t('profile.height'), draft.heightCm, v => edit({ heightCm: v }), {
+              min: 120,
+              max: 230,
+              suffix: 'cm',
+            })}
+            <Field label="FTP" hint={t('profile.ftpHint')}>
               <div className="flex items-center gap-2">
                 <TextInput
                   type="number"
@@ -205,16 +211,16 @@ export function ProfileView() {
                 onClick={() => setView('workouts')}
                 className="mt-1 inline-flex items-center gap-0.5 text-[0.6875rem] text-accent hover:underline"
               >
-                Ir a Entrenamientos <ChevronRight size={10} />
+                {t('profile.goWorkouts')} <ChevronRight size={10} />
               </button>
             </Field>
-            {numberField('FC máxima', draft.maxHr, v => edit({ maxHr: v }), {
+            {numberField(t('profile.maxHr'), draft.maxHr, v => edit({ maxHr: v }), {
               min: 100,
               max: 230,
               suffix: 'bpm',
               error: draft.restHr >= draft.maxHr,
             })}
-            {numberField('FC en reposo', draft.restHr, v => edit({ restHr: v }), {
+            {numberField(t('profile.restHr'), draft.restHr, v => edit({ restHr: v }), {
               min: 30,
               max: 120,
               suffix: 'bpm',
@@ -229,43 +235,43 @@ export function ProfileView() {
 
         <Card>
           <CardTitle
-            title="Medidas de la bicicleta"
-            subtitle="Ficha opcional de biomecánica"
+            title={t('profile.bikeMeasures')}
+            subtitle={t('profile.bikeSub')}
             icon={<Bike size={16} />}
-            tip="Altura de sillín, retroceso, alcance y bielas. Son datos opcionales que se guardan con tu perfil."
+            tip={t('profile.bikeTip')}
           />
           <div className="grid gap-3 sm:grid-cols-2">
-            {numberField('Altura del sillín', bikeDraft.saddleHeightMm, v => editBike({ saddleHeightMm: v }), {
+            {numberField(t('profile.saddleHeight'), bikeDraft.saddleHeightMm, v => editBike({ saddleHeightMm: v }), {
               min: 400,
               max: 900,
               suffix: 'mm',
             })}
-            {numberField('Retroceso del sillín', bikeDraft.saddleSetbackMm, v => editBike({ saddleSetbackMm: v }), {
+            {numberField(t('profile.saddleSetback'), bikeDraft.saddleSetbackMm, v => editBike({ saddleSetbackMm: v }), {
               min: 0,
               max: 200,
               suffix: 'mm',
             })}
-            {numberField('Alcance (reach)', bikeDraft.reachMm, v => editBike({ reachMm: v }), {
+            {numberField(t('profile.reach'), bikeDraft.reachMm, v => editBike({ reachMm: v }), {
               min: 200,
               max: 600,
               suffix: 'mm',
             })}
-            {numberField('Longitud de bielas', bikeDraft.crankLengthMm, v => editBike({ crankLengthMm: v }), {
+            {numberField(t('profile.crankLength'), bikeDraft.crankLengthMm, v => editBike({ crankLengthMm: v }), {
               min: 140,
               max: 200,
               step: 2.5,
               suffix: 'mm',
             })}
-            <Field label="Notas" className="sm:col-span-2">
+            <Field label={t('profile.notes')} className="sm:col-span-2">
               <TextInput
                 value={bikeDraft.notes ?? ''}
                 onChange={e => editBike({ notes: e.target.value })}
-                placeholder="Ej. talla M, potencia 100 mm…"
+                placeholder={t('profile.notesPlaceholder')}
               />
             </Field>
           </div>
           <div className="mt-3 rounded-xl border border-cockpit-700/60 bg-cockpit-850/40 p-3">
-            <p className="label mb-1.5">Más apps de ciclismo de estimprog</p>
+            <p className="label mb-1.5">{t('profile.moreApps')}</p>
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.6875rem] text-slate-500">
               <ExternalLink size={11} className="shrink-0" />
               <a
@@ -274,15 +280,19 @@ export function ProfileView() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
               >
-                Medidas Bici Plus <ExternalLink size={9} />
+                {t('profile.medidasLink')} <ExternalLink size={9} />
               </a>
-              <span>· calcula tus medidas de forma guiada.</span>
+              <span>{t('profile.medidasHint')}</span>
             </div>
           </div>
         </Card>
 
         <Card>
-          <CardTitle title="Zonas de potencia" subtitle={`Basadas en FTP ${draft.ftp} W`} icon={<Zap size={16} />} />
+          <CardTitle
+            title={t('profile.powerZones')}
+            subtitle={t('profile.powerZonesSub', { ftp: draft.ftp })}
+            icon={<Zap size={16} />}
+          />
           <ul className="space-y-1.5">
             {pzones.map(z => (
               <li key={z.zone} className="flex items-center gap-3 rounded-lg bg-cockpit-850/50 px-3 py-2">
@@ -292,7 +302,7 @@ export function ProfileView() {
                 >
                   Z{z.zone}
                 </span>
-                <span className="flex-1 text-xs text-slate-300">{z.name}</span>
+                <span className="flex-1 text-xs text-slate-300">{zoneText(z.name)}</span>
                 <span className="numeric text-[0.6875rem] text-slate-400">
                   {z.min}–{z.zone === 7 ? '∞' : z.max} W
                 </span>
@@ -302,11 +312,7 @@ export function ProfileView() {
         </Card>
 
         <Card>
-          <CardTitle
-            title="Zonas de pulso"
-            subtitle="Método Karvonen (reserva cardiaca)"
-            icon={<HeartPulse size={16} />}
-          />
+          <CardTitle title={t('profile.hrZones')} subtitle={t('profile.hrZonesSub')} icon={<HeartPulse size={16} />} />
           {valid ? (
             <ul className="space-y-1.5">
               {hzones.map(z => (
@@ -317,7 +323,7 @@ export function ProfileView() {
                   >
                     Z{z.zone}
                   </span>
-                  <span className="flex-1 text-xs text-slate-300">{z.name}</span>
+                  <span className="flex-1 text-xs text-slate-300">{zoneText(z.name)}</span>
                   <span className="numeric text-[0.6875rem] text-slate-400">
                     {z.min}–{z.max} bpm
                   </span>
@@ -326,26 +332,26 @@ export function ProfileView() {
             </ul>
           ) : (
             <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-[0.6875rem] text-red-300">
-              Corrige la FC máxima y la FC en reposo para calcular las zonas.
+              {t('profile.hrZonesError')}
             </p>
           )}
           <div className="mt-3 flex items-center gap-2 text-[0.6875rem] text-slate-500">
-            <Badge tone="neutral">FC máx {draft.maxHr}</Badge>
-            <Badge tone="neutral">Reposo {draft.restHr}</Badge>
+            <Badge tone="neutral">{t('profile.maxHrBadge', { hr: draft.maxHr })}</Badge>
+            <Badge tone="neutral">{t('profile.restHrBadge', { hr: draft.restHr })}</Badge>
           </div>
         </Card>
 
         <Card className="lg:col-span-2">
           <CardTitle
-            title="Protección del perfil"
-            subtitle="PIN opcional de 4 dígitos"
+            title={t('profile.pinProtection')}
+            subtitle={t('profile.pinSub')}
             icon={<Lock size={16} />}
-            tip="Evita que alguien cambie de perfil o borre tus datos por accidente. Es una protección casual: no cifra la información ni sustituye a un backup."
+            tip={t('profile.pinTip')}
           />
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
               <Badge tone={activeLocal?.pinHash ? 'success' : 'neutral'}>
-                {activeLocal?.pinHash ? 'PIN activo' : 'Sin PIN'}
+                {activeLocal?.pinHash ? t('profile.pinActive') : t('profile.pinNone')}
               </Badge>
               <TextInput
                 type="password"
@@ -357,7 +363,7 @@ export function ProfileView() {
                   setPinStatus('');
                 }}
                 placeholder="••••"
-                aria-label="PIN de 4 dígitos"
+                aria-label={t('profile.pinAria')}
                 className="w-24 text-center font-mono tracking-[0.4em]"
               />
               <TextInput
@@ -369,8 +375,8 @@ export function ProfileView() {
                   setPinConfirm(e.target.value.replace(/\D/g, '').slice(0, 4));
                   setPinStatus('');
                 }}
-                placeholder="Repite"
-                aria-label="Repite el PIN"
+                placeholder={t('profile.pinRepeat')}
+                aria-label={t('profile.pinRepeatAria')}
                 className="w-24 text-center font-mono tracking-[0.4em]"
               />
               <Button
@@ -379,20 +385,20 @@ export function ProfileView() {
                 onClick={async () => {
                   if (!activeLocal) return;
                   if (!/^\d{4}$/.test(pinDraft)) {
-                    setPinStatus('El PIN debe tener 4 dígitos.');
+                    setPinStatus(t('profile.pinDigits'));
                     return;
                   }
                   if (pinDraft !== pinConfirm) {
-                    setPinStatus('Los PIN no coinciden.');
+                    setPinStatus(t('profile.pinMismatch'));
                     return;
                   }
                   await setPin(activeLocal.id, pinDraft);
                   setPinDraft('');
                   setPinConfirm('');
-                  setPinStatus('PIN guardado.');
+                  setPinStatus(t('profile.pinSaved'));
                 }}
               >
-                Guardar PIN
+                {t('profile.savePin')}
               </Button>
               {activeLocal?.pinHash ? (
                 <Button
@@ -402,33 +408,28 @@ export function ProfileView() {
                     if (!activeLocal) return;
                     // Quitar el PIN también exige conocerlo.
                     if (!(await verifyPinFor(activeLocal.id, pinDraft))) {
-                      setPinStatus('Introduce el PIN actual (arriba) para quitarlo.');
+                      setPinStatus(t('profile.pinRequired'));
                       return;
                     }
                     await setPin(activeLocal.id, null);
                     setPinDraft('');
                     setPinConfirm('');
-                    setPinStatus('PIN eliminado.');
+                    setPinStatus(t('profile.pinRemoved'));
                   }}
                 >
-                  Quitar
+                  {t('profile.removePin')}
                 </Button>
               ) : null}
             </div>
             {pinStatus ? <span className="text-[0.6875rem] text-slate-500">{pinStatus}</span> : null}
           </div>
-          <p className="mt-2 text-[0.625rem] leading-relaxed text-slate-500">
-            Si activas un PIN, se pedirá al cambiar a este perfil. No se puede recuperar: si lo olvidas, podrás seguir
-            usando el perfil activo, pero el selector pedirá el PIN.
-          </p>
+          <p className="mt-2 text-[0.625rem] leading-relaxed text-slate-500">{t('profile.pinFooter')}</p>
         </Card>
       </div>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-cockpit-700/50 bg-cockpit-900/40 px-4 py-3">
-        <span className="text-[0.6875rem] text-slate-500">
-          Los cambios se guardan automáticamente en este navegador.
-        </span>
-        <AutosavePill status={status} message={!valid ? 'Revisa los valores' : undefined} />
+        <span className="text-[0.6875rem] text-slate-500">{t('profile.savedAuto')}</span>
+        <AutosavePill status={status} message={!valid ? t('profile.reviewValues') : undefined} />
       </div>
     </div>
   );

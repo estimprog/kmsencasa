@@ -33,6 +33,7 @@ import {
 import { CONTROLLER_ACTIONS } from '@/services/ble/zwift';
 import { useAppStore } from '@/store/useAppStore';
 import { APP } from '@/config/app';
+import { useI18n } from '@/i18n';
 
 const LEVEL_ICON = {
   full: <CheckCircle2 size={14} className="text-emerald-400" />,
@@ -270,6 +271,7 @@ const HELP_SECTIONS = [
 ];
 
 export function HelpView() {
+  const { lang, t } = useI18n();
   const [report, setReport] = useState<CompatibilityReport>(() => detectCompatibility());
   const [query, setQuery] = useState('');
   const setView = useAppStore(s => s.setView);
@@ -300,6 +302,12 @@ export function HelpView() {
           </Button>
         </div>
       </div>
+
+      {lang === 'en' ? (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[0.6875rem] leading-relaxed text-amber-200">
+          {t('doc.helpOnlyEs')}
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-2">
         <div className="relative max-w-md">

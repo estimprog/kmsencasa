@@ -21,11 +21,13 @@ import {
 } from '@/data/workouts';
 import { cn, formatDuration } from '@/lib/utils';
 import { BLOCK_COLORS } from '@/lib/colors';
+import { useI18n } from '@/i18n';
 import type { Workout } from '@/types';
 
 type Filter = 'all' | 'short' | 'base' | 'intense';
 
 export function WorkoutsView() {
+  const { t } = useI18n();
   const workouts = useLibraryStore(s => s.workouts);
   const addWorkout = useLibraryStore(s => s.addWorkout);
   const removeWorkout = useLibraryStore(s => s.removeWorkout);
@@ -68,10 +70,10 @@ export function WorkoutsView() {
   };
 
   const filters: Array<{ id: Filter; label: string }> = [
-    { id: 'all', label: 'Todos' },
-    { id: 'short', label: '< 60 min' },
-    { id: 'base', label: 'Base / Z2' },
-    { id: 'intense', label: 'Intensos' },
+    { id: 'all', label: t('wo.filterAll') },
+    { id: 'short', label: t('wo.filterShort') },
+    { id: 'base', label: t('wo.filterBase') },
+    { id: 'intense', label: t('wo.filterIntense') },
   ];
 
   const handleFiles = async (files: FileList | File[] | null) => {
@@ -91,9 +93,9 @@ export function WorkoutsView() {
           existing.add(name);
           await addWorkout({ ...workout, name });
           if (workout.blocks.length >= 400) {
-            toast(`«${name}» tiene muchos bloques: se han conservado los primeros 400.`, 'warning');
+            toast(t('wo.tooManyBlocks', { name }), 'warning');
           }
-          toast(`Entrenamiento «${name}» importado (${workout.blocks.length} bloques)`, 'success');
+          toast(t('wo.imported', { name, count: workout.blocks.length }), 'success');
         } catch (err) {
           // Error inline junto a la zona de importación, no sólo un toast efímero.
           setImportError(`${file.name}: ${(err as Error).message}`);
@@ -131,7 +133,7 @@ export function WorkoutsView() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
-              {workouts.length} entrenamientos
+              {t('wo.count', { count: workouts.length })}
             </span>
             <HelpTip
               align="left"
@@ -150,7 +152,7 @@ export function WorkoutsView() {
               setBuilderOpen(true);
             }}
           >
-            <Plus size={15} /> Crear entrenamiento
+            <Plus size={15} /> {t('wo.create')}
           </Button>
         ) : null}
       </div>
@@ -184,15 +186,10 @@ export function WorkoutsView() {
         <UploadCloud size={20} className={importing ? 'animate-pulse text-accent' : 'text-slate-500'} />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1 text-xs font-medium text-slate-300">
-            Importar entrenamiento estándar
-            <HelpTip
-              align="left"
-              text="ZWO (Zwift), ERG y MRC (TrainerRoad, GoldenCheetah, ErgPlanet…). Las rampas y los intervalos repetidos se convierten en bloques editables. También puedes arrastrar los archivos."
-            />
+            {t('wo.importTitle')}
+            <HelpTip align="left" text={t('wo.importHint')} />
           </p>
-          <p className="text-[0.6875rem] text-slate-500">
-            .zwo · .erg · .mrc · si no indican unidad: ERG en vatios y MRC en % FTP
-          </p>
+          <p className="text-[0.6875rem] text-slate-500">{t('wo.importFormats')}</p>
         </div>
         <Button
           size="sm"
@@ -205,10 +202,10 @@ export function WorkoutsView() {
         >
           {importing ? (
             <>
-              <Spinner size={13} /> Importando…
+              <Spinner size={13} /> {t('wo.importing')}
             </>
           ) : (
-            'Elegir archivos'
+            t('wo.chooseFiles')
           )}
         </Button>
         {importing ? (
@@ -220,7 +217,7 @@ export function WorkoutsView() {
               cancelImportRef.current = true;
             }}
           >
-            Cancelar
+            {t('common.cancel')}
           </Button>
         ) : null}
         <input
@@ -277,7 +274,7 @@ export function WorkoutsView() {
           }}
           onSave={async workout => {
             await addWorkout(workout);
-            toast(`Entrenamiento «${workout.name}» guardado`, 'success');
+            toast(t('wo.saved', { name: workout.name }), 'success');
             setBuilderOpen(false);
             setEditing(undefined);
           }}
@@ -287,20 +284,20 @@ export function WorkoutsView() {
       {filter === 'all' ? (
         <>
           <section>
-            <h3 className="mb-2 text-sm font-medium text-slate-300">Oficiales</h3>
+            <h3 className="mb-2 text-sm font-medium text-slate-300">{t('wo.official')}</h3>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{builtins.map(card)}</div>
           </section>
 
           <section>
-            <h3 className="mb-2 text-sm font-medium text-slate-300">Mis entrenamientos</h3>
+            <h3 className="mb-2 text-sm font-medium text-slate-300">{t('wo.mine')}</h3>
             {custom.length === 0 ? (
               <EmptyState
                 icon={<Dumbbell size={24} />}
-                title="Aún no has creado entrenamientos"
-                description="Usa el constructor o importa un archivo ZWO, ERG o MRC."
+                title={t('wo.emptyTitle')}
+                description={t('wo.emptyHint')}
                 action={
                   <Button size="sm" onClick={() => setBuilderOpen(true)}>
-                    <Plus size={13} /> Crear el primero
+                    <Plus size={13} /> {t('wo.createFirst')}
                   </Button>
                 }
               />
@@ -311,12 +308,12 @@ export function WorkoutsView() {
         </>
       ) : (
         <section>
-          <h3 className="mb-2 text-sm font-medium text-slate-300">Resultados</h3>
+          <h3 className="mb-2 text-sm font-medium text-slate-300">{t('wo.results')}</h3>
           {all.filter(w => matches(w, filter)).length === 0 ? (
             <EmptyState
               icon={<Dumbbell size={24} />}
-              title="Ningún entrenamiento coincide"
-              description="Prueba otro filtro."
+              title={t('wo.noMatches')}
+              description={t('wo.tryAnotherFilter')}
             />
           ) : (
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -340,11 +337,11 @@ export function WorkoutsView() {
             onClick={async () => {
               if (!pendingDelete) return;
               await removeWorkout(pendingDelete.id);
-              toast('Entrenamiento eliminado', 'info');
+              toast(t('wo.deleted'), 'info');
               setPendingDelete(null);
             }}
           >
-            Eliminar
+            {t('common.delete')}
           </Button>
         </div>
       </Modal>
@@ -352,7 +349,7 @@ export function WorkoutsView() {
       <Modal
         open={!!previewWorkout}
         onClose={() => setPreviewWorkout(null)}
-        title={previewWorkout?.name ?? 'Entrenamiento'}
+        title={previewWorkout?.name ?? t('wo.results')}
         subtitle={previewWorkout?.description}
         size="lg"
         footer={
@@ -364,7 +361,7 @@ export function WorkoutsView() {
             </span>
             <div className="flex gap-2">
               <Button variant="ghost" onClick={() => setPreviewWorkout(null)}>
-                Cerrar
+                {t('common.close')}
               </Button>
               <Button
                 variant="primary"
@@ -375,7 +372,7 @@ export function WorkoutsView() {
                   launchSession({ mode: 'workout', workoutId: id });
                 }}
               >
-                Empezar
+                {t('common.start')}
               </Button>
             </div>
           </div>
@@ -384,9 +381,9 @@ export function WorkoutsView() {
         {previewWorkout ? (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-1.5">
-              <Badge tone="accent">{previewWorkout.blocks.length} bloques</Badge>
-              <Badge tone="neutral">FTP {ftp} W</Badge>
-              <Badge tone="violet">Vatios calculados con tu FTP actual</Badge>
+              <Badge tone="accent">{t('wo.previewBlocks', { count: previewWorkout.blocks.length })}</Badge>
+              <Badge tone="neutral">{t('wo.ftpBadge', { ftp })}</Badge>
+              <Badge tone="violet">{t('wo.wattsWithFtp')}</Badge>
             </div>
             <WorkoutSparkline blocks={previewWorkout.blocks} ftp={ftp} height={78} />
             <div className="max-h-[45vh] overflow-y-auto rounded-xl border border-cockpit-700/60">
@@ -394,11 +391,11 @@ export function WorkoutsView() {
                 <thead className="sticky top-0 bg-cockpit-850 text-[0.625rem] uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-2.5 py-2">#</th>
-                    <th className="px-2.5 py-2">Bloque</th>
-                    <th className="px-2.5 py-2">Duración</th>
-                    <th className="px-2.5 py-2">Objetivo</th>
-                    <th className="px-2.5 py-2">Vatios</th>
-                    <th className="px-2.5 py-2">Cad.</th>
+                    <th className="px-2.5 py-2">{t('wo.colBlock')}</th>
+                    <th className="px-2.5 py-2">{t('metric.duration')}</th>
+                    <th className="px-2.5 py-2">{t('wo.colTarget')}</th>
+                    <th className="px-2.5 py-2">{t('wo.colWatts')}</th>
+                    <th className="px-2.5 py-2">{t('wo.colCad')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cockpit-700/40 text-slate-400">

@@ -4,6 +4,7 @@ import { Badge, Button, Card, SectionTitle } from '@/components/ui';
 import { APP } from '@/config/app';
 import { useAppStore } from '@/store/useAppStore';
 import { useConsentStore } from '@/store/useConsentStore';
+import { useI18n } from '@/i18n';
 
 type LegalTab = 'privacy' | 'cookies' | 'notice' | 'terms';
 
@@ -34,6 +35,7 @@ const UL = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function LegalView() {
+  const { lang, t } = useI18n();
   const [tab, setTab] = useState<LegalTab>(tabFromHash);
   const openModal = useAppStore(s => s.openModal);
   const consent = useConsentStore(s => s.consent);
@@ -52,6 +54,11 @@ export function LegalView() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
+      {lang === 'en' ? (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[0.6875rem] leading-relaxed text-amber-200">
+          {t('doc.legalOnlyEs')}
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <SectionTitle

@@ -54,21 +54,22 @@ import {
 } from '@/services/drive/googleDrive';
 import { applyBackupPayload, currentBackupPayload, type BackupScope } from '@/services/backup/backupData';
 import { formatDate, readFileAsText, saveBlob } from '@/lib/utils';
-import { useI18n } from '@/i18n';
+import { useI18n, type MessageKey } from '@/i18n';
 import type { AppLanguage, BackupPayload, SettingsSection } from '@/types';
 
 type Tab = SettingsSection;
 
-const TABS: Array<{ id: Tab; label: string; icon: typeof Settings2 }> = [
-  { id: 'general', label: 'General', icon: Settings2 },
-  { id: 'gears', label: 'Marchas', icon: Bike },
-  { id: 'sensors', label: 'Sensores y control', icon: Radio },
-  { id: 'data', label: 'Datos y backup', icon: Database },
-  { id: 'privacy', label: 'Privacidad y anuncios', icon: ShieldCheck },
-  { id: 'about', label: 'Acerca de', icon: Info },
+const TABS: Array<{ id: Tab; labelKey: MessageKey; icon: typeof Settings2 }> = [
+  { id: 'general', labelKey: 'settings.tabGeneral', icon: Settings2 },
+  { id: 'gears', labelKey: 'settings.tabGears', icon: Bike },
+  { id: 'sensors', labelKey: 'settings.tabSensors', icon: Radio },
+  { id: 'data', labelKey: 'settings.tabData', icon: Database },
+  { id: 'privacy', labelKey: 'settings.tabPrivacy', icon: ShieldCheck },
+  { id: 'about', labelKey: 'settings.tabAbout', icon: Info },
 ];
 
 export function SettingsView() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>(() => useAppStore.getState().settingsSection ?? 'general');
 
   useEffect(() => {
@@ -85,17 +86,17 @@ export function SettingsView() {
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Secciones de ajustes">
-        {TABS.map(t => {
-          const Icon = t.icon;
+        {TABS.map(item => {
+          const Icon = item.icon;
           return (
             <button
-              key={t.id}
+              key={item.id}
               role="tab"
-              id={`settings-tab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls={`settings-panel-${t.id}`}
-              tabIndex={tab === t.id ? 0 : -1}
-              onClick={() => setTab(t.id)}
+              id={`settings-tab-${item.id}`}
+              aria-selected={tab === item.id}
+              aria-controls={`settings-panel-${item.id}`}
+              tabIndex={tab === item.id ? 0 : -1}
+              onClick={() => setTab(item.id)}
               onKeyDown={e => {
                 if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
                 e.preventDefault();
@@ -105,12 +106,12 @@ export function SettingsView() {
                 document.getElementById(`settings-tab-${next.id}`)?.focus();
               }}
               className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                tab === t.id
+                tab === item.id
                   ? 'border-accent/40 bg-accent/10 text-accent-soft'
                   : 'border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Icon size={13} /> {t.label}
+              <Icon size={13} /> {t(item.labelKey)}
             </button>
           );
         })}
@@ -259,6 +260,7 @@ function GeneralTab() {
 /* ------------------------------------------------------------------ */
 
 function GearsTab() {
+  const { t } = useI18n();
   const gears = useSettingsStore(s => s.settings.gears);
   const updateGears = useSettingsStore(s => s.updateGears);
   const built = buildGears(gears);
@@ -287,35 +289,38 @@ function GearsTab() {
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
         <CardTitle
-          title="Caja de cambios virtual"
-          subtitle="Compatible con Zwift Cog (1×24 por defecto)"
+          title={t('gears.virtualTitle')}
+          subtitle={t('gears.virtualSub')}
           icon={<Bike size={16} />}
-          tip="La marcha 1 es la más blanda y la última la más dura. El desarrollo (m) es lo que avanza la bici por vuelta de pedal."
+          tip={t('gears.virtualTip')}
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          {num(
-            'Número de marchas',
-            gears.count,
-            v => updateGears({ count: Math.max(1, Math.min(36, Math.round(v))) }),
-            { min: 1, max: 36 },
-          )}
-          {num('Dientes del plato', gears.chainring, v => updateGears({ chainring: Math.max(20, Math.min(70, v)) }), {
+          {num(t('gears.count'), gears.count, v => updateGears({ count: Math.max(1, Math.min(36, Math.round(v))) }), {
+            min: 1,
+            max: 36,
+          })}
+          {num(t('gears.chainring'), gears.chainring, v => updateGears({ chainring: Math.max(20, Math.min(70, v)) }), {
             min: 20,
             max: 70,
           })}
           {num(
-            'Piñón más pequeño',
+            t('gears.smallestCog'),
             gears.smallestCog,
             v => updateGears({ smallestCog: Math.max(8, Math.min(30, v)) }),
-            { min: 8, max: 30, hint: 'Marcha más dura' },
+            { min: 8, max: 30, hint: t('gears.hardest') },
           )}
-          {num('Piñón más grande', gears.largestCog, v => updateGears({ largestCog: Math.max(10, Math.min(52, v)) }), {
-            min: 10,
-            max: 52,
-            hint: 'Marcha más blanda',
-          })}
           {num(
-            'Circunferencia de rueda',
+            t('gears.largestCog'),
+            gears.largestCog,
+            v => updateGears({ largestCog: Math.max(10, Math.min(52, v)) }),
+            {
+              min: 10,
+              max: 52,
+              hint: t('gears.easiest'),
+            },
+          )}
+          {num(
+            t('gears.wheelCirc'),
             gears.wheelCircumference,
             v => updateGears({ wheelCircumference: Math.max(1.2, Math.min(2.6, v)) }),
             { min: 1.2, max: 2.6, step: 0.001, suffix: 'm' },
@@ -323,20 +328,24 @@ function GearsTab() {
         </div>
         <div className="mt-3 flex gap-2">
           <Button size="sm" variant="ghost" onClick={() => updateGears({ ...DEFAULT_GEAR_CONFIG })}>
-            Restaurar 1×24
+            {t('gears.restore')}
           </Button>
         </div>
       </Card>
 
       <Card>
-        <CardTitle title="Desarrollos resultantes" subtitle={`${built.length} marchas`} icon={<Wrench size={16} />} />
+        <CardTitle
+          title={t('gears.resultTitle')}
+          subtitle={t('gears.resultSub', { count: built.length })}
+          icon={<Wrench size={16} />}
+        />
         <div className="max-h-80 overflow-y-auto rounded-xl border border-cockpit-700/60">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-cockpit-850 text-[0.625rem] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-3 py-2 text-left">#</th>
-                <th className="px-3 py-2 text-right">Ratio</th>
-                <th className="px-3 py-2 text-right">Desarrollo</th>
+                <th className="px-3 py-2 text-right">{t('gears.colRatio')}</th>
+                <th className="px-3 py-2 text-right">{t('gears.colDevelopment')}</th>
                 <th className="px-3 py-2 text-right">@ 90 rpm</th>
               </tr>
             </thead>
@@ -365,6 +374,7 @@ function GearsTab() {
 /* ------------------------------------------------------------------ */
 
 function SensorsTab() {
+  const { t } = useI18n();
   const settings = useSettingsStore(s => s.settings);
   const update = useSettingsStore(s => s.update);
   const updateFan = useSettingsStore(s => s.updateFan);
@@ -376,18 +386,18 @@ function SensorsTab() {
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
         <CardTitle
-          title="Sensores y mandos"
-          subtitle="Conexiones BLE simultáneas"
+          title={t('settings.sensorsTitle')}
+          subtitle={t('settings.sensorsSub')}
           icon={<Radio size={16} />}
-          tip="Rodillo FTMS, pulso, potencia, cadencia y mando. PowerMatch usa el potenciómetro externo como referencia."
+          tip={t('settings.sensorsTip')}
         />
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="primary" onClick={() => openModal('sensors')}>
-              <Bluetooth size={13} /> Gestionar sensores
+              <Bluetooth size={13} /> {t('settings.manageSensors')}
             </Button>
             <Button size="sm" onClick={() => openModal('button-mapper')}>
-              <Gamepad2 size={13} /> Mapear botones
+              <Gamepad2 size={13} /> {t('settings.mapButtons')}
             </Button>
           </div>
           <Toggle
@@ -397,33 +407,29 @@ function SensorsTab() {
               powerMatch.setEnabled(checked);
             }}
             label="PowerMatch"
-            description="Usa el potenciómetro externo como referencia y corrige la resistencia del rodillo."
+            description={t('settings.powerMatchDesc')}
           />
           <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/50 p-3 text-[0.6875rem] leading-relaxed text-slate-500">
-            El rodillo se controla por FTMS: ERG (vatios), simulación (pendiente + Crr + CdA) y resistencia manual. Los
-            mandos Zwift Click/Play se capturan por sus servicios BLE propietarios y se mapean a acciones.
+            {t('settings.bleInfo')}
           </div>
         </div>
       </Card>
 
       <Card>
         <CardTitle
-          title="Ventilador inteligente"
-          subtitle="Webhook local o enchufe BLE"
+          title={t('settings.fanTitle')}
+          subtitle={t('settings.fanSub')}
           icon={<Fan size={16} />}
-          tip="Se enciende al superar el pulso o la potencia configurados y se apaga tras el retardo. El webhook debe ser HTTPS o localhost."
+          tip={t('settings.fanTip')}
         />
         <div className="space-y-3">
           <Toggle
             checked={settings.fan.enabled}
             onChange={enabled => updateFan({ enabled })}
-            label="Activar control del ventilador"
-            description="Se enciende al superar el umbral de pulso o potencia y se apaga tras el retardo."
+            label={t('settings.fanEnable')}
+            description={t('settings.fanEnableDesc')}
           />
-          <Field
-            label="Webhook (Home Assistant, enchufe WiFi…)"
-            hint="Debe ser HTTPS o localhost: los navegadores bloquean HTTP desde una página HTTPS."
-          >
+          <Field label={t('settings.webhook')} hint={t('settings.webhookHint')}>
             <TextInput
               value={settings.fan.webhookUrl}
               onChange={e => updateFan({ webhookUrl: e.target.value })}
@@ -431,7 +437,7 @@ function SensorsTab() {
             />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Token (opcional)">
+            <Field label={t('settings.tokenOptional')}>
               <TextInput
                 type="password"
                 value={settings.fan.webhookToken}
@@ -439,7 +445,7 @@ function SensorsTab() {
                 placeholder="Bearer…"
               />
             </Field>
-            <Field label="Retardo de apagado">
+            <Field label={t('settings.offDelay')}>
               <div className="flex items-center gap-2">
                 <TextInput
                   type="number"
@@ -451,7 +457,7 @@ function SensorsTab() {
                 <span className="text-xs text-slate-500">s</span>
               </div>
             </Field>
-            <Field label="Umbral de pulso">
+            <Field label={t('settings.hrThreshold')}>
               <div className="flex items-center gap-2">
                 <TextInput
                   type="number"
@@ -462,7 +468,7 @@ function SensorsTab() {
                 <span className="text-xs text-slate-500">bpm</span>
               </div>
             </Field>
-            <Field label="Umbral de potencia">
+            <Field label={t('settings.powerThreshold')}>
               <div className="flex items-center gap-2">
                 <TextInput
                   type="number"
@@ -475,30 +481,30 @@ function SensorsTab() {
             </Field>
           </div>
           <details className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/40 p-3">
-            <summary className="cursor-pointer text-xs text-slate-400">Control BLE opcional (GATT genérico)</summary>
+            <summary className="cursor-pointer text-xs text-slate-400">{t('settings.bleControl')}</summary>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <Field label="Servicio UUID">
+              <Field label={t('settings.serviceUuid')}>
                 <TextInput
                   value={settings.fan.bleServiceUuid}
                   onChange={e => updateFan({ bleServiceUuid: e.target.value })}
                   placeholder="0000fff0-0000-1000-8000-00805f9b34fb"
                 />
               </Field>
-              <Field label="Característica UUID">
+              <Field label={t('settings.charUuid')}>
                 <TextInput
                   value={settings.fan.bleCharacteristicUuid}
                   onChange={e => updateFan({ bleCharacteristicUuid: e.target.value })}
                   placeholder="0000fff1-…"
                 />
               </Field>
-              <Field label="Valor ON (hex)">
+              <Field label={t('settings.valueOn')}>
                 <TextInput
                   value={settings.fan.bleOnValue}
                   onChange={e => updateFan({ bleOnValue: e.target.value })}
                   placeholder="01"
                 />
               </Field>
-              <Field label="Valor OFF (hex)">
+              <Field label={t('settings.valueOff')}>
                 <TextInput
                   value={settings.fan.bleOffValue}
                   onChange={e => updateFan({ bleOffValue: e.target.value })}
@@ -513,13 +519,10 @@ function SensorsTab() {
               onClick={async () => {
                 const ok = await connectFanBle(settings.fan);
                 setFanConnected(ok);
-                toast(
-                  ok ? 'Ventilador BLE conectado' : 'No se pudo conectar el ventilador BLE',
-                  ok ? 'success' : 'error',
-                );
+                toast(ok ? t('settings.fanConnected') : t('settings.fanFailed'), ok ? 'success' : 'error');
               }}
             >
-              <Bluetooth size={13} /> {fanConnected ? 'Reconectar ventilador' : 'Conectar ventilador BLE'}
+              <Bluetooth size={13} /> {fanConnected ? t('settings.fanReconnect') : t('settings.fanConnect')}
             </Button>
           </details>
         </div>

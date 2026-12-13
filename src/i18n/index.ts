@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { es, type MessageKey } from './es';
 import { en } from './en';
@@ -21,7 +22,13 @@ export function useI18n(): {
   t: (key: MessageKey, vars?: Record<string, string | number>) => string;
 } {
   const lang = useSettingsStore(s => s.settings.language) as Lang;
-  return { lang, t: (key, vars) => translate(lang, key, vars) };
+  // `t` es estable mientras no cambie el idioma: evita reiniciar debounces y
+  // efectos que lo tengan como dependencia.
+  const t = useCallback(
+    (key: MessageKey, vars?: Record<string, string | number>) => translate(lang, key, vars),
+    [lang],
+  );
+  return { lang, t };
 }
 
 export type { MessageKey };

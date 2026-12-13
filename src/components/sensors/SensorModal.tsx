@@ -18,6 +18,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { HelpTip } from '@/components/ui/HelpTip';
 import { SensorStatusPills } from './SensorStatusPills';
 import { bleManager } from '@/services/ble/manager';
+import { useI18n } from '@/i18n';
 import { useSensorStore } from '@/store/useSensorStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useAppStore } from '@/store/useAppStore';
@@ -97,6 +98,7 @@ function SensorRow({
 
 /** Modal de conexión de sensores. Nunca contiene anuncios. */
 export function SensorModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
   const settings = useSettingsStore(s => s.settings);
   const update = useSettingsStore(s => s.update);
   const logs = useSensorStore(s => s.logs);
@@ -143,7 +145,7 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
           break;
       }
     } catch (err) {
-      useAppStore.getState().toast(`No se pudo conectar: ${(err as Error).message}`, 'error');
+      useAppStore.getState().toast(t('sensors.connectFailed', { message: (err as Error).message }), 'error');
     } finally {
       setPairing(null);
     }
@@ -153,16 +155,14 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
     <Modal
       open={open}
       onClose={onClose}
-      title="Sensores y hardware"
-      subtitle="Conexiones Bluetooth simultáneas · Web Bluetooth"
+      title={t('sensors.title')}
+      subtitle={t('sensors.subtitle')}
       size="lg"
       footer={
         <div className="flex items-center justify-between gap-3">
-          <div className="text-[0.6875rem] text-slate-500">
-            El emparejamiento requiere Chrome/Edge (HTTPS o localhost).
-          </div>
+          <div className="text-[0.6875rem] text-slate-500">{t('sensors.pairingRequires')}</div>
           <Button size="sm" variant="ghost" disabled={!anyConnected} onClick={() => void bleManager.disconnectAll()}>
-            Desconectar todo
+            {t('sensors.disconnectAll')}
           </Button>
         </div>
       }
@@ -171,43 +171,39 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
         {!supported ? (
           <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
             <ShieldAlert size={16} className="mt-0.5 shrink-0" />
-            Este navegador no soporta Web Bluetooth. Puedes usar la app sin sensores (modo demo) o abrirla en
-            Chrome/Edge en escritorio o Android.
+            {t('sensors.unsupported')}
           </div>
         ) : null}
 
         <div className="flex flex-col gap-2 rounded-xl border border-cockpit-700/60 bg-cockpit-850/60 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-xs text-slate-400">Estado rápido</span>
+          <span className="text-xs text-slate-400">{t('sensors.quickStatus')}</span>
           <SensorStatusPills onSelect={kind => void pair(kind)} busyKind={pairing} showManager={false} />
         </div>
 
         <div className="space-y-2">
           <h3 className="label flex items-center gap-1">
-            Rodillo inteligente
-            <HelpTip
-              align="left"
-              text="Se conecta por FTMS. El control point permite ERG, simulación y resistencia; la calibración (spindown) depende del fabricante."
-            />
+            {t('sensors.trainerSection')}
+            <HelpTip align="left" text={t('sensors.trainerTip')} />
           </h3>
           <SensorRow
             kind="trainer"
-            title="Rodillo FTMS"
-            description="Fitness Machine Service · control ERG, simulación y resistencia"
+            title={t('sensors.trainerTitle')}
+            description={t('sensors.trainerDesc')}
             icon={Bike}
-            connectLabel="Conectar rodillo"
+            connectLabel={t('sensors.connectTrainer')}
             onConnect={() => bleManager.connectTrainer()}
             onDisconnect={() => bleManager.disconnect('trainer')}
           />
           {trainerConnected ? (
             <div className="flex flex-wrap gap-2 pl-1">
               <Button size="sm" variant="ghost" onClick={() => void bleManager.sendTrainer({ mode: 'calibrate' })}>
-                <Wrench size={13} /> Calibración (spindown)
+                <Wrench size={13} /> {t('sensors.calibration')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => void bleManager.sendTrainer({ mode: 'start' })}>
-                <PlugZap size={13} /> Reanudar control
+                <PlugZap size={13} /> {t('sensors.resumeControl')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => void bleManager.sendTrainer({ mode: 'stop' })}>
-                <RotateCcw size={13} /> Detener rodillo
+                <RotateCcw size={13} /> {t('sensors.stopTrainer')}
               </Button>
             </div>
           ) : null}
@@ -215,13 +211,13 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="space-y-2">
-            <h3 className="label">Pulsómetro</h3>
+            <h3 className="label">{t('sensors.hrSection')}</h3>
             <SensorRow
               kind="hr"
-              title="Pulsómetro BLE"
-              description="Heart Rate Service · BPM en tiempo real"
+              title={t('sensors.hrTitle')}
+              description={t('sensors.hrDesc')}
               icon={HeartPulse}
-              connectLabel="Conectar pulsómetro"
+              connectLabel={t('sensors.connectHr')}
               onConnect={() => bleManager.connectHeartRate()}
               onDisconnect={() => bleManager.disconnect('hr')}
             />
@@ -229,31 +225,28 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
 
           <div className="space-y-2">
             <h3 className="label flex items-center gap-1">
-              Potenciómetro
-              <HelpTip
-                align="left"
-                text="El potenciómetro externo se usa para PowerMatch y como fuente de potencia. La cadencia puede venir del rodillo, del potenciómetro o de un sensor CSC."
-              />
+              {t('sensors.powerSection')}
+              <HelpTip align="left" text={t('sensors.powerTip')} />
             </h3>
             <SensorRow
               kind="power"
-              title="Potenciómetro externo"
-              description="Cycling Power Service · bielas, pedales o medidor de rueda"
+              title={t('sensors.powerTitle')}
+              description={t('sensors.powerDesc')}
               icon={Zap}
-              connectLabel="Conectar potenciómetro"
+              connectLabel={t('sensors.connectPower')}
               onConnect={() => bleManager.connectPower()}
               onDisconnect={() => bleManager.disconnect('power')}
             />
           </div>
 
           <div className="space-y-2">
-            <h3 className="label">Cadencia</h3>
+            <h3 className="label">{t('sensors.cadenceSection')}</h3>
             <SensorRow
               kind="cadence"
-              title="Sensor de cadencia"
-              description="Cycling Speed & Cadence · rpm"
+              title={t('sensors.cadenceTitle')}
+              description={t('sensors.cadenceDesc')}
               icon={RefreshCw}
-              connectLabel="Conectar cadencia"
+              connectLabel={t('sensors.connectCadence')}
               onConnect={() => bleManager.connectCadence()}
               onDisconnect={() => bleManager.disconnect('cadence')}
             />
@@ -261,27 +254,24 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
 
           <div className="space-y-2">
             <h3 className="label flex items-center gap-1">
-              Mandos y controladores
-              <HelpTip
-                align="left"
-                text="Conecta un Zwift Click/Play o cualquier mando BLE con notificaciones. Luego pulsa cada botón y asígnalo a una acción en el asistente."
-              />
+              {t('sensors.controllerSection')}
+              <HelpTip align="left" text={t('sensors.controllerTip')} />
             </h3>
             <SensorRow
               kind="controller"
-              title="Mando BLE (Zwift Click / Play u otros)"
-              description="Captura de botones y mapeo a acciones de la sesión"
+              title={t('sensors.controllerTitle')}
+              description={t('sensors.controllerDesc')}
               icon={Gamepad2}
-              connectLabel="Conectar Zwift"
+              connectLabel={t('sensors.connectZwift')}
               onConnect={() => bleManager.connectController(false)}
               onDisconnect={() => bleManager.disconnect('controller')}
             />
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="ghost" onClick={() => void bleManager.connectController(true)}>
-                <Bluetooth size={13} /> Buscar cualquier mando BLE
+                <Bluetooth size={13} /> {t('sensors.searchAny')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => openModal('button-mapper')}>
-                <Gamepad2 size={13} /> Asistente de mapeo de botones
+                <Gamepad2 size={13} /> {t('sensors.mapper')}
               </Button>
             </div>
           </div>
@@ -298,24 +288,24 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
             label="PowerMatch"
             description={
               powerMatchReady
-                ? 'Ajusta dinámicamente la resistencia del rodillo para igualar la lectura del potenciómetro externo.'
+                ? t('sensors.powerMatchReady')
                 : samePowerDevice
-                  ? 'El potenciómetro conectado parece ser el mismo rodillo. Conecta un potenciómetro independiente (bielas, pedales…) para usar PowerMatch.'
-                  : 'Conecta el rodillo y un potenciómetro externo para activarlo.'
+                  ? t('sensors.powerMatchSame')
+                  : t('sensors.powerMatchConnect')
             }
           />
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="label">Registro BLE</h3>
+            <h3 className="label">{t('sensors.log')}</h3>
             <Button size="sm" variant="ghost" onClick={clearLogs}>
-              <Trash2 size={12} /> Limpiar
+              <Trash2 size={12} /> {t('sensors.clear')}
             </Button>
           </div>
           <div className="max-h-40 overflow-y-auto rounded-xl border border-cockpit-700/60 bg-cockpit-950/60 p-2 font-mono text-[0.625rem] leading-relaxed">
             {logs.length === 0 ? (
-              <p className="p-2 text-slate-500">Sin actividad todavía.</p>
+              <p className="p-2 text-slate-500">{t('sensors.noLogs')}</p>
             ) : (
               logs
                 .slice()
