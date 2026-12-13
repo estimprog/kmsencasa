@@ -32,7 +32,7 @@ export function WorkoutCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-slate-100">{workout.name}</h3>
-          <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">{workout.description}</p>
+          <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">{workout.description}</p>
         </div>
         {workout.builtin ? <Badge tone="accent">Oficial</Badge> : <Badge>Propio</Badge>}
       </div>
@@ -51,7 +51,7 @@ export function WorkoutCard({
         <Clock size={12} /> {formatDuration(duration)}
         <span>·</span>
         <span>{workout.blocks.length} bloques</span>
-        <span className="ml-auto font-mono text-[10px]">
+        <span className="ml-auto font-mono text-[11px]">
           IF {intensity.toFixed(2)} · {tss} TSS
         </span>
       </div>

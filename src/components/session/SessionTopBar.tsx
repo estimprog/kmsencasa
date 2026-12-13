@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Map as MapIcon,
   Mountain,
+  Pause,
   Play,
   Radio,
   Square,
@@ -35,15 +36,28 @@ export function SessionTopBar() {
   const elapsed = useSessionStore(s => s.elapsed);
   const distance = useSessionStore(s => s.distance);
   const paused = useSessionStore(s => s.paused);
+  const togglePause = useSessionStore(s => s.togglePause);
   const view = useSessionStore(s => s.view);
   const setView = useSessionStore(s => s.setView);
   const resetSession = useSessionStore(s => s.resetSession);
   const setAppView = useAppStore(s => s.setView);
   const units = useSettingsStore(s => s.settings.units);
   const [finishOpen, setFinishOpen] = useState(false);
+  const [discardConfirm, setDiscardConfirm] = useState(false);
 
   const title = route?.name ?? workout?.name ?? 'Sesión libre';
   const modeLabel = mode === 'route' ? 'Ruta GPS' : mode === 'workout' ? 'Entrenamiento' : 'Libre';
+
+  const confirmDiscard = () => {
+    setDiscardConfirm(false);
+    setFinishOpen(false);
+    if (bleManager.isConnected('trainer')) void bleManager.sendTrainer({ mode: 'stop' });
+    const state = useSessionStore.getState();
+    const fan = useSettingsStore.getState().settings.fan;
+    if (state.fanOn) void sendFanState(false, fan, { hr: state.heartRate, power: state.power });
+    resetSession();
+    setAppView('dashboard');
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-cockpit-700/60 bg-cockpit-950/90 backdrop-blur">
@@ -60,6 +74,14 @@ export function SessionTopBar() {
               <span className={cn('h-1.5 w-1.5 rounded-full', paused ? 'bg-amber-400' : 'animate-pulse bg-emerald-400')} />
               {paused ? 'Pausa' : 'En marcha'}
             </span>
+            <button
+              onClick={togglePause}
+              className="touch-target flex items-center gap-1 rounded-md border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:border-accent/50 hover:text-white"
+              aria-label={paused ? 'Reanudar la sesión' : 'Pausar la sesión'}
+            >
+              {paused ? <Play size={10} /> : <Pause size={10} />}
+              {paused ? 'Reanudar' : 'Pausar'}
+            </button>
           </div>
         </div>
 
@@ -70,6 +92,7 @@ export function SessionTopBar() {
               <button
                 key={tab.id}
                 onClick={() => setView(tab.id)}
+                aria-pressed={view === tab.id}
                 className={cn(
                   'flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors',
                   view === tab.id ? 'bg-accent/15 text-accent-soft' : 'text-slate-500 hover:bg-cockpit-800 hover:text-slate-300',
@@ -85,8 +108,9 @@ export function SessionTopBar() {
           <SensorStatusPills compact />
           <button
             onClick={() => useAppStore.getState().openModal('sensors')}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-accent"
+            className="touch-target flex h-7 w-7 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-accent"
             title="Sensores"
+            aria-label="Gestionar sensores"
           >
             <Radio size={12} />
           </button>
@@ -101,41 +125,64 @@ export function SessionTopBar() {
 
       <Modal
         open={finishOpen}
-        onClose={() => setFinishOpen(false)}
-        title="Terminar sesión"
-        subtitle="¿Qué quieres hacer con esta sesión?"
+        onClose={() => {
+          setFinishOpen(false);
+          setDiscardConfirm(false);
+        }}
+        title={discardConfirm ? 'Descartar la sesión' : 'Terminar sesión'}
+        subtitle={
+          discardConfirm
+            ? 'Se perderá la sesión en curso si no la guardas antes'
+            : '¿Qué quieres hacer con esta sesión?'
+        }
         size="sm"
       >
-        <div className="space-y-2">
-          <Button
-            variant="primary"
-            className="w-full justify-start"
-            onClick={() => {
-              setFinishOpen(false);
-              finalizeSession(false);
-            }}
-          >
-            <Flag size={15} /> Guardar y ver resumen
-          </Button>
-          <Button variant="secondary" className="w-full justify-start" onClick={() => setFinishOpen(false)}>
-            <Play size={15} /> Seguir entrenando
-          </Button>
-          <Button
-            variant="danger"
-            className="w-full justify-start"
-            onClick={() => {
-              setFinishOpen(false);
-              if (bleManager.isConnected('trainer')) void bleManager.sendTrainer({ mode: 'stop' });
-              const state = useSessionStore.getState();
-              const fan = useSettingsStore.getState().settings.fan;
-              if (state.fanOn) void sendFanState(false, fan, { hr: state.heartRate, power: state.power });
-              resetSession();
-              setAppView('dashboard');
-            }}
-          >
-            <Square size={15} /> Descartar sesión
-          </Button>
-        </div>
+        {discardConfirm ? (
+          <div className="space-y-2">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+              Vas a descartar <strong>{formatDuration(elapsed)}</strong> y{' '}
+              <strong>{formatDistance(distance, units)}</strong> sin guardarlos. No se puede deshacer.
+            </div>
+            <Button variant="danger" className="w-full justify-start" onClick={confirmDiscard}>
+              <Square size={15} /> Sí, descartar
+            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="primary"
+                className="flex-1 justify-center"
+                onClick={() => {
+                  setFinishOpen(false);
+                  setDiscardConfirm(false);
+                  finalizeSession(false);
+                }}
+              >
+                <Flag size={14} /> Guardar y salir
+              </Button>
+              <Button variant="ghost" className="flex-1 justify-center" onClick={() => setDiscardConfirm(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Button
+              variant="primary"
+              className="w-full justify-start"
+              onClick={() => {
+                setFinishOpen(false);
+                finalizeSession(false);
+              }}
+            >
+              <Flag size={15} /> Guardar y ver resumen
+            </Button>
+            <Button variant="secondary" className="w-full justify-start" onClick={() => setFinishOpen(false)}>
+              <Play size={15} /> Seguir entrenando
+            </Button>
+            <Button variant="danger" className="w-full justify-start" onClick={() => setDiscardConfirm(true)}>
+              <Square size={15} /> Descartar sesión
+            </Button>
+          </div>
+        )}
       </Modal>
     </header>
   );

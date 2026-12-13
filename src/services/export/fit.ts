@@ -142,7 +142,7 @@ export function sessionToFit(session: SessionRecord): Uint8Array {
   const startMs = session.date;
   const startTs = toFitDateTime(startMs);
   const endTs = startTs + Math.round(session.duration);
-  const samples = session.samples.length
+  const samples = session.samples?.length
     ? session.samples
     : [{ t: 0, power: 0, hr: 0, cadence: 0, speed: 0, distance: 0, grade: 0, elevation: 0 }];
 

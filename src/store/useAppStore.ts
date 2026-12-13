@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { AppView, SettingsSection } from '@/types';
+import { useSessionStore } from './useSessionStore';
 
 export type ModalKind =
   | 'sensors'
@@ -71,7 +72,24 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
   openModal: modal => set({ modal }),
   closeModal: () => set({ modal: null }),
-  syncFromHash: () => set({ view: viewFromHash() }),
+  syncFromHash: () => {
+    const view = viewFromHash();
+    // Con una sesión activa no se abandona el cockpit por hash/atrás: se
+    // mantiene la vista hasta terminar o descartar (evita perder el contexto).
+    if (useSessionStore.getState().active && view !== 'session') {
+      if (window.location.hash !== '#/session') window.location.hash = '/session';
+      return;
+    }
+    // Limpia el estado transitorio que no pertenece a la vista destino, sin
+    // romper los flujos que lo fijan justo antes de navegar (detalle de sesión,
+    // sección de ajustes).
+    set(state => ({
+      view,
+      modal: null,
+      historySessionId: view === 'history' ? state.historySessionId : null,
+      settingsSection: view === 'settings' ? state.settingsSection : null,
+    }));
+  },
   setSettingsSection: section => set({ settingsSection: section }),
   toast: (message, kind = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

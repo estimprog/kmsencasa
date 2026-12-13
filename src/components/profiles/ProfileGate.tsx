@@ -53,6 +53,15 @@ export function ProfileGate() {
   if (!open || profiles.length < 2) return null;
   const active = profiles.find(p => p.id === activeProfileId) ?? profiles[0];
 
+  // «Continuar» con el perfil activo tampoco puede saltarse su PIN.
+  const continueWithActive = () => {
+    if (active?.pinHash) {
+      setPinProfile(active);
+      return;
+    }
+    finish();
+  };
+
   const choose = async (profile: LocalProfile) => {
     if (profile.pinHash) {
       setPinProfile(profile);
@@ -100,7 +109,7 @@ export function ProfileGate() {
                   <span className="block text-[11px] text-slate-500">
                     FTP {profile.ftp} W · {(profile.ftp / Math.max(1, profile.weightKg)).toFixed(2)} W/kg
                   </span>
-                  <span className="block text-[10px] text-slate-600">{profile.weightKg} kg · FC máx {profile.maxHr}</span>
+                  <span className="block text-[10px] text-slate-500">{profile.weightKg} kg · FC máx {profile.maxHr}</span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-slate-500" />
               </button>
@@ -118,6 +127,7 @@ export function ProfileGate() {
         {pinProfile ? (
           <div className="mx-auto mt-4 max-w-md">
             <PinPrompt
+              key={pinProfile.id}
               profileName={pinProfile.name}
               busy={pinBusy}
               onCancel={() => setPinProfile(null)}
@@ -139,7 +149,7 @@ export function ProfileGate() {
         ) : null}
 
         <div className="mt-5 text-center">
-          <Button variant="ghost" size="sm" onClick={finish}>
+          <Button variant="ghost" size="sm" onClick={continueWithActive}>
             Continuar con {active?.name ?? 'el perfil activo'} <ChevronRight size={12} />
           </Button>
         </div>

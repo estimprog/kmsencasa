@@ -18,12 +18,17 @@ import { APP } from '@/config/app';
 import { cn } from '@/lib/utils';
 import type { AppView } from '@/types';
 
+/** Navegación primaria: 5 destinos (el resto vive agrupado abajo). */
 const NAV: Array<{ view: AppView; label: string; icon: typeof LayoutDashboard }> = [
   { view: 'dashboard', label: 'Inicio', icon: LayoutDashboard },
   { view: 'routes', label: 'Rutas', icon: Map },
   { view: 'workouts', label: 'Entrenamientos', icon: Dumbbell },
   { view: 'history', label: 'Historial', icon: History },
   { view: 'achievements', label: 'Logros', icon: Trophy },
+];
+
+/** Acceso secundario (cuenta y sistema), agrupado en el pie del sidebar. */
+const SECONDARY_NAV: Array<{ view: AppView; label: string; icon: typeof LayoutDashboard }> = [
   { view: 'profile', label: 'Perfil', icon: User },
   { view: 'settings', label: 'Ajustes', icon: Settings },
   { view: 'help', label: 'Ayuda', icon: CircleHelp },
@@ -42,7 +47,7 @@ export function Sidebar() {
         </span>
         <span>
           <span className="block text-base font-bold tracking-tight text-white">{APP.name}</span>
-          <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">Indoor cycling</span>
+          <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Ciclismo indoor</span>
         </span>
       </button>
 
@@ -55,14 +60,30 @@ export function Sidebar() {
         ))}
       </nav>
 
+      <div className="mt-4 grid grid-cols-3 gap-1">
+        {SECONDARY_NAV.map(({ view: v, label, icon: Icon }) => (
+          <button
+            key={v}
+            onClick={() => setView(v)}
+            aria-pressed={view === v}
+            className={cn(
+              'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] transition-colors',
+              view === v ? 'bg-accent/10 text-accent-soft' : 'text-slate-500 hover:bg-cockpit-800 hover:text-slate-300',
+            )}
+          >
+            <Icon size={15} /> {label}
+          </button>
+        ))}
+      </div>
+
       <button
         onClick={() => openModal('sensors')}
-        className="group mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-cockpit-700/70 bg-cockpit-850 px-3 py-2.5 text-left transition-colors hover:border-accent/40"
+        className="group mt-3 flex cursor-pointer items-center gap-3 rounded-xl border border-cockpit-700/70 bg-cockpit-850 px-3 py-2.5 text-left transition-colors hover:border-accent/40"
       >
         <Radio size={17} className={connected ? 'text-emerald-400' : 'text-slate-500'} />
         <span className="flex-1">
           <span className="block text-xs font-medium text-slate-300">Sensores</span>
-          <span className="block text-[10px] text-slate-500">
+          <span className="block text-[11px] text-slate-400">
             {connected ? `${connected} conectado${connected === 1 ? '' : 's'}` : 'Ninguno conectado'}
           </span>
         </span>
@@ -70,7 +91,7 @@ export function Sidebar() {
         <ChevronRight size={14} className="text-slate-600 transition-all group-hover:translate-x-0.5 group-hover:text-accent" />
       </button>
 
-      <div className="mt-4 px-2 text-[10px] leading-relaxed text-slate-600">
+      <div className="mt-4 px-2 text-[11px] leading-relaxed text-slate-400">
         <div>v{APP.version} · {APP.developer}</div>
         <div>
           <a className="hover:text-slate-400" href={APP.website} target="_blank" rel="noreferrer">

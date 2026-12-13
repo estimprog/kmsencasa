@@ -59,13 +59,13 @@ export function GearPanel() {
               className="h-5 flex-1 rounded-sm transition-colors"
               style={{
                 background: active ? '#22d3ee' : passed ? 'rgba(34,211,238,0.35)' : '#1b2432',
-                boxShadow: active ? '0 0 10px rgba(34,211,238,0.6)' : undefined,
+                boxShadow: active ? '0 0 8px -2px rgba(34,211,238,0.35)' : undefined,
               }}
             />
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between font-mono text-[10px] text-slate-600">
+      <div className="mt-2 flex justify-between font-mono text-[10px] text-slate-500">
         <span>{gearIndex <= gearCount / 2 ? 'Desarrollo corto' : 'Desarrollo largo'}</span>
         <span>{gearDevelopment.toFixed(2)} m/vuelta</span>
       </div>

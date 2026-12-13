@@ -1,16 +1,14 @@
 import {
   ArrowRight,
   Bike,
-  CalendarDays,
+  CheckCircle2,
+  Circle,
   Flame,
-  Gauge,
-  Mountain,
   Play,
   Radio,
   Route as RouteIcon,
   Timer,
   Trophy,
-  Zap,
 } from 'lucide-react';
 import { Badge, Button, Card, Metric, ProgressBar, SectionTitle } from '@/components/ui';
 import { RouteCard } from '@/components/routes/RouteCard';
@@ -20,7 +18,6 @@ import { useLibraryStore } from '@/store/useLibraryStore';
 import { useProfileStore } from '@/store/useProfileStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useAppStore } from '@/store/useAppStore';
-import { useSessionStore } from '@/store/useSessionStore';
 import { useSensorStore } from '@/store/useSensorStore';
 import { launchSession } from '@/hooks/useSessionEngine';
 import { ACHIEVEMENTS } from '@/data/achievements';
@@ -35,7 +32,6 @@ export function DashboardView() {
   const units = useSettingsStore(s => s.settings.units);
   const setView = useAppStore(s => s.setView);
   const openModal = useAppStore(s => s.openModal);
-  const summary = useSessionStore(s => s.summary);
   const sensorStatuses = useSensorStore(s => s.statuses);
   const connectedSensors = Object.values(sensorStatuses).filter(s => s.connected).length;
   const trainerConnected = sensorStatuses.trainer.connected;
@@ -57,11 +53,18 @@ export function DashboardView() {
     .slice(0, 3);
 
   const suggested = workouts[0];
+  // Guía de primer uso: sólo mientras falte algo básico.
+  const firstSteps = [
+    { done: connectedSensors > 0, label: 'Conecta tu rodillo o sensores', action: () => openModal('sensors') },
+    { done: !!profile.configuredAt, label: 'Configura tu peso y FTP', action: () => setView('profile') },
+    { done: sessions.length > 0, label: 'Completa tu primera sesión', action: () => launchSession({ mode: 'free' }) },
+  ];
+  const showFirstSteps = firstSteps.some(step => !step.done);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {/* Hero */}
-      <section className="panel grid-lines relative overflow-hidden p-6 md:p-8">
+      <section className="panel relative overflow-hidden p-6 md:p-8">
         <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -69,18 +72,18 @@ export function DashboardView() {
               <Badge tone="accent">
                 <Bike size={11} /> Cockpit indoor
               </Badge>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-slate-600">Sin anuncios mientras ruedas</span>
+              <span className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Sin anuncios mientras ruedas</span>
             </div>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-4xl">
               Tus kilómetros, <span className="text-accent">en casa</span>.
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
+            <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-400">
               Controla tu rodillo interactivo, sube puertos reales, sigue entrenamientos estructurados y persigue a tu
               fantasma. Todo se guarda en tu navegador.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button variant="primary" className="min-h-[48px]" onClick={() => launchSession({ mode: 'free' })}>
-                <Play size={16} /> Sesión libre
+                <Play size={16} /> Empezar a rodar
               </Button>
               <Button onClick={() => setView('routes')}>
                 <RouteIcon size={15} /> Elegir ruta
@@ -88,11 +91,28 @@ export function DashboardView() {
               <Button onClick={() => setView('workouts')}>
                 <Timer size={15} /> Entrenamiento
               </Button>
-              <Button variant="ghost" onClick={() => openModal('sensors')}>
-                <Radio size={15} /> Sensores
-              </Button>
             </div>
-            <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
+
+            {showFirstSteps ? (
+              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                {firstSteps.map(step => (
+                  <button
+                    key={step.label}
+                    onClick={step.action}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-[11px] transition-colors ${
+                      step.done
+                        ? 'border-emerald-500/25 bg-emerald-500/5 text-emerald-300'
+                        : 'border-cockpit-700 bg-cockpit-850/50 text-slate-300 hover:border-accent/40'
+                    }`}
+                  >
+                    {step.done ? <CheckCircle2 size={14} className="shrink-0" /> : <Circle size={14} className="shrink-0 text-slate-500" />}
+                    <span className="min-w-0 flex-1">{step.label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            <p className="mt-2 flex max-w-prose items-start gap-1.5 text-xs leading-relaxed text-slate-400">
               <Radio size={12} className={`mt-0.5 shrink-0 ${connectedSensors ? 'text-emerald-400' : 'text-slate-500'}`} />
               {connectedSensors === 0
                 ? 'Modo simulación listo · Conecta tu rodillo para datos reales'
@@ -101,20 +121,20 @@ export function DashboardView() {
                   : `Rodillo conectado · ${connectedSensors} sensor${connectedSensors === 1 ? '' : 'es'} en total`}
             </p>
           </div>
-          <div className="grid shrink-0 grid-cols-2 gap-3 text-center sm:grid-cols-4 lg:grid-cols-2">
-            <div className="panel-flat px-4 py-3">
+          <div className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-4 text-center sm:grid-cols-4 lg:grid-cols-2">
+            <div>
               <div className="label">FTP</div>
               <div className="numeric text-xl font-bold text-slate-100">{profile.ftp} W</div>
             </div>
-            <div className="panel-flat px-4 py-3">
+            <div>
               <div className="label">Peso</div>
               <div className="numeric text-xl font-bold text-slate-100">{profile.weightKg} kg</div>
             </div>
-            <div className="panel-flat px-4 py-3">
+            <div>
               <div className="label">FC máx</div>
               <div className="numeric text-xl font-bold text-slate-100">{profile.maxHr}</div>
             </div>
-            <div className="panel-flat px-4 py-3">
+            <div>
               <div className="label">Logros</div>
               <div className="numeric text-xl font-bold text-slate-100">
                 {unlocked}/{ACHIEVEMENTS.length}
@@ -161,20 +181,36 @@ export function DashboardView() {
                 Ver todas <ArrowRight size={12} />
               </button>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              {routes.slice(0, 2).map(route => (
-                <RouteCard key={route.id} route={route} onStart={() => launchSession({ mode: 'route', routeId: route.id })} />
-              ))}
-            </div>
+            {routes.length === 0 ? (
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <p className="text-xs text-slate-400">Todavía no hay rutas. Importa un GPX/FIT/TCX o usa las incluidas.</p>
+                <Button size="sm" onClick={() => setView('routes')}>
+                  Añadir ruta
+                </Button>
+              </Card>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {routes.slice(0, 2).map(route => (
+                  <RouteCard key={route.id} route={route} onStart={() => launchSession({ mode: 'route', routeId: route.id })} />
+                ))}
+              </div>
+            )}
           </section>
 
           <section>
-            <SectionTitle hint="recomendado" tip="Los entrenamientos estructurados controlan el rodillo en ERG y te avisan del siguiente bloque con voz y pitidos.">
-              Entrenamiento de hoy
+            <SectionTitle hint="destacado" tip="Los entrenamientos estructurados controlan el rodillo en ERG y te avisan del siguiente bloque con voz y pitidos.">
+              Entrenamiento destacado
             </SectionTitle>
             {suggested ? (
               <WorkoutCard workout={suggested} onStart={() => launchSession({ mode: 'workout', workoutId: suggested.id })} />
-            ) : null}
+            ) : (
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <p className="text-xs text-slate-400">No hay entrenamientos disponibles.</p>
+                <Button size="sm" onClick={() => setView('workouts')}>
+                  Ver entrenamientos
+                </Button>
+              </Card>
+            )}
           </section>
 
           <section>
@@ -205,7 +241,7 @@ export function DashboardView() {
                     </span>
                     <span className="text-right">
                       <span className="numeric block text-xs text-slate-300">{session.avgPower} W</span>
-                      <span className="block text-[10px] text-slate-600">NP {session.normalizedPower} W</span>
+                      <span className="block text-[10px] text-slate-500">NP {session.normalizedPower} W</span>
                     </span>
                   </button>
                 ))
@@ -231,10 +267,10 @@ export function DashboardView() {
                   <div className="numeric text-lg font-bold text-slate-100">
                     {unlocked} <span className="text-xs font-medium text-slate-500">/ {ACHIEVEMENTS.length}</span>
                   </div>
-                  <div className="text-[10px] text-slate-500">medallas desbloqueadas</div>
+                  <div className="text-[11px] text-slate-400">medallas desbloqueadas</div>
                 </div>
               </div>
-              <ProgressBar value={unlocked} max={ACHIEVEMENTS.length} color="#eab308" />
+              <ProgressBar value={unlocked} max={ACHIEVEMENTS.length} color="#eab308" label="Logros desbloqueados" />
               <div className="space-y-3">
                 {nextAchievements.length === 0 ? (
                   <p className="text-xs text-slate-500">¡Todas las medallas conseguidas! 🏆</p>
@@ -247,7 +283,7 @@ export function DashboardView() {
                         </span>
                         <span className="numeric text-slate-500">{Math.round((state?.progress ?? 0) * 100)}%</span>
                       </div>
-                      <ProgressBar className="mt-1" value={(state?.progress ?? 0) * 100} max={100} height={4} color="#eab308" />
+                      <ProgressBar className="mt-1" value={(state?.progress ?? 0) * 100} max={100} height={4} color="#eab308" label={`Progreso de ${def.name}`} />
                     </div>
                   ))
                 )}
@@ -255,59 +291,6 @@ export function DashboardView() {
             </Card>
           </section>
 
-          <section>
-            <SectionTitle tip="Rodillo FTMS, pulsómetro, potenciómetro, cadencia y mando BLE. Todo se conecta desde el diálogo de sensores.">
-              Estado del hardware
-            </SectionTitle>
-            <Card className="space-y-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
-                  <Gauge size={17} />
-                </span>
-                <div className="flex-1">
-                  <p className="text-xs font-medium text-slate-200">Sensores BLE</p>
-                  <p className="text-[10px] text-slate-500">Rodillo, pulso, potencia, cadencia y mando</p>
-                </div>
-                <Button size="sm" variant="ghost" onClick={() => openModal('sensors')}>
-                  Gestionar
-                </Button>
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="panel-flat px-2 py-2">
-                  <Zap size={13} className="mx-auto mb-1 text-slate-500" />
-                  <div className="text-[10px] text-slate-500">Control</div>
-                  <div className="text-[11px] text-slate-300">ERG / Sim</div>
-                </div>
-                <div className="panel-flat px-2 py-2">
-                  <CalendarDays size={13} className="mx-auto mb-1 text-slate-500" />
-                  <div className="text-[10px] text-slate-500">Historial</div>
-                  <div className="text-[11px] text-slate-300">{sessions.length}</div>
-                </div>
-                <div className="panel-flat px-2 py-2">
-                  <Mountain size={13} className="mx-auto mb-1 text-slate-500" />
-                  <div className="text-[10px] text-slate-500">Rutas</div>
-                  <div className="text-[11px] text-slate-300">{routes.length}</div>
-                </div>
-              </div>
-            </Card>
-          </section>
-
-          {summary ? (
-            <section>
-              <SectionTitle>Último resumen</SectionTitle>
-              <Card className="space-y-2">
-                <p className="text-xs text-slate-300">{summary.routeName ?? summary.workoutName ?? 'Sesión libre'}</p>
-                <div className="flex gap-4 text-[11px] text-slate-500">
-                  <span>⏱ {formatDuration(summary.duration)}</span>
-                  <span>🚴 {formatDistance(summary.distance, units)}</span>
-                  <span>⚡ {summary.avgPower} W</span>
-                </div>
-                <Button size="sm" variant="ghost" className="w-full" onClick={() => setView('summary')}>
-                  Ver resumen completo
-                </Button>
-              </Card>
-            </section>
-          ) : null}
         </div>
       </div>
       <AdBanner />

@@ -30,7 +30,7 @@ export function RoutePreviewPanel() {
     return (
       <div className="panel p-4 text-xs text-slate-500">
         <div className="flex items-center gap-2 text-slate-300">
-          <Route size={14} className="text-accent" /> Modo libre
+          <Route size={14} className="text-accent" /> Sesión libre
         </div>
         <p className="mt-1 leading-relaxed">
           Sin ruta cargada. Usa los controles para cambiar pendiente, resistencia o ERG, o inicia una ruta desde la sección
@@ -59,7 +59,7 @@ export function RoutePreviewPanel() {
           {formatDistance(distance, units)} / {formatDistance(route.distance, units)}
         </span>
       </div>
-      <ProgressBar className="mt-2" value={distance} max={route.distance} height={5} />
+      <ProgressBar className="mt-2" value={distance} max={route.distance} height={5} label="Progreso en la ruta" />
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>

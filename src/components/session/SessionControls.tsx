@@ -133,7 +133,7 @@ export function SessionControls() {
                   <Plus size={18} />
                 </Button>
               </div>
-              <div className="mt-1 flex justify-between text-[10px] text-slate-600">
+              <div className="mt-1 flex justify-between text-[10px] text-slate-500">
                 <span>-10%</span>
                 <span>0%</span>
                 <span>+20%</span>
@@ -185,10 +185,10 @@ export function SessionControls() {
           {paused ? <Play size={15} /> : <Pause size={15} />}
           {paused ? 'Reanudar' : 'Pausa'}
         </Button>
-        <Button variant="secondary" onClick={() => applyButtonAction('lap')} title="Lap">
+        <Button variant="secondary" onClick={() => applyButtonAction('lap')} title="Vuelta" aria-label={`Marcar vuelta (${lap})`}>
           <Flag size={15} /> {lap}
         </Button>
-        <Button variant="secondary" onClick={() => applyButtonAction('zoom_map')} title="Zoom mapa">
+        <Button variant="secondary" onClick={() => applyButtonAction('zoom_map')} title="Zoom mapa" aria-label="Cambiar zoom del mapa">
           <ZoomIn size={15} />
         </Button>
       </div>
@@ -198,7 +198,7 @@ export function SessionControls() {
           <Wind size={11} className={fanOn ? 'text-accent' : ''} /> Ventilador {fanEnabled ? (fanOn ? 'on' : 'espera') : 'off'}
           <span className="text-slate-700">·</span>
           <Monitor size={11} className={wakeLockActive ? 'text-emerald-400' : 'text-slate-600'} />
-          {wakeLockActive ? 'Pantalla on' : 'Sin Wake Lock'}
+          {wakeLockActive ? 'Pantalla encendida' : 'Pantalla normal'}
         </span>
         <Badge tone={powermatch ? 'success' : 'neutral'}>{powermatch ? 'PowerMatch' : 'Sin PowerMatch'}</Badge>
       </div>

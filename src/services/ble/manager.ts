@@ -17,7 +17,7 @@ import {
 } from './ftms';
 import { parseHeartRate } from './hr';
 import { parseCsc, parseCyclingPower } from './power';
-import { controllerCode } from './zwift';
+import { buttonCode, controllerCode, decodeControllerNotification, isZwiftDevice, ZWIFT_RIDE_ON } from './zwift';
 
 type NotifyListener = (ev: Event) => void;
 
@@ -37,6 +37,10 @@ class BleManager {
   private controlWaiters: Array<{ opcode: number; resolve: (ok: boolean) => void }> = [];
   private externalPower: number | null = null;
   private externalCadence: number | null = null;
+  /** Canal de escritura de cada mando (por device.id), para RideOn/keepalive. */
+  private controllerWrites = new Map<string, BluetoothRemoteGATTCharacteristic>();
+  /** Último estado de botones de cada mando, para emitir sólo pulsaciones nuevas. */
+  private controllerPressed = new Map<string, Set<number>>();
 
   setEvents(events: BleEvents): void {
     this.events = events;
@@ -90,10 +94,14 @@ class BleManager {
 
   private wireDisconnect(kind: SensorKind, device: BluetoothDevice): void {
     device.addEventListener('gattserverdisconnected', () => {
-      this.devices.delete(kind);
+      if (this.devices.get(kind) === device) this.devices.delete(kind);
       if (kind === 'trainer') {
         this.trainerControl = null;
         this.cancelControlWaiters();
+      }
+      if (kind === 'controller') {
+        this.controllerWrites.delete(device.id);
+        this.controllerPressed.delete(device.id);
       }
       this.emitStatus(kind, false);
       this.log(`${SENSOR_LABELS[kind]} desconectado`, 'warn');
@@ -402,35 +410,104 @@ class BleManager {
       const options: BluetoothRequestDeviceOptions = generic
         ? { acceptAllDevices: true, optionalServices: [...BLE.optionalServices] }
         : {
-            filters: [{ namePrefix: 'Zwift' }, { services: [BLE.services.zwiftClick] }],
+            filters: [
+              { namePrefix: 'Zwift' },
+              { services: [BLE.services.zwiftClick] },
+              { services: [BLE.services.zwiftRide] },
+            ],
             optionalServices: [...BLE.optionalServices],
           };
       const device = await this.requestDevice(options);
       const server = await device.gatt!.connect();
       const services = await server.getPrimaryServices();
       let subscribed = 0;
+      let writeChar: BluetoothRemoteGATTCharacteristic | null = null;
+      let fallbackWrite: BluetoothRemoteGATTCharacteristic | null = null;
       for (const service of services) {
         const chars = await service.getCharacteristics();
         for (const char of chars) {
+          if (char.properties.write || char.properties.writeWithoutResponse) {
+            if (!fallbackWrite) fallbackWrite = char;
+            // El canal 0003 es el de escritura del protocolo Zwift (RideOn/RESET).
+            if (!writeChar && char.uuid.startsWith('00000003-')) writeChar = char;
+          }
           if (!char.properties.notify && !char.properties.indicate) continue;
           await this.subscribe(char, event => {
             const c = event.target as BluetoothRemoteGATTCharacteristic;
             if (!c.value) return;
-            const code = controllerCode(c.value);
-            this.events.onControllerButton?.(code, device.id, device.name ?? 'Mando BLE');
+            this.handleControllerNotification(device, c.uuid, c.value);
           });
           subscribed++;
         }
       }
       if (subscribed === 0) throw new Error('El dispositivo no tiene notificaciones utilizables.');
+      const write = writeChar ?? fallbackWrite;
+      if (write) this.controllerWrites.set(device.id, write);
       this.devices.set('controller', device);
       this.wireDisconnect('controller', device);
       this.emitStatus('controller', true, device.name ?? 'Mando BLE');
       this.log(`Mando conectado: ${device.name ?? 'BLE'} (${subscribed} canales)`);
+      if (isZwiftDevice(device.name)) {
+        // Los Click/Play necesitan el handshake para reportar correctamente los botones.
+        await this.writeController(device.id, ZWIFT_RIDE_ON, 'RideOn');
+      }
       return true;
     } catch (err) {
       this.log(`Error conectando mando: ${(err as Error).message}`, err instanceof Error && err.name === 'NotFoundError' ? 'info' : 'error');
       return false;
+    }
+  }
+
+  /**
+   * Procesa una notificación de mando. Los Zwift Click/Play envían el estado de
+   * todos sus botones en una máscara (bit a 0 = pulsado), por lo que hay que
+   * decodificarla y emitir una pulsación por botón, no un código por paquete.
+   */
+  private handleControllerNotification(device: BluetoothDevice, characteristicUuid: string, view: DataView): void {
+    const name = device.name ?? 'Mando BLE';
+    const message = decodeControllerNotification(view);
+    switch (message.kind) {
+      case 'buttons': {
+        // En los Zwift los botones llegan por el canal asíncrono (0002); el 0004
+        // es de indicaciones y puede repetir o mezclar datos.
+        if (isZwiftDevice(device.name) && !characteristicUuid.startsWith('00000002-')) return;
+        const previous = this.controllerPressed.get(device.id) ?? new Set<number>();
+        const current = new Set(message.pressedBits);
+        this.controllerPressed.set(device.id, current);
+        for (const bit of current) {
+          if (previous.has(bit)) continue;
+          this.events.onControllerButton?.(buttonCode(bit), device.id, name);
+        }
+        return;
+      }
+      case 'keepalive':
+        if (isZwiftDevice(device.name)) void this.writeController(device.id, ZWIFT_RIDE_ON, 'RideOn (keepalive)');
+        return;
+      case 'battery':
+        if (message.percent !== undefined) this.log(`Batería del mando (${name}): ${message.percent}%`);
+        return;
+      case 'challenge':
+        this.log('Mando Zwift: challenge de desbloqueo recibido.', 'info');
+        return;
+      default: {
+        // Mandos genéricos: mantenemos el comportamiento anterior (código crudo).
+        const code = controllerCode(view);
+        if (isZwiftDevice(device.name)) {
+          this.log(`Mando Zwift: notificación no reconocida ${code}`, 'info');
+        } else {
+          this.events.onControllerButton?.(code, device.id, name);
+        }
+      }
+    }
+  }
+
+  private async writeController(deviceId: string, command: Uint8Array, label: string): Promise<void> {
+    const characteristic = this.controllerWrites.get(deviceId);
+    if (!characteristic) return;
+    try {
+      await this.writeCharacteristic(characteristic, command);
+    } catch (err) {
+      this.log(`Error escribiendo en el mando (${label}): ${(err as Error).message}`, 'warn');
     }
   }
 
@@ -453,6 +530,10 @@ class BleManager {
     }
     if (kind === 'power') this.externalPower = null;
     if (kind === 'cadence') this.externalCadence = null;
+    if (kind === 'controller' && device) {
+      this.controllerWrites.delete(device.id);
+      this.controllerPressed.delete(device.id);
+    }
     this.emitStatus(kind, false);
   }
 

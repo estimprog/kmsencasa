@@ -26,6 +26,7 @@ export function ProfileSwitcher() {
   const [open, setOpen] = useState(false);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [pinProfile, setPinProfile] = useState<LocalProfile | null>(null);
+  const [pinIntent, setPinIntent] = useState<'switch' | 'delete'>('switch');
   const [pinBusy, setPinBusy] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LocalProfile | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -72,6 +73,7 @@ export function ProfileSwitcher() {
       return;
     }
     if (profile.pinHash) {
+      setPinIntent('switch');
       setPinProfile(profile);
       return;
     }
@@ -134,7 +136,15 @@ export function ProfileSwitcher() {
                   </button>
                   {profiles.length > 1 ? (
                     <button
-                      onClick={() => setDeleteTarget(profile)}
+                      onClick={() => {
+                        // Borrar un perfil protegido también exige su PIN.
+                        if (profile.pinHash) {
+                          setPinIntent('delete');
+                          setPinProfile(profile);
+                        } else {
+                          setDeleteTarget(profile);
+                        }
+                      }}
                       className="rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-red-500/10 hover:text-red-300"
                       aria-label={`Eliminar perfil ${profile.name}`}
                       title="Eliminar perfil"
@@ -150,6 +160,7 @@ export function ProfileSwitcher() {
           {pinProfile ? (
             <div className="border-t border-cockpit-700/60 p-2">
               <PinPrompt
+                key={pinProfile.id}
                 profileName={pinProfile.name}
                 busy={pinBusy}
                 onCancel={() => setPinProfile(null)}
@@ -158,8 +169,13 @@ export function ProfileSwitcher() {
                   try {
                     const ok = await verifyPinFor(pinProfile.id, pin);
                     if (ok) {
-                      switchProfile(pinProfile.id);
-                      afterSwitch();
+                      if (pinIntent === 'delete') {
+                        setDeleteTarget(pinProfile);
+                        setPinProfile(null);
+                      } else {
+                        switchProfile(pinProfile.id);
+                        afterSwitch();
+                      }
                     }
                     return ok;
                   } finally {

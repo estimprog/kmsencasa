@@ -36,7 +36,7 @@ export function RouteCard({
             <RouteIcon size={14} className="shrink-0 text-accent" />
             <h3 className="truncate text-sm font-semibold text-slate-100">{route.name}</h3>
           </div>
-          <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">{route.description ?? 'Ruta importada'}</p>
+          <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">{route.description ?? 'Ruta importada'}</p>
         </div>
         <Badge tone="neutral" className="shrink-0 uppercase">
           {route.source === 'sample' ? 'Incluida' : route.source}
@@ -49,21 +49,21 @@ export function RouteCard({
 
       <div className="grid grid-cols-2 gap-2 border-t border-cockpit-700/60 pt-2 text-center sm:grid-cols-4">
         <div>
-          <div className="label text-[9px]">Distancia</div>
+          <div className="label">Distancia</div>
           <div className="numeric text-xs text-slate-200">{formatDistance(route.distance, units)}</div>
         </div>
         <div>
-          <div className="label text-[9px]">Desnivel</div>
+          <div className="label">Desnivel</div>
           <div className="numeric flex items-center justify-center gap-0.5 text-xs text-slate-200">
             <Mountain size={10} className="text-slate-500" /> {route.elevationGain} m
           </div>
         </div>
         <div>
-          <div className="label text-[9px]">Pend. media</div>
+          <div className="label">Pend. media</div>
           <div className="numeric text-xs text-slate-200">{route.avgGrade.toFixed(1)}%</div>
         </div>
         <div>
-          <div className="label text-[9px]" title="Tiempo estimado usando tu FTP y peso al 80% del FTP">
+          <div className="label" title="Tiempo estimado usando tu FTP y peso al 80% del FTP">
             ETA 80% FTP
           </div>
           <div className="numeric text-xs text-slate-200">{eta > 0 ? formatDuration(eta) : '--'}</div>

@@ -254,8 +254,8 @@ export function LegalView() {
 
             <H2>Publicidad de terceros</H2>
             <P>
-              Si aceptas, Google AdSense puede usar cookies para mostrar anuncios en el inicio y en el resumen posterior a la
-              sesión (nunca durante el entrenamiento). Puedes gestionar la personalización en{' '}
+              Si aceptas, Google AdSense puede usar cookies para mostrar anuncios únicamente en el inicio (nunca durante el
+              entrenamiento ni en el resumen posterior). Puedes gestionar la personalización en{' '}
               <a className="text-accent hover:underline" href="https://adssettings.google.com" target="_blank" rel="noreferrer">
                 adssettings.google.com
               </a>{' '}

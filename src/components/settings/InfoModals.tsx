@@ -127,7 +127,7 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
             <ShieldCheck size={13} /> Medidas Bici Plus (otra app de {APP.developer})
           </a>
         </div>
-        <p className="text-[10px] leading-relaxed text-slate-600">
+        <p className="text-[10px] leading-relaxed text-slate-500">
           KmsEnCasa no está afiliada a Zwift, Garmin, Strava ni a ningún fabricante de rodillos. Las marcas pertenecen a sus
           titulares.
         </p>

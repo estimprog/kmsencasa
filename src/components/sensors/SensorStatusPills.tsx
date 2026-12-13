@@ -60,8 +60,9 @@ export function SensorStatusPills({
             onClick={() => handle(kind)}
             disabled={disabled}
             title={`${LABELS[kind]}: ${status.connected ? status.name ?? 'conectado' : 'desconectado'}${status.battery !== undefined ? ` · batería ${status.battery}%` : ''}`}
+            aria-label={`${LABELS[kind]}: ${status.connected ? `conectado${status.name ? ` (${status.name})` : ''}` : 'desconectado'}`}
             className={cn(
-              'focus-ring relative flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium transition-colors',
+              'focus-ring touch-target relative flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium transition-colors',
               status.connected
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                 : 'border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-slate-300',
@@ -87,8 +88,9 @@ export function SensorStatusPills({
       {showManager ? (
         <button
           onClick={() => openModal('sensors')}
-          className="focus-ring flex h-7 w-7 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent"
+          className="focus-ring touch-target flex h-7 w-7 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent"
           title="Gestionar sensores"
+          aria-label="Gestionar sensores"
         >
           <Radio size={12} />
         </button>

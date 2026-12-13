@@ -97,7 +97,7 @@ export function HelpTip({
           e.stopPropagation();
           setPinned(p => !p);
         }}
-        className="rounded-full text-slate-500 transition-colors hover:text-accent focus-visible:text-accent"
+        className="touch-target -m-1 rounded-full p-1 text-slate-500 transition-colors hover:text-accent focus-visible:text-accent"
       >
         <HelpCircle size={size} />
       </button>

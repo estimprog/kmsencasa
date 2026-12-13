@@ -2,6 +2,7 @@ import React, { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ACCENT } from '@/lib/colors';
 import { HelpTip } from './HelpTip';
 
 /* ------------------------------------------------------------------ */
@@ -12,7 +13,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-cockpit-950 hover:bg-accent-soft shadow-glow font-semibold',
+  primary: 'bg-accent text-cockpit-950 hover:bg-accent-soft font-semibold',
   secondary: 'border border-cockpit-600 bg-cockpit-800/80 text-slate-200 hover:border-accent/60 hover:text-white',
   ghost: 'text-slate-400 hover:bg-cockpit-800 hover:text-slate-100',
   danger: 'border border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20',
@@ -36,7 +37,7 @@ export function Button({ className, variant = 'secondary', size = 'md', type = '
     <button
       type={type}
       className={cn(
-        'focus-ring inline-flex select-none items-center justify-center whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40',
+        'focus-ring touch-target inline-flex select-none items-center justify-center whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,
@@ -152,15 +153,18 @@ export function Badge({
 export function ProgressBar({
   value,
   max = 100,
-  color = '#22d3ee',
+  color = ACCENT,
   className,
   height = 8,
+  label = 'Progreso',
 }: {
   value: number;
   max?: number;
   color?: string;
   className?: string;
   height?: number;
+  /** Nombre accesible: sin él el lector anuncia sólo «progress bar 42%». */
+  label?: string;
 }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
@@ -168,6 +172,7 @@ export function ProgressBar({
       className={cn('w-full overflow-hidden rounded-full bg-cockpit-700/70', className)}
       style={{ height }}
       role="progressbar"
+      aria-label={label}
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -244,7 +249,7 @@ export function Field({
 }
 
 export const inputClass =
-  'focus-ring h-10 w-full rounded-xl border border-cockpit-600 bg-cockpit-850 px-3 text-sm text-slate-100 placeholder:text-slate-600';
+  'focus-ring h-10 w-full rounded-xl border border-cockpit-600 bg-cockpit-850 px-3 text-sm text-slate-100 placeholder:text-slate-400';
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputClass, props.className)} />;
@@ -289,9 +294,9 @@ export function Metric({
       <div className="label">{label}</div>
       <div className={cn('numeric mt-1 font-semibold leading-none text-slate-100', sizes[size])} style={color ? { color } : undefined}>
         {value}
-        {unit ? <span className="ml-1 text-[0.45em] font-medium text-slate-500">{unit}</span> : null}
+        {unit ? <span className="ml-1 text-[0.55em] font-medium text-slate-400">{unit}</span> : null}
       </div>
-      {hint ? <div className="mt-1 text-[11px] text-slate-500">{hint}</div> : null}
+      {hint ? <div className="mt-1 text-[11px] text-slate-400">{hint}</div> : null}
     </div>
   );
 }

@@ -8,16 +8,15 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { zoneForHr, zoneForPower } from '@/lib/zones';
 import { formatDistance, formatDuration, formatSpeed } from '@/lib/utils';
 
-function LivePowerSparkline({ samples, ftp }: { samples: Array<{ power: number }>; ftp: number }) {
+function LivePowerSparkline({ powers, ftp }: { powers: number[]; ftp: number }) {
   const geometry = useMemo(() => {
-    const slice = samples.slice(-300);
-    if (slice.length < 2) return null;
-    const max = Math.max(ftp * 1.3, 100, ...slice.map(s => s.power));
-    const points = slice
-      .map((s, i) => `${((i / (slice.length - 1)) * 100).toFixed(2)},${(100 - (s.power / max) * 94 - 3).toFixed(2)}`)
+    if (powers.length < 2) return null;
+    const max = Math.max(ftp * 1.3, 100, ...powers);
+    const points = powers
+      .map((p, i) => `${((i / (powers.length - 1)) * 100).toFixed(2)},${(100 - (p / max) * 94 - 3).toFixed(2)}`)
       .join(' ');
     return { points, max };
-  }, [samples, ftp]);
+  }, [powers, ftp]);
 
   if (!geometry) {
     return <div className="h-10 rounded-lg bg-cockpit-800/40" />;
@@ -45,11 +44,10 @@ export function SessionHud() {
   const gearIndex = useSessionStore(s => s.gearIndex);
   const gearCount = useSessionStore(s => s.gearCount);
   const grade = useSessionStore(s => s.grade);
-  const samples = useSessionStore(s => s.samples);
+  const powerTrace = useSessionStore(s => s.powerTrace);
   const simulatedPower = useSessionStore(s => s.simulatedPower);
   const profile = useProfileStore(s => s.profile);
   const settings = useSettingsStore(s => s.settings);
-  const updateSettings = useSettingsStore(s => s.update);
   const units = settings.units;
   const trainerConnected = useSensorStore(s => s.statuses.trainer.connected);
   const externalPower = useSensorStore(s => s.externalPower);
@@ -83,23 +81,6 @@ export function SessionHud() {
               </span>
               {simulatedPower ? <span className="text-[10px] text-amber-300/80">Potencia simulada (sin sensores)</span> : null}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-1 text-[9px] text-slate-600">
-              <span className="uppercase tracking-wider">Suavizado</span>
-              {[0, 3, 10].map(sec => (
-                <button
-                  key={sec}
-                  onClick={() => updateSettings({ powerSmoothingSec: sec })}
-                  aria-pressed={smoothing === sec}
-                  className={`rounded-md border px-1.5 py-0.5 transition-colors ${
-                    smoothing === sec
-                      ? 'border-accent/50 bg-accent/10 text-accent-soft'
-                      : 'border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-slate-300'
-                  }`}
-                >
-                  {sec === 0 ? 'Instantánea' : `${sec} s`}
-                </button>
-              ))}
-            </div>
           </div>
           <div className="text-right">
             <div className="label">W/kg</div>
@@ -112,7 +93,7 @@ export function SessionHud() {
           <div className="relative h-2.5 overflow-hidden rounded-full bg-gradient-to-r from-slate-500 via-emerald-500 via-40% to-red-500">
             <div className="absolute inset-y-0 w-px bg-white/80" style={{ left: `${Math.min(99, markerPct)}%` }} />
           </div>
-          <div className="mt-1 flex justify-between text-[9px] text-slate-600">
+          <div className="mt-1 flex justify-between text-[10px] text-slate-500">
             <span>0%</span>
             <span>FTP</span>
             <span>130%</span>
@@ -126,7 +107,7 @@ export function SessionHud() {
         </div>
         <div className="mt-3 border-t border-cockpit-700/60 pt-2">
           <div className="label mb-1">Últimos 5 minutos</div>
-          <LivePowerSparkline samples={samples} ftp={profile.ftp} />
+          <LivePowerSparkline powers={powerTrace} ftp={profile.ftp} />
         </div>
       </div>
 
@@ -143,7 +124,7 @@ export function SessionHud() {
             Z{hrZone.zone} · {hrZone.name}
           </span>
         ) : (
-          <p className="mt-1 text-[10px] text-slate-600">Conecta un pulsómetro</p>
+          <p className="mt-1 text-[10px] text-slate-500">Conecta un pulsómetro</p>
         )}
         <div className="mt-4 space-y-3 border-t border-cockpit-700/60 pt-3">
           <Metric label="Cadencia" value={cadence || '--'} unit="rpm" size="sm" />
@@ -155,8 +136,8 @@ export function SessionHud() {
           <Gauge size={12} /> Velocidad
         </div>
         <div className="numeric mt-1 text-4xl font-semibold text-slate-100">
-          {speed.toFixed(1)}
-          <span className="ml-1 text-sm text-slate-500">km/h</span>
+          {(units === 'imperial' ? speed * 0.621371 : speed).toFixed(1)}
+          <span className="ml-1 text-sm text-slate-500">{units === 'imperial' ? 'mph' : 'km/h'}</span>
         </div>
         <div className="mt-4 space-y-3 border-t border-cockpit-700/60 pt-3">
           <Metric label="Distancia" value={formatDistance(distance, units)} size="sm" />

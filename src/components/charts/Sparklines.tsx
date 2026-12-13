@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
+import { ACCENT, BLOCK_COLORS } from '@/lib/colors';
 
 interface Point {
   distance: number;
@@ -9,7 +10,7 @@ interface Point {
 /** Mini perfil de altitud en SVG (ligero, para tarjetas). */
 export function ElevationSparkline({
   points,
-  color = '#22d3ee',
+  color = ACCENT,
   height = 52,
   className,
   markerDistance,
@@ -61,7 +62,7 @@ export function ElevationSparkline({
       className={cn('w-full overflow-visible', className)}
       style={{ height }}
       role="img"
-      aria-label="Perfil de altitud"
+      aria-label={`Perfil de altitud de ${Math.round(geometry.min)} a ${Math.round(geometry.max)} m`}
     >
       <defs>
         <linearGradient id={`spark-${color.replace('#', '')}`} x1="0" y1="0" x2="0" y2="1">
@@ -118,14 +119,6 @@ export function WorkoutSparkline({
       ...blocks.map(b => watts(b.targetMode, b.targetValue)),
       ...blocks.map(b => watts(b.targetMode, b.targetEndValue ?? b.targetValue)),
     ) * 1.15;
-  const colors: Record<string, string> = {
-    warmup: '#38bdf8',
-    interval: '#f97316',
-    recovery: '#22c55e',
-    ramp: '#a855f7',
-    cooldown: '#64748b',
-    steady: '#eab308',
-  };
   let x = 0;
   const shapes = blocks.map((b, i) => {
     const w = (b.duration / total) * 100;
@@ -136,14 +129,21 @@ export function WorkoutSparkline({
       w,
       startH,
       endH,
-      color: colors[b.type] ?? '#22d3ee',
+      color: BLOCK_COLORS[b.type] ?? ACCENT,
       active: activeIndex === i,
     };
     x += w;
     return shape;
   });
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ height }} className="w-full" role="img" aria-label="Perfil del entrenamiento">
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      style={{ height }}
+      className="w-full"
+      role="img"
+      aria-label={`Perfil del entrenamiento: ${blocks.length} bloques`}
+    >
       {shapes.map((s, i) => (
         <polygon
           key={i}

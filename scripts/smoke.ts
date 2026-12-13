@@ -10,6 +10,9 @@ import { bestAveragePower, estimatedFtpFrom20Min } from '../src/lib/efforts';
 import { buildGears } from '../src/lib/gears';
 import { parseHeartRate } from '../src/services/ble/hr';
 import { parseCsc } from '../src/services/ble/power';
+import { decodeControllerNotification } from '../src/services/ble/zwift';
+import { normalizedPower } from '../src/lib/utils';
+import { useSessionStore } from '../src/store/useSessionStore';
 import { parseErgMrc } from '../src/services/parsers/workoutFiles';
 import { blockTargetAt } from '../src/data/workouts';
 import type { BackupPayload, SessionRecord } from '../src/types';
@@ -176,6 +179,37 @@ async function main() {
   parseCsc(cscView(0, 0, 0, 0));
   const csc = parseCsc(cscView(1, 1024, 1, 1024));
   console.log('CSC 1 vuelta/s:', 'cadencia', csc.cadence, 'rpm · velocidad', csc.speedKmh?.toFixed(2), 'km/h');
+
+  /* ---------------- Mando Zwift Click/Play: máscara de botones ---------------- */
+  const notify = (bytes: number[]) => new DataView(new Uint8Array(bytes).buffer);
+  const idle = decodeControllerNotification(notify([0x23, 0x08, 0xff, 0x3f]));
+  const leftPress = decodeControllerNotification(notify([0x23, 0x08, 0xfe, 0x3f]));
+  const plusPress = decodeControllerNotification(notify([0x23, 0x08, 0xff, 0x1f]));
+  console.log(
+    'MANDO Zwift: reposo',
+    idle.kind === 'buttons' ? idle.pressedBits : idle.kind,
+    '· LEFT',
+    leftPress.kind === 'buttons' ? leftPress.pressedBits : leftPress.kind,
+    '· PLUS',
+    plusPress.kind === 'buttons' ? plusPress.pressedBits : plusPress.kind,
+  );
+  check(idle.kind === 'buttons' && idle.pressedBits.length === 0, 'mando en reposo sin botones');
+  check(leftPress.kind === 'buttons' && leftPress.pressedBits.join() === '0', 'mando distingue LEFT');
+  check(plusPress.kind === 'buttons' && plusPress.pressedBits.join() === '12', 'mando distingue PLUS');
+  check(decodeControllerNotification(notify([0x19, 0x10, 0x64])).kind === 'battery', 'mando batería');
+  check(decodeControllerNotification(notify([0x15])).kind === 'keepalive', 'mando keepalive');
+  check(decodeControllerNotification(notify([0xff, 0x03, 0x00])).kind === 'challenge', 'mando challenge');
+  /* ---------------- NP incremental del store == NP completa ---------------- */
+  const powers = Array.from({ length: 180 }, (_, i) => 90 + ((i * 37) % 210));
+  const sessionState = useSessionStore.getState();
+  powers.forEach((power, i) =>
+    sessionState.addSample({ t: i, power, hr: 0, cadence: 0, speed: 0, distance: 0, grade: 0, elevation: 0 }),
+  );
+  const liveNp = useSessionStore.getState().normalizedPower;
+  const expectedNp = normalizedPower(powers);
+  console.log('NP incremental:', liveNp, '· NP completa:', expectedNp);
+  check(liveNp === expectedNp, 'la NP incremental coincide con la completa', { liveNp, expectedNp });
+
   const mrc = parseErgMrc(
     `[COURSE HEADER]\nDESCRIPTION = Smoke MRC\nMINUTES PERCENT\n[END COURSE HEADER]\n[COURSE DATA]\n0.00 50\n2.00 70\n4.00 60`,
     'mrc',

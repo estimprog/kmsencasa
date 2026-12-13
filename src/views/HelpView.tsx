@@ -15,6 +15,7 @@ import {
   Monitor,
   Mountain,
   RefreshCcw,
+  Search,
   ShieldCheck,
   Smartphone,
   Target,
@@ -71,7 +72,7 @@ function CompatibilityCard({ report, onRefresh }: { report: CompatibilityReport;
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="numeric text-2xl font-bold text-slate-50">{report.score}%</span>
-              <span className="text-[9px] uppercase tracking-wider text-slate-500">compatibilidad</span>
+              <span className="text-[10px] uppercase tracking-wider text-slate-400">compatibilidad</span>
             </div>
           </div>
           <div className="min-w-0">
@@ -101,7 +102,7 @@ function CompatibilityCard({ report, onRefresh }: { report: CompatibilityReport;
             </Button>
           </div>
           <p className="text-[11px] leading-relaxed text-slate-500">{report.summary}</p>
-          <ProgressBar className="mt-2" value={report.score} max={100} color={color} height={6} />
+          <ProgressBar className="mt-2" value={report.score} max={100} color={color} height={6} label="Compatibilidad del navegador" />
           <ul className="mt-3 space-y-1.5">
             {report.recommendations.map((rec, i) => (
               <li key={i} className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
@@ -167,9 +168,23 @@ const MODES = [
   { icon: Gauge, title: 'Resistencia', text: 'Control manual 0-100%. Útil para calentar o si el rodillo no soporta los otros modos.' },
 ];
 
+const HELP_SECTIONS = [
+  { id: 'compatibilidad', label: 'Compatibilidad' },
+  { id: 'empezar', label: 'Empezar' },
+  { id: 'modos', label: 'Modos' },
+  { id: 'glosario', label: 'Glosario' },
+  { id: 'atajos', label: 'Atajos' },
+  { id: 'plataformas', label: 'Plataformas' },
+  { id: 'datos', label: 'Datos' },
+];
+
 export function HelpView() {
   const [report, setReport] = useState<CompatibilityReport>(() => detectCompatibility());
+  const [query, setQuery] = useState('');
   const setView = useAppStore(s => s.setView);
+  const q = query.trim().toLowerCase();
+  const glossary = GLOSSARY.filter(item => !q || `${item.term} ${item.text}`.toLowerCase().includes(q));
+  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -192,9 +207,35 @@ export function HelpView() {
         </div>
       </div>
 
-      <CompatibilityCard report={report} onRefresh={() => setReport(detectCompatibility())} />
+      <div className="flex flex-col gap-2">
+        <div className="relative max-w-md">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Buscar en la ayuda (glosario)…"
+            aria-label="Buscar en la ayuda"
+            className="focus-ring h-10 w-full rounded-xl border border-cockpit-600 bg-cockpit-850 pl-8 pr-3 text-sm text-slate-100 placeholder:text-slate-400"
+          />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {HELP_SECTIONS.map(section => (
+            <button
+              key={section.id}
+              onClick={() => goTo(section.id)}
+              className="touch-target rounded-full border border-cockpit-700 bg-cockpit-850 px-2.5 py-1 text-[11px] text-slate-400 transition-colors hover:border-accent/40 hover:text-slate-200"
+            >
+              {section.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      <section>
+      <div id="compatibilidad" className="scroll-mt-20">
+        <CompatibilityCard report={report} onRefresh={() => setReport(detectCompatibility())} />
+      </div>
+
+      <section id="empezar" className="scroll-mt-20">
         <SectionTitle tip="Cuatro pasos para pasar de cero a rodar.">Empieza en 4 pasos</SectionTitle>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {QUICK_START.map(step => {
@@ -212,7 +253,7 @@ export function HelpView() {
         </div>
       </section>
 
-      <section>
+      <section id="modos" className="scroll-mt-20">
         <SectionTitle tip="Los tres modos de control del rodillo se pueden cambiar en caliente desde la sesión.">Modos de control</SectionTitle>
         <div className="grid gap-3 md:grid-cols-3">
           {MODES.map(mode => {
@@ -231,11 +272,14 @@ export function HelpView() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section>
+        <section id="glosario" className="scroll-mt-20">
           <SectionTitle tip="Las métricas que verás en el HUD y en el resumen.">Glosario</SectionTitle>
           <Card className="p-0">
             <div className="divide-y divide-cockpit-700/50">
-              {GLOSSARY.map(item => (
+              {glossary.length === 0 ? (
+                <p className="px-4 py-6 text-center text-xs text-slate-500">Ningún término coincide con «{query}».</p>
+              ) : null}
+              {glossary.map(item => (
                 <details key={item.term} className="group px-4 py-2.5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-slate-200">
                     {item.term}
@@ -249,7 +293,7 @@ export function HelpView() {
         </section>
 
         <div className="space-y-5">
-          <section>
+          <section id="atajos" className="scroll-mt-20">
             <SectionTitle tip="Atajos equivalentes a los botones de un mando BLE (Zwift Click/Play u otro).">Atajos de teclado</SectionTitle>
             <Card className="p-4">
               <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-[11px] text-slate-400 sm:grid-cols-2">
@@ -274,14 +318,14 @@ export function HelpView() {
                   (Ctrl/Cmd + +). La vista de sesión está pensada para leerse a distancia.
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-center text-[10px] text-slate-500">
-                <div className="panel-flat px-2 py-2">
+              <div className="grid grid-cols-3 gap-2 text-center text-[10px] text-slate-400">
+                <div className="px-2 py-2">
                   <Smartphone size={14} className="mx-auto mb-1 text-slate-400" /> 320-640 px
                 </div>
-                <div className="panel-flat px-2 py-2">
+                <div className="px-2 py-2">
                   <Laptop size={14} className="mx-auto mb-1 text-slate-400" /> 641-1279 px
                 </div>
-                <div className="panel-flat px-2 py-2">
+                <div className="px-2 py-2">
                   <Tv size={14} className="mx-auto mb-1 text-slate-400" /> 1280 px+
                 </div>
               </div>
@@ -293,7 +337,7 @@ export function HelpView() {
         </div>
       </div>
 
-      <section>
+      <section id="plataformas" className="scroll-mt-20">
         <SectionTitle tip="Orientativa: el soporte real depende de la versión del navegador y del sistema operativo.">Compatibilidad por plataforma</SectionTitle>
         <Card className="overflow-x-auto p-0">
           <table className="w-full min-w-[560px] text-left text-xs">
@@ -327,7 +371,7 @@ export function HelpView() {
         </Card>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div id="datos" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <Card className="min-w-0 p-4">
           <CardTitle title="Datos y backups" subtitle="Todo local, todo tuyo" icon={<ShieldCheck size={16} />} tip="Exporta un .kmscasa cifrado antes de borrar los datos del navegador." />
           <p className="text-[11px] leading-relaxed text-slate-500">
@@ -356,7 +400,7 @@ export function HelpView() {
               <Bike size={13} /> Medidas Bici Plus
             </a>
           </div>
-          <p className="mt-3 text-[10px] leading-relaxed text-slate-600">
+          <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
             KmsEnCasa no está afiliada a Zwift, Garmin, Strava ni a fabricantes de rodillos. Las marcas pertenecen a sus
             titulares.
           </p>

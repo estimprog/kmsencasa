@@ -9,7 +9,7 @@ import type {
 import { useProfileStore } from '@/store/useProfileStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useLibraryStore } from '@/store/useLibraryStore';
-import { getDb, getAllAchievements, getAllGhosts, getAllProfiles, getAllRoutes, getAllSessions, getAllWorkouts } from '@/services/storage/db';
+import { getDb, getAllAchievements, getAllGhosts, getAllProfiles, getAllRoutes, getAllSessionSamples, getAllSessions, getAllWorkouts } from '@/services/storage/db';
 import { ACTIVE_PROFILE_KEY, DEFAULT_PROFILE, PROFILE_COLORS } from '@/data/defaultProfile';
 
 export type BackupScope = 'profile' | 'device';
@@ -19,11 +19,12 @@ export async function currentBackupPayload(scope: BackupScope = 'device'): Promi
   const profileState = useProfileStore.getState();
   const activeId = profileState.activeProfileId;
   const settings = useSettingsStore.getState().settings;
-  const [profiles, routes, workouts, sessions, achievements, ghosts] = await Promise.all([
+  const [profiles, routes, workouts, sessions, samplesBySession, achievements, ghosts] = await Promise.all([
     getAllProfiles(),
     getAllRoutes(),
     getAllWorkouts(),
     getAllSessions(),
+    getAllSessionSamples(),
     getAllAchievements(),
     getAllGhosts(),
   ]);
@@ -40,7 +41,12 @@ export async function currentBackupPayload(scope: BackupScope = 'device'): Promi
     settings,
     routes,
     workouts: scope === 'device' ? workouts : workouts.filter(w => w.builtin || w.profileId === activeId),
-    sessions: scope === 'device' ? sessions : sessions.filter(s => s.profileId === activeId),
+    // La telemetría se guarda aparte en IndexedDB pero el formato del backup la
+    // mantiene dentro de cada sesión (compatible con backups antiguos).
+    sessions: (scope === 'device' ? sessions : sessions.filter(s => s.profileId === activeId)).map(s => ({
+      ...s,
+      samples: samplesBySession.get(s.id) ?? [],
+    })),
     achievements: scope === 'device' ? achievements : achievements.filter(a => a.profileId === activeId),
     ghosts: scope === 'device' ? ghosts : ghosts.filter(g => g.profileId === activeId),
   };
@@ -110,17 +116,26 @@ export async function applyBackupPayload(payload: BackupPayload): Promise<{ scop
   const db = await getDb();
 
   if (scope === 'device') {
-    const tx = db.transaction(['kv', 'profiles', 'routes', 'workouts', 'sessions', 'achievements', 'ghosts'], 'readwrite');
+    const tx = db.transaction(
+      ['kv', 'profiles', 'routes', 'workouts', 'sessions', 'sessionSamples', 'achievements', 'ghosts'],
+      'readwrite',
+    );
     await tx.objectStore('profiles').clear();
     await tx.objectStore('routes').clear();
     await tx.objectStore('workouts').clear();
     await tx.objectStore('sessions').clear();
+    await tx.objectStore('sessionSamples').clear();
     await tx.objectStore('achievements').clear();
     await tx.objectStore('ghosts').clear();
     for (const profile of profiles) await tx.objectStore('profiles').put(profile);
     for (const route of payload.routes ?? []) await tx.objectStore('routes').put(route);
     for (const workout of payload.workouts ?? []) await tx.objectStore('workouts').put(normalizeWorkout(workout, activeId));
-    for (const session of payload.sessions ?? []) await tx.objectStore('sessions').put(normalizeSession(session, activeId));
+    for (const session of payload.sessions ?? []) {
+      const normalized = normalizeSession(session, activeId);
+      const { samples, ghost: _ghost, ...meta } = normalized;
+      await tx.objectStore('sessions').put(meta);
+      if (samples?.length) await tx.objectStore('sessionSamples').put(samples, normalized.id);
+    }
     for (const achievement of payload.achievements ?? []) {
       await tx.objectStore('achievements').put(normalizeAchievement(achievement, activeId));
     }
@@ -136,7 +151,10 @@ export async function applyBackupPayload(payload: BackupPayload): Promise<{ scop
 
   // Restauración de un único perfil: conserva los demás perfiles del dispositivo.
   const restored = profiles[0];
-  const tx = db.transaction(['profiles', 'routes', 'workouts', 'sessions', 'achievements', 'ghosts'], 'readwrite');
+  const tx = db.transaction(
+    ['profiles', 'routes', 'workouts', 'sessions', 'sessionSamples', 'achievements', 'ghosts'],
+    'readwrite',
+  );
   await tx.objectStore('profiles').put(restored);
   for (const route of payload.routes ?? []) await tx.objectStore('routes').put(route);
 
@@ -150,9 +168,17 @@ export async function applyBackupPayload(payload: BackupPayload): Promise<{ scop
 
   const existingSessions = await tx.objectStore('sessions').getAll();
   for (const session of existingSessions) {
-    if (session.profileId === restored.id) await tx.objectStore('sessions').delete(session.id);
+    if (session.profileId === restored.id) {
+      await tx.objectStore('sessions').delete(session.id);
+      await tx.objectStore('sessionSamples').delete(session.id);
+    }
   }
-  for (const session of payload.sessions ?? []) await tx.objectStore('sessions').put(ownedSession(session, restored.id));
+  for (const session of payload.sessions ?? []) {
+    const owned = ownedSession(session, restored.id);
+    const { samples, ghost: _ghost, ...meta } = owned;
+    await tx.objectStore('sessions').put(meta);
+    if (samples?.length) await tx.objectStore('sessionSamples').put(samples, owned.id);
+  }
 
   const existingAchievements = await tx.objectStore('achievements').getAll();
   for (const achievement of existingAchievements) {

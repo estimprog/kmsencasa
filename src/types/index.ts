@@ -233,7 +233,12 @@ export interface SessionRecord {
   ftp?: number;
   /** Vueltas manuales o automáticas (sólo si hay más de una). */
   laps?: SessionLap[];
-  samples: TelemetrySample[];
+  /**
+   * Telemetría completa. En IndexedDB vive en un store aparte y NO se carga en
+   * la lista del historial: se lee bajo demanda (`getSessionSamples`). En el
+   * resumen recién terminado sí está en memoria.
+   */
+  samples?: TelemetrySample[];
   /** Track temporal para el fantasma (tiempo -> distancia). */
   ghost?: GhostSample[];
   completed: boolean;

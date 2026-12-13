@@ -42,7 +42,7 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
   const save = () => {
     if (!selected) return;
     upsert({
-      deviceId: '*',
+      deviceId: selected.deviceId,
       code: selected.code,
       action,
       label: `${selected.deviceName} · ${selected.code}`,
@@ -93,7 +93,7 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
                     <button
                       onClick={() => setSelected(c)}
                       className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs ${
-                        selected?.code === c.code
+                        selected?.code === c.code && selected?.deviceId === c.deviceId
                           ? 'border-accent/50 bg-accent/10 text-accent-soft'
                           : 'border-cockpit-700 bg-cockpit-800/60 text-slate-300 hover:border-cockpit-500'
                       }`}

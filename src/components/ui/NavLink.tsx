@@ -15,6 +15,7 @@ export function NavLink({
   return (
     <button
       onClick={onClick}
+      aria-current={active ? 'page' : undefined}
       className={cn(
         'focus-ring flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
         active
@@ -40,8 +41,9 @@ export function NavChip({
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+        'touch-target flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
         active
           ? 'border-accent/40 bg-accent/10 text-accent-soft'
           : 'border-cockpit-700 bg-cockpit-850 text-slate-400',

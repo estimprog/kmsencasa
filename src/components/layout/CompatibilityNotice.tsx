@@ -54,7 +54,7 @@ export function CompatibilityNotice() {
             <Badge tone={severe ? 'warning' : 'accent'}>{report.browser}</Badge>
             <Badge tone="neutral">{report.os}</Badge>
           </div>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+          <p className="mt-0.5 max-w-prose text-[11px] leading-relaxed text-slate-400">
             {report.bluetooth.level === 'none'
               ? 'Este navegador no soporta Web Bluetooth: podrás usar la app en modo demo (potencia simulada), pero no conectar rodillo ni sensores. '
               : report.bluetooth.level === 'partial'
@@ -68,7 +68,7 @@ export function CompatibilityNotice() {
           <Button size="sm" variant="ghost" onClick={() => setView('help')}>
             Ver informe <ChevronRight size={12} />
           </Button>
-          <button onClick={dismiss} className="rounded-lg p-1.5 text-slate-500 hover:bg-cockpit-800 hover:text-slate-300" aria-label="Ocultar aviso de compatibilidad">
+          <button onClick={dismiss} className="touch-target rounded-lg p-1.5 text-slate-500 hover:bg-cockpit-800 hover:text-slate-300" aria-label="Ocultar aviso de compatibilidad">
             <X size={14} />
           </button>
         </div>

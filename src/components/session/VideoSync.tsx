@@ -18,6 +18,8 @@ export function VideoSync({ speed }: { speed: number }) {
   const [mode, setMode] = useState<'local' | 'youtube'>('local');
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [ytUrl, setYtUrl] = useState('');
+  const [ytError, setYtError] = useState<string | null>(null);
+  const [ytAttempt, setYtAttempt] = useState(0);
   const [floating, setFloating] = useState(false);
   const [autoSync, setAutoSync] = useState(true);
   const [fileName, setFileName] = useState('');
@@ -52,6 +54,7 @@ export function VideoSync({ speed }: { speed: number }) {
     if (mode !== 'youtube' || !ytId) return;
     let cancelled = false;
     let host: HTMLDivElement | null = null;
+    setYtError(null);
     void loadYouTubeApi()
       .then(YT => {
         if (cancelled || !ytHostRef.current) return;
@@ -73,7 +76,9 @@ export function VideoSync({ speed }: { speed: number }) {
         });
         ytPlayerRef.current = player;
       })
-      .catch(() => undefined);
+      .catch(err => {
+        if (!cancelled) setYtError((err as Error).message);
+      });
     return () => {
       cancelled = true;
       try {
@@ -85,7 +90,7 @@ export function VideoSync({ speed }: { speed: number }) {
       ytReadyRef.current = false;
       host?.remove();
     };
-  }, [mode, ytId]);
+  }, [mode, ytId, ytAttempt]);
 
   useEffect(() => {
     if (!autoSync || mode !== 'youtube' || !ytReadyRef.current || !ytPlayerRef.current) return;
@@ -115,7 +120,12 @@ export function VideoSync({ speed }: { speed: number }) {
           <span className="ml-auto rounded-full bg-cockpit-800 px-2 py-0.5 font-mono text-[10px] text-accent-soft">
             ×{autoSync ? displayRate.toFixed(2) : '1.00'}
           </span>
-          <button className="text-slate-500 hover:text-slate-200" onClick={() => setFloating(f => !f)} title={floating ? 'Acoplar' : 'Flotar'}>
+          <button
+            className="touch-target text-slate-500 hover:text-slate-200"
+            onClick={() => setFloating(f => !f)}
+            title={floating ? 'Acoplar' : 'Flotar'}
+            aria-label={floating ? 'Acoplar el vídeo' : 'Flotar el vídeo'}
+          >
             {floating ? <PanelRightOpen size={14} /> : <PanelRightClose size={14} />}
           </button>
           {(videoUrl || ytId) && (
@@ -147,10 +157,6 @@ export function VideoSync({ speed }: { speed: number }) {
             >
               <Link2 size={12} /> YouTube
             </button>
-            <label className="ml-auto flex cursor-pointer items-center gap-1 text-[10px] text-slate-500">
-              <input type="checkbox" checked={autoSync} onChange={e => setAutoSync(e.target.checked)} className="accent-accent" />
-              Auto-sync
-            </label>
           </div>
 
           {mode === 'local' ? (
@@ -170,7 +176,7 @@ export function VideoSync({ speed }: { speed: number }) {
                   className="min-h-[140px] w-full flex-1 rounded-xl bg-black object-contain"
                   title={fileName}
                 />
-                <p className="mt-1 truncate text-[10px] text-slate-600">{fileName}</p>
+                <p className="mt-1 truncate text-[10px] text-slate-500">{fileName}</p>
               </div>
             )
           ) : (
@@ -184,7 +190,14 @@ export function VideoSync({ speed }: { speed: number }) {
                   aria-label="URL de YouTube"
                 />
               </div>
-              {ytId ? (
+              {ytError ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+                  <span>No se pudo cargar YouTube ({ytError}). ¿Sin conexión?</span>
+                  <Button size="sm" variant="ghost" onClick={() => setYtAttempt(n => n + 1)}>
+                    Reintentar
+                  </Button>
+                </div>
+              ) : ytId ? (
                 <div
                   ref={ytHostRef}
                   className="relative aspect-video w-full overflow-hidden rounded-xl bg-black [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full"
@@ -192,7 +205,7 @@ export function VideoSync({ speed }: { speed: number }) {
               ) : (
                 <p className="text-[11px] text-slate-500">Pega una URL de YouTube para verla mientras ruedas.</p>
               )}
-              <p className="text-[10px] leading-relaxed text-slate-600">
+              <p className="text-[10px] leading-relaxed text-slate-500">
                 En YouTube la velocidad se sincroniza con las tasas disponibles del reproductor (0.25×–2×) mediante su API.
                 En vídeo local el ajuste es continuo.
               </p>
@@ -201,9 +214,6 @@ export function VideoSync({ speed }: { speed: number }) {
 
           <div className="flex items-center justify-between gap-2">
             <Toggle checked={autoSync} onChange={setAutoSync} label="Velocidad sincronizada" />
-            <Button size="sm" variant="ghost" onClick={() => setFloating(f => !f)}>
-              {floating ? 'Acoplar' : 'Flotar'}
-            </Button>
           </div>
         </div>
       </div>

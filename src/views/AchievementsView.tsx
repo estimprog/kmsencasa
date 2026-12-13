@@ -115,9 +115,10 @@ export function AchievementsView() {
                     max={100}
                     height={5}
                     color={isUnlocked ? '#eab308' : '#22d3ee'}
+                    label={`Progreso del logro ${def.name}`}
                   />
                   <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
-                    <span className="text-slate-600">
+                    <span className="text-slate-500">
                       {isUnlocked ? 'Conseguido' : pct === 0 ? 'Sin iniciar' : `En progreso · ${pct}%`}
                     </span>
                     {state?.unlockedAt ? (

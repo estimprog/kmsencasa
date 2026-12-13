@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye, Github, Mail, ShieldCheck } from 'lucide-react';
+import { Eye, Globe, Mail, ShieldCheck } from 'lucide-react';
 import { APP } from '@/config/app';
 import { useAppStore } from '@/store/useAppStore';
 import { cachedVisitCount, fetchVisitCount } from '@/services/visits/abacus';
@@ -19,16 +19,16 @@ export function Footer() {
 
   return (
     <footer className="mt-auto border-t border-cockpit-700/50 px-4 py-5 md:px-8">
-      <div className="flex flex-col gap-3 text-[11px] text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-medium text-slate-500">
+          <span className="font-medium text-slate-400">
             © {new Date().getFullYear()} {APP.developer} · {APP.name}
           </span>
           <a className="inline-flex items-center gap-1 hover:text-slate-400" href={`mailto:${APP.email}`}>
             <Mail size={11} /> {APP.email}
           </a>
           <a className="inline-flex items-center gap-1 hover:text-slate-400" href={APP.website} target="_blank" rel="noreferrer">
-            <Github size={11} /> Web personal
+            <Globe size={11} /> Web personal
           </a>
           {visits !== null ? (
             <span className="inline-flex items-center gap-1" title="Visitas anónimas (Abacus)">

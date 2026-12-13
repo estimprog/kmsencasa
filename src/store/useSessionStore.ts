@@ -12,7 +12,6 @@ import type {
 } from '@/types';
 import type { RoutePosition } from '@/lib/geo';
 import { clamp } from '@/lib/utils';
-import { normalizedPower as computeNormalizedPower } from '@/lib/utils';
 import { buildGears, gearAtIndex } from '@/lib/gears';
 import { useSettingsStore } from './useSettingsStore';
 import { useProfileStore } from './useProfileStore';
@@ -60,7 +59,17 @@ interface SessionState {
   stepTarget: number;
   stepCadence: number | null;
   workoutAdvance: number;
+  /**
+   * Telemetría de la sesión en curso. Se muta en sitio (append-only) para no
+   * copiar el array completo cada segundo; los componentes no deben suscribirse
+   * a este campo: para la gráfica en vivo está `powerTrace`.
+   */
   samples: TelemetrySample[];
+  /** Últimas potencias (máx. 300) para la sparkline del HUD. */
+  powerTrace: number[];
+  /** Acumuladores incrementales de potencia normalizada (ventana de 30 s). */
+  npWindowSum: number;
+  npSum4: number;
   powerSum: number;
   hrSum: number;
   hrCount: number;
@@ -151,6 +160,9 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
   stepCadence: null,
   workoutAdvance: 0,
   samples: [],
+  powerTrace: [],
+  npWindowSum: 0,
+  npSum4: 0,
   powerSum: 0,
   hrSum: 0,
   hrCount: 0,
@@ -219,6 +231,9 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       stepCadence: firstStep?.block.cadence ?? null,
       workoutAdvance: 0,
       samples: [],
+      powerTrace: [],
+      npWindowSum: 0,
+      npSum4: 0,
       powerSum: 0,
       hrSum: 0,
       hrCount: 0,
@@ -257,6 +272,9 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       paused: false,
       finished: false,
       samples: [],
+      powerTrace: [],
+      npWindowSum: 0,
+      npSum4: 0,
       summary: null,
       route: null,
       workout: null,
@@ -355,27 +373,41 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
 
   addSample: sample => {
     const prev = get();
-    const samples = [...prev.samples, sample];
+    // Append en sitio: O(1) por muestra. `samples` sólo se consume al finalizar
+    // la sesión; nadie se suscribe a él (la sparkline usa `powerTrace`).
+    const samples = prev.samples;
+    samples.push(sample);
+    const n = samples.length;
+    // Potencia normalizada incremental: misma media móvil de 30 s que
+    // `normalizedPower`, pero sin recalcular toda la serie en cada muestra.
+    const window = 30;
+    const npWindowSum = prev.npWindowSum + sample.power - (n > window ? samples[n - window - 1].power : 0);
+    const movingAvg = npWindowSum / Math.min(n, window);
+    const npSum4 = prev.npSum4 + movingAvg ** 4;
+    const powerTrace =
+      prev.powerTrace.length >= 300
+        ? [...prev.powerTrace.slice(prev.powerTrace.length - 299), sample.power]
+        : [...prev.powerTrace, sample.power];
     const powerSum = prev.powerSum + sample.power;
     const hrSum = prev.hrSum + sample.hr;
     const hrCount = prev.hrCount + (sample.hr > 0 ? 1 : 0);
     const cadenceSum = prev.cadenceSum + sample.cadence;
     const cadenceCount = prev.cadenceCount + (sample.cadence > 0 ? 1 : 0);
     set({
-      samples,
+      powerTrace,
+      npWindowSum,
+      npSum4,
       powerSum,
       hrSum,
       hrCount,
       cadenceSum,
       cadenceCount,
-      avgPower: Math.round(powerSum / samples.length),
+      avgPower: Math.round(powerSum / n),
       maxPower: Math.max(prev.maxPower, sample.power),
       avgHr: hrCount ? Math.round(hrSum / hrCount) : 0,
       maxHr: Math.max(prev.maxHr, sample.hr),
       avgCadence: cadenceCount ? Math.round(cadenceSum / cadenceCount) : 0,
-      // NP es costoso: se recalcula cada 10 muestras y al finalizar la sesión.
-      normalizedPower:
-        samples.length % 10 === 0 ? computeNormalizedPower(samples.map(s => s.power)) : prev.normalizedPower,
+      normalizedPower: Math.round((npSum4 / n) ** 0.25),
     });
   },
 

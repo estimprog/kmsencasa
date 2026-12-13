@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import type { TelemetrySample } from '@/types';
 import { formatDuration } from '@/lib/utils';
+import { ACCENT } from '@/lib/colors';
 
 function downsample(samples: TelemetrySample[], max = 600): TelemetrySample[] {
   if (samples.length <= max) return samples;
@@ -32,18 +33,32 @@ export function PowerChart({ samples, height = 260 }: { samples: TelemetrySample
     [samples],
   );
 
+  // Resumen textual para lectores de pantalla (el SVG de Recharts no lo es).
+  const summary = useMemo(() => {
+    if (!samples.length) return '';
+    const powers = samples.map(s => s.power);
+    const avg = Math.round(powers.reduce((a, b) => a + b, 0) / powers.length);
+    const max = Math.max(...powers);
+    const hrs = samples.filter(s => s.hr > 0).map(s => s.hr);
+    const avgHr = hrs.length ? Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length) : null;
+    return `Potencia y pulso durante ${formatDuration(samples[samples.length - 1].t)}: potencia media ${avg} W, máxima ${max} W${
+      avgHr !== null ? `, pulso medio ${avgHr} bpm` : ''
+    }.`;
+  }, [samples]);
+
   if (!data.length) {
     return <div className="flex h-40 items-center justify-center text-xs text-slate-500">Sin datos de telemetría.</div>;
   }
 
   return (
-    <div style={{ height }} className="w-full">
+    <figure style={{ height }} className="m-0 w-full">
+      <figcaption className="sr-only">{summary}</figcaption>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
           <defs>
             <linearGradient id="powerFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#22d3ee" stopOpacity={0.02} />
+              <stop offset="0%" stopColor={ACCENT} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={ACCENT} stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid stroke="#1b2432" strokeDasharray="3 3" vertical={false} />
@@ -55,11 +70,11 @@ export function PowerChart({ samples, height = 260 }: { samples: TelemetrySample
             labelStyle={{ color: '#94a3b8' }}
             itemStyle={{ color: '#e2e8f0' }}
           />
-          <Area yAxisId="power" type="monotone" dataKey="power" name="Potencia (W)" stroke="#22d3ee" strokeWidth={1.6} fill="url(#powerFill)" dot={false} />
+          <Area yAxisId="power" type="monotone" dataKey="power" name="Potencia (W)" stroke={ACCENT} strokeWidth={1.6} fill="url(#powerFill)" dot={false} />
           <Line yAxisId="hr" type="monotone" dataKey="hr" name="Pulso (bpm)" stroke="#f97316" strokeWidth={1.4} dot={false} connectNulls />
           <Legend wrapperStyle={{ fontSize: 10, color: '#94a3b8' }} iconType="circle" iconSize={7} />
         </ComposedChart>
       </ResponsiveContainer>
-    </div>
+    </figure>
   );
 }

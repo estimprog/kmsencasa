@@ -32,9 +32,12 @@ export function ProfileView() {
   const [bikeDraft, setBikeDraft] = useState(profile.bike);
   const [status, setStatus] = useState<AutosaveStatus>('saved');
   const [pinDraft, setPinDraft] = useState('');
+  const [pinConfirm, setPinConfirm] = useState('');
   const [pinStatus, setPinStatus] = useState('');
+  const [typing, setTyping] = useState(false);
   const activeLocal = useProfileStore(s => s.profiles.find(p => p.id === s.activeProfileId));
   const setPin = useProfileStore(s => s.setPin);
+  const verifyPinFor = useProfileStore(s => s.verifyPinFor);
   const activeProfileId = useProfileStore(s => s.activeProfileId);
   const dirtyRef = useRef(false);
   const latestRef = useRef({ draft, bikeDraft });
@@ -74,9 +77,10 @@ export function ProfileView() {
     dirtyRef.current = false;
   };
 
-  // Autoguardado con debounce de 450 ms.
+  // Autoguardado con debounce de 450 ms, sólo cuando el usuario no está
+  // escribiendo (evita guardar y clampear valores intermedios, p. ej. «7» en FTP).
   useEffect(() => {
-    if (!dirtyRef.current) return;
+    if (!dirtyRef.current || typing) return;
     if (!valid) {
       setStatus('error');
       return;
@@ -87,7 +91,7 @@ export function ProfileView() {
       setStatus('saved');
     }, 450);
     return () => window.clearTimeout(id);
-  }, [draft, bikeDraft, valid]);
+  }, [draft, bikeDraft, valid, typing]);
 
   // Vuelca cambios pendientes si el usuario cambia de pantalla antes del debounce.
   useEffect(
@@ -118,11 +122,13 @@ export function ProfileView() {
       <div className="flex items-center gap-2">
         <TextInput
           type="number"
-          value={value ?? ''}
+          value={Number.isFinite(value) ? value : ''}
           min={opts.min}
           max={opts.max}
           step={opts.step ?? 1}
-          onChange={e => onChange(Number(e.target.value))}
+          onChange={e => onChange(e.target.value === '' ? Number.NaN : Number(e.target.value))}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           className={opts.error ? 'border-red-500/60' : undefined}
           aria-invalid={opts.error}
         />
@@ -195,9 +201,9 @@ export function ProfileView() {
               </div>
               <button
                 onClick={() => setView('workouts')}
-                className="mt-1 inline-flex items-center gap-0.5 text-[10px] text-accent hover:underline"
+                className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-accent hover:underline"
               >
-                Abrir Test FTP (20 min) <ChevronRight size={10} />
+                Ir a Entrenamientos <ChevronRight size={10} />
               </button>
             </Field>
             {numberField('FC máxima', draft.maxHr, v => edit({ maxHr: v }), {
@@ -322,7 +328,20 @@ export function ProfileView() {
                 }}
                 placeholder="••••"
                 aria-label="PIN de 4 dígitos"
-                className="w-28 text-center font-mono tracking-[0.4em]"
+                className="w-24 text-center font-mono tracking-[0.4em]"
+              />
+              <TextInput
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                value={pinConfirm}
+                onChange={e => {
+                  setPinConfirm(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  setPinStatus('');
+                }}
+                placeholder="Repite"
+                aria-label="Repite el PIN"
+                className="w-24 text-center font-mono tracking-[0.4em]"
               />
               <Button
                 size="sm"
@@ -333,8 +352,13 @@ export function ProfileView() {
                     setPinStatus('El PIN debe tener 4 dígitos.');
                     return;
                   }
+                  if (pinDraft !== pinConfirm) {
+                    setPinStatus('Los PIN no coinciden.');
+                    return;
+                  }
                   await setPin(activeLocal.id, pinDraft);
                   setPinDraft('');
+                  setPinConfirm('');
                   setPinStatus('PIN guardado.');
                 }}
               >
@@ -346,7 +370,14 @@ export function ProfileView() {
                   variant="ghost"
                   onClick={async () => {
                     if (!activeLocal) return;
+                    // Quitar el PIN también exige conocerlo.
+                    if (!(await verifyPinFor(activeLocal.id, pinDraft))) {
+                      setPinStatus('Introduce el PIN actual (arriba) para quitarlo.');
+                      return;
+                    }
                     await setPin(activeLocal.id, null);
+                    setPinDraft('');
+                    setPinConfirm('');
                     setPinStatus('PIN eliminado.');
                   }}
                 >

@@ -5,6 +5,7 @@ import type {
   LocalProfile,
   RouteData,
   SessionRecord,
+  TelemetrySample,
   Workout,
 } from '@/types';
 
@@ -17,6 +18,8 @@ interface KmsDB extends DBSchema {
   routes: { key: string; value: RouteData };
   workouts: { key: string; value: Workout };
   sessions: { key: string; value: SessionRecord; indexes: { 'by-date': number } };
+  /** Telemetría de cada sesión, separada para no cargarla al listar el historial. */
+  sessionSamples: { key: string; value: TelemetrySample[] };
   achievements: { key: string; value: AchievementState };
   ghosts: { key: string; value: GhostTrack };
 }
@@ -25,8 +28,8 @@ let dbPromise: Promise<IDBPDatabase<KmsDB>> | null = null;
 
 export function getDb(): Promise<IDBPDatabase<KmsDB>> {
   if (!dbPromise) {
-    dbPromise = openDB<KmsDB>('kmsencasa', 2, {
-      upgrade(db) {
+    dbPromise = openDB<KmsDB>('kmsencasa', 3, {
+      async upgrade(db, oldVersion, _newVersion, tx) {
         if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
         if (!db.objectStoreNames.contains('profiles')) db.createObjectStore('profiles', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('routes')) db.createObjectStore('routes', { keyPath: 'id' });
@@ -35,8 +38,20 @@ export function getDb(): Promise<IDBPDatabase<KmsDB>> {
           const store = db.createObjectStore('sessions', { keyPath: 'id' });
           store.createIndex('by-date', 'date');
         }
+        if (!db.objectStoreNames.contains('sessionSamples')) db.createObjectStore('sessionSamples');
         if (!db.objectStoreNames.contains('achievements')) db.createObjectStore('achievements', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('ghosts')) db.createObjectStore('ghosts', { keyPath: 'routeId' });
+
+        // v2 -> v3: mover la telemetría de cada sesión a su propio store.
+        if (oldVersion >= 1 && oldVersion < 3) {
+          const sessions = tx.objectStore('sessions');
+          const samplesStore = tx.objectStore('sessionSamples');
+          for (const session of await sessions.getAll()) {
+            const { samples, ghost: _ghost, ...meta } = session;
+            if (samples?.length) await samplesStore.put(samples, session.id);
+            await sessions.put(meta);
+          }
+        }
       },
     }).catch(err => {
       // Permite reintentar si IndexedDB falló (modo privado, cuota, etc.).
@@ -87,13 +102,16 @@ export async function clearProfiles(): Promise<void> {
  */
 export async function deleteProfileData(profileId: string): Promise<void> {
   const db = await getDb();
-  const tx = db.transaction(['profiles', 'sessions', 'workouts', 'achievements', 'ghosts'], 'readwrite');
+  const tx = db.transaction(['profiles', 'sessions', 'sessionSamples', 'workouts', 'achievements', 'ghosts'], 'readwrite');
   const owns = (recordProfileId: string | undefined, key?: string) =>
     (recordProfileId ?? 'default') === profileId || !!key?.startsWith(`${profileId}:`);
 
   const sessions = await tx.objectStore('sessions').getAll();
   for (const session of sessions) {
-    if (owns(session.profileId, session.id)) await tx.objectStore('sessions').delete(session.id);
+    if (owns(session.profileId, session.id)) {
+      await tx.objectStore('sessions').delete(session.id);
+      await tx.objectStore('sessionSamples').delete(session.id);
+    }
   }
   const workouts = await tx.objectStore('workouts').getAll();
   for (const workout of workouts) {
@@ -141,20 +159,50 @@ export async function deleteWorkout(id: string): Promise<void> {
   await db.delete('workouts', id);
 }
 
+/** Metadatos de todas las sesiones, sin telemetría (ordenadas por fecha). */
 export async function getAllSessions(): Promise<SessionRecord[]> {
   const db = await getDb();
   const all = await db.getAll('sessions');
+  // Se ordena en memoria (barato: sólo metadatos) en vez de usar el índice,
+  // para no perder registros heredados sin `date` válido.
   return all.sort((a, b) => b.date - a.date);
 }
 
+/**
+ * Guarda una sesión separando la telemetría: el registro ligero va a
+ * `sessions` y las muestras a `sessionSamples`.
+ */
 export async function putSession(session: SessionRecord): Promise<void> {
   const db = await getDb();
-  await db.put('sessions', session);
+  const tx = db.transaction(['sessions', 'sessionSamples'], 'readwrite');
+  const { samples, ghost: _ghost, ...meta } = session;
+  await tx.objectStore('sessions').put(meta);
+  // Si la sesión llega sin telemetría (p. ej. un guardado parcial) se conserva
+  // la que ya hubiera: nunca se borra por omisión.
+  if (samples?.length) await tx.objectStore('sessionSamples').put(samples, session.id);
+  await tx.done;
 }
 
 export async function deleteSession(id: string): Promise<void> {
   const db = await getDb();
-  await db.delete('sessions', id);
+  const tx = db.transaction(['sessions', 'sessionSamples'], 'readwrite');
+  await tx.objectStore('sessions').delete(id);
+  await tx.objectStore('sessionSamples').delete(id);
+  await tx.done;
+}
+
+/** Telemetría completa de una sesión (bajo demanda). */
+export async function getSessionSamples(id: string): Promise<TelemetrySample[] | undefined> {
+  const db = await getDb();
+  return db.get('sessionSamples', id);
+}
+
+/** Telemetría de todas las sesiones (para exportar un backup completo). */
+export async function getAllSessionSamples(): Promise<Map<string, TelemetrySample[]>> {
+  const db = await getDb();
+  const keys = await db.getAllKeys('sessionSamples');
+  const values = await db.getAll('sessionSamples');
+  return new Map(keys.map((key, i) => [key, values[i]]));
 }
 
 export async function getAllAchievements(): Promise<AchievementState[]> {
@@ -200,7 +248,7 @@ export async function deleteGhostsForRoute(realRouteId: string): Promise<void> {
 
 export async function clearAllData(): Promise<void> {
   const db = await getDb();
-  const stores = ['profiles', 'routes', 'workouts', 'sessions', 'achievements', 'ghosts'] as const;
+  const stores = ['profiles', 'routes', 'workouts', 'sessions', 'sessionSamples', 'achievements', 'ghosts'] as const;
   for (const store of stores) await db.clear(store);
   await db.delete('kv', 'profile');
   await db.delete('kv', 'settings');
@@ -209,6 +257,6 @@ export async function clearAllData(): Promise<void> {
 /** Borra sólo la biblioteca (rutas, entrenos, historial, logros y fantasmas). */
 export async function clearLibrary(): Promise<void> {
   const db = await getDb();
-  const stores = ['routes', 'workouts', 'sessions', 'achievements', 'ghosts'] as const;
+  const stores = ['routes', 'workouts', 'sessions', 'sessionSamples', 'achievements', 'ghosts'] as const;
   for (const store of stores) await db.clear(store);
 }

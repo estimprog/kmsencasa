@@ -27,6 +27,8 @@ export function ToastContainer() {
         return (
           <div
             key={toast.id}
+            // Los errores se anuncian de inmediato; el resto, en modo cortés.
+            role={toast.kind === 'error' ? 'alert' : 'status'}
             className={cn(
               'pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-cockpit-900/95 px-3.5 py-3 text-xs shadow-cockpit backdrop-blur',
               COLORS[toast.kind],
@@ -34,7 +36,11 @@ export function ToastContainer() {
           >
             <Icon size={16} className="mt-0.5 shrink-0" />
             <span className="flex-1 leading-relaxed text-slate-200">{toast.message}</span>
-            <button onClick={() => dismiss(toast.id)} className="text-slate-500 hover:text-slate-300" aria-label="Cerrar aviso">
+            <button
+              onClick={() => dismiss(toast.id)}
+              className="touch-target text-slate-400 hover:text-slate-200"
+              aria-label="Cerrar aviso"
+            >
               <X size={14} />
             </button>
           </div>

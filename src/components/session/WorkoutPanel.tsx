@@ -1,4 +1,4 @@
-import { SkipForward } from 'lucide-react';
+import { SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { ProgressBar } from '@/components/ui';
 import { useSessionStore } from '@/store/useSessionStore';
 import { useProfileStore } from '@/store/useProfileStore';
@@ -6,15 +6,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { blockTargetEndWatts, blockTargetWatts, workoutDuration, workoutSteps } from '@/data/workouts';
 import { formatDuration } from '@/lib/utils';
 import { cn } from '@/lib/utils';
-
-const TYPE_COLORS: Record<string, string> = {
-  warmup: '#38bdf8',
-  interval: '#f97316',
-  recovery: '#22c55e',
-  ramp: '#a855f7',
-  cooldown: '#64748b',
-  steady: '#eab308',
-};
+import { BLOCK_COLORS } from '@/lib/colors';
 
 const TYPE_NAMES: Record<string, string> = {
   warmup: 'Calentamiento',
@@ -56,7 +48,7 @@ export function WorkoutPanel() {
           {formatDuration(workoutTime)} / {formatDuration(total)}
         </span>
       </div>
-      <ProgressBar className="mt-2" value={workoutTime} max={total} height={5} color="#f97316" />
+      <ProgressBar className="mt-2" value={workoutTime} max={total} height={5} color="#f97316" label="Progreso del entrenamiento" />
 
       {current ? (
         <div className="mt-3 rounded-xl border border-cockpit-700/60 bg-cockpit-850/60 p-3">
@@ -71,7 +63,7 @@ export function WorkoutPanel() {
             </div>
             <span
               className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-              style={{ background: `${TYPE_COLORS[current.block.type]}22`, color: TYPE_COLORS[current.block.type] }}
+              style={{ background: `${BLOCK_COLORS[current.block.type]}22`, color: BLOCK_COLORS[current.block.type] }}
             >
               {TYPE_NAMES[current.block.type]}
             </span>
@@ -82,7 +74,7 @@ export function WorkoutPanel() {
               {current.block.freeEffort ? (
                 <>
                   <div className="numeric text-xl font-bold text-violet-300">LIBRE</div>
-                  <div className="text-[9px] text-slate-600">referencia {stepTarget} W · ERG off</div>
+                  <div className="text-[10px] text-slate-500">referencia {stepTarget} W · ERG off</div>
                 </>
               ) : (
                 <>
@@ -92,19 +84,19 @@ export function WorkoutPanel() {
                       <span className="text-xs font-medium text-slate-400"> → {blockTargetEndWatts(current.block, ftp)} W</span>
                     ) : null}
                   </div>
-                  <div className="text-[9px] text-slate-600">{Math.round((stepTarget / Math.max(1, ftp)) * 100)}% FTP</div>
+                  <div className="text-[10px] text-slate-500">{Math.round((stepTarget / Math.max(1, ftp)) * 100)}% FTP</div>
                 </>
               )}
             </div>
             <div>
               <div className="label">Restante</div>
               <div className="numeric text-xl font-bold text-slate-100">{formatDuration(stepRemaining)}</div>
-              <div className="text-[9px] text-slate-600">del bloque</div>
+              <div className="text-[10px] text-slate-500">del bloque</div>
             </div>
             <div>
               <div className="label">Cadencia</div>
               <div className="numeric text-xl font-bold text-slate-100">{stepCadence ?? '--'}</div>
-              <div className="text-[9px] text-slate-600">rpm objetivo</div>
+              <div className="text-[10px] text-slate-500">rpm objetivo</div>
             </div>
           </div>
           {next ? (
@@ -135,7 +127,7 @@ export function WorkoutPanel() {
               >
                 <span
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ background: done ? '#334155' : TYPE_COLORS[step.block.type] }}
+                  style={{ background: done ? '#334155' : BLOCK_COLORS[step.block.type] }}
                 />
                 <span className="w-10 shrink-0 font-mono text-[10px] text-slate-600">{formatDuration(step.startSec)}</span>
                 <span className="flex-1 truncate">{step.block.label ?? TYPE_NAMES[step.block.type]}</span>
@@ -145,8 +137,11 @@ export function WorkoutPanel() {
           })}
         </ul>
       </div>
-      <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[10px] text-slate-600">
-        <span>{voiceEnabled ? '🔊 Avisos por voz activados' : '🔇 Avisos por voz desactivados'}</span>
+      <div className="mt-2 flex items-center justify-between border-t border-cockpit-700/50 pt-2 text-[10px] text-slate-500">
+        <span className="flex items-center gap-1">
+          {voiceEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
+          {voiceEnabled ? 'Avisos por voz activados' : 'Avisos por voz desactivados'}
+        </span>
         <span>{Math.round((workoutTime / total) * 100)}%</span>
       </div>
     </div>

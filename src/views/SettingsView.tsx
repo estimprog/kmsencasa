@@ -32,6 +32,7 @@ import {
   Card,
   CardTitle,
   Field,
+  Modal,
   SectionTitle,
   Select,
   TextInput,
@@ -43,7 +44,6 @@ import { useConsentStore } from '@/store/useConsentStore';
 import { useLibraryStore } from '@/store/useLibraryStore';
 import { useAppStore } from '@/store/useAppStore';
 import { useSessionStore } from '@/store/useSessionStore';
-import { AutosavePill } from '@/components/ui/AutosavePill';
 import { Spinner } from '@/components/ui/Spinner';
 import { beep, ensureAudio, speak } from '@/lib/audio';
 import { APP, DEFAULT_GEAR_CONFIG } from '@/config/app';
@@ -70,7 +70,7 @@ import {
 } from '@/services/drive/googleDrive';
 import { applyBackupPayload, currentBackupPayload, type BackupScope } from '@/services/backup/backupData';
 import { formatDate, readFileAsText, saveBlob } from '@/lib/utils';
-import type { SettingsSection } from '@/types';
+import type { BackupPayload, SettingsSection } from '@/types';
 
 type Tab = SettingsSection;
 
@@ -93,22 +93,20 @@ export function SettingsView() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <SectionTitle
-          hint={<AutosavePill status="saved" />}
-          tip="Todos los ajustes se guardan en IndexedDB de este navegador. Puedes exportarlos cifrados desde Datos y backup."
-        >
+        <SectionTitle tip="Todos los ajustes se guardan en IndexedDB de este navegador. Puedes exportarlos cifrados desde Datos y backup.">
           Ajustes
         </SectionTitle>
         <p className="text-xs text-slate-500">Configura la app, tus sensores, backups cifrados y privacidad.</p>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Secciones de ajustes">
         {TABS.map(t => {
           const Icon = t.icon;
           return (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
+              aria-pressed={tab === t.id}
               className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 tab === t.id
                   ? 'border-accent/40 bg-accent/10 text-accent-soft'
@@ -400,13 +398,23 @@ function SensorsTab() {
             </Field>
             <Field label="Umbral de pulso">
               <div className="flex items-center gap-2">
-                <TextInput type="number" value={settings.fan.hrThreshold} onChange={e => updateFan({ hrThreshold: Number(e.target.value) })} />
+                <TextInput
+                  type="number"
+                  min={0}
+                  value={settings.fan.hrThreshold}
+                  onChange={e => updateFan({ hrThreshold: Math.max(0, Number(e.target.value) || 0) })}
+                />
                 <span className="text-xs text-slate-500">bpm</span>
               </div>
             </Field>
             <Field label="Umbral de potencia">
               <div className="flex items-center gap-2">
-                <TextInput type="number" value={settings.fan.powerThreshold} onChange={e => updateFan({ powerThreshold: Number(e.target.value) })} />
+                <TextInput
+                  type="number"
+                  min={0}
+                  value={settings.fan.powerThreshold}
+                  onChange={e => updateFan({ powerThreshold: Math.max(0, Number(e.target.value) || 0) })}
+                />
                 <span className="text-xs text-slate-500">W</span>
               </div>
             </Field>
@@ -473,6 +481,9 @@ function DataTab() {
   const [selectedFile, setSelectedFile] = useState('');
   const [driveError, setDriveError] = useState<string | null>(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const [backupError, setBackupError] = useState<string | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<{ payload: BackupPayload; source: 'file' | 'drive' } | null>(null);
+  const [pendingReset, setPendingReset] = useState<'settings' | 'profile' | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const requirePassword = (forEncrypt = false): string | null => {
@@ -487,9 +498,13 @@ function DataTab() {
     return password;
   };
 
-  const exportLocal = async () => {
-    const pass = requirePassword(true);
-    if (!pass) return;
+  const exportLocal = async (skipConfirm = false) => {
+    const pass = skipConfirm ? (password.length >= 6 ? password : null) : requirePassword(true);
+    if (!pass) {
+      if (skipConfirm) setBackupError('Introduce la contraseña del backup para exportar el estado actual.');
+      return;
+    }
+    setBackupError(null);
     setBusy('export');
     try {
       const encrypted = await encryptBackup(await currentBackupPayload(backupScope), pass);
@@ -515,12 +530,13 @@ function DataTab() {
     try {
       const encrypted = parseBackupFile(await readFileAsText(file));
       const payload = await decryptBackup(encrypted, pass);
-      const result = await applyBackupPayload(payload);
-      useSessionStore.getState().resetSession();
-      useAppStore.getState().clearHistorySession();
-      toast(`Backup restaurado (${result.scope === 'device' ? 'todo el dispositivo' : 'perfil'})`, 'success');
+      setBackupError(null);
+      // Nunca se aplica en el mismo gesto: primero se confirma el alcance.
+      setPendingRestore({ payload, source: 'file' });
     } catch (err) {
-      toast((err as Error).message, 'error');
+      const message = (err as Error).message;
+      setBackupError(message);
+      toast(message, 'error');
     } finally {
       setBusy(null);
       if (fileRef.current) fileRef.current.value = '';
@@ -536,6 +552,7 @@ function DataTab() {
 
   const failDrive = (err: unknown) => {
     const message = (err as Error).message;
+    setBackupError(message);
     if (/\b401\b/.test(message)) {
       setDriveToken(null);
       setDriveFiles([]);
@@ -606,12 +623,28 @@ function DataTab() {
       const text = await downloadBackup(driveToken, selectedFile);
       const encrypted = parseBackupFile(text);
       const payload = await decryptBackup(encrypted, pass);
-      const result = await applyBackupPayload(payload);
-      useSessionStore.getState().resetSession();
-      useAppStore.getState().clearHistorySession();
-      toast(`Backup de Drive restaurado (${result.scope === 'device' ? 'dispositivo' : 'perfil'})`, 'success');
+      setBackupError(null);
+      setPendingRestore({ payload, source: 'drive' });
     } catch (err) {
       failDrive(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const confirmRestore = async () => {
+    if (!pendingRestore) return;
+    setBusy('restore-apply');
+    try {
+      const result = await applyBackupPayload(pendingRestore.payload);
+      useSessionStore.getState().resetSession();
+      useAppStore.getState().clearHistorySession();
+      toast(`Backup restaurado (${result.scope === 'device' ? 'todo el dispositivo' : 'perfil'})`, 'success');
+      setPendingRestore(null);
+    } catch (err) {
+      const message = (err as Error).message;
+      setBackupError(message);
+      toast(message, 'error');
     } finally {
       setBusy(null);
     }
@@ -674,8 +707,20 @@ function DataTab() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardTitle title="Backup local" subtitle="Archivo .kmscasa cifrado" icon={<HardDriveDownload size={16} />} />
+          {backupError ? (
+            <div className="mb-3 flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] leading-relaxed text-red-200">
+              <span className="flex-1">{backupError}</span>
+              <button
+                onClick={() => setBackupError(null)}
+                aria-label="Descartar error"
+                className="touch-target shrink-0 text-red-300/70 hover:text-red-200"
+              >
+                ×
+              </button>
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => void exportLocal()} disabled={busy !== null}>
+            <Button variant="primary" onClick={() => void exportLocal(false)} disabled={busy !== null}>
               {busy === 'export' ? <Spinner size={13} /> : <FileDown size={14} />}
               {busy === 'export' ? 'Cifrando…' : 'Exportar backup'}
             </Button>
@@ -791,10 +836,10 @@ function DataTab() {
       <Card>
         <CardTitle title="Gestión de datos" subtitle="Todo se guarda en IndexedDB" icon={<Database size={16} />} />
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="ghost" onClick={() => { resetSettings(); toast('Ajustes restablecidos', 'info'); }}>
+          <Button size="sm" variant="ghost" onClick={() => setPendingReset('settings')}>
             Restablecer ajustes
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => { resetProfile(); toast('Perfil restablecido', 'info'); }}>
+          <Button size="sm" variant="ghost" onClick={() => setPendingReset('profile')}>
             Restablecer perfil
           </Button>
           {confirmWipe ? (
@@ -807,10 +852,74 @@ function DataTab() {
             </Button>
           )}
           <Badge tone="neutral" className="ml-auto self-center">
-            {library.sessions.length} sesiones · {library.routes.length} rutas · {library.workouts.length} entrenos
+            {library.sessions.length} sesiones · {library.routes.length} rutas · {library.workouts.length} entrenamientos
           </Badge>
         </div>
       </Card>
+
+      <Modal
+        open={!!pendingRestore}
+        onClose={() => setPendingRestore(null)}
+        title="Restaurar backup"
+        subtitle="Se sustituirán los datos actuales"
+        size="sm"
+      >
+        {pendingRestore ? (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
+              Alcance: <strong>{pendingRestore.payload.scope === 'device' ? 'todo el dispositivo' : 'perfil activo'}</strong> ·{' '}
+              {pendingRestore.payload.sessions?.length ?? 0} sesiones · {pendingRestore.payload.profiles?.length ?? 1} perfiles ·{' '}
+              {pendingRestore.payload.routes?.length ?? 0} rutas.
+              <br />
+              Se sobrescribirán los datos actuales de ese alcance. Esta acción no se puede deshacer.
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="ghost" onClick={() => setPendingRestore(null)}>
+                Cancelar
+              </Button>
+              <Button variant="secondary" onClick={() => void exportLocal(true)} disabled={busy !== null}>
+                Exportar estado actual
+              </Button>
+              <Button variant="danger" onClick={() => void confirmRestore()} disabled={busy !== null}>
+                {busy === 'restore-apply' ? <Spinner size={13} /> : null} Restaurar
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={!!pendingReset}
+        onClose={() => setPendingReset(null)}
+        title="Restablecer datos"
+        size="sm"
+      >
+        <p className="text-xs leading-relaxed text-slate-400">
+          {pendingReset === 'settings'
+            ? 'Se perderán todos los ajustes (unidades, marchas, ventilador, mapeo de botones, Google…). Rutas, sesiones y perfiles no se tocan.'
+            : 'Se perderán el FTP, el peso, las zonas y las medidas de bici del perfil activo. El historial y los logros se conservan.'}
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setPendingReset(null)}>
+            Cancelar
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              if (pendingReset === 'settings') {
+                resetSettings();
+                toast('Ajustes restablecidos', 'info');
+              } else {
+                resetProfile();
+                toast('Perfil restablecido', 'info');
+              }
+              setPendingReset(null);
+            }}
+          >
+            Sí, restablecer
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -879,8 +988,8 @@ function PrivacyTab() {
           )}
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-          Los anuncios se muestran únicamente en el inicio y en el resumen posterior a la sesión, nunca durante el
-          entrenamiento ni en los modales de conexión de sensores.
+          Los anuncios se muestran únicamente en el inicio, nunca durante el entrenamiento, en el resumen posterior ni en
+          los modales de conexión de sensores.
         </p>
       </Card>
 
@@ -946,7 +1055,7 @@ function AboutTab() {
           Desplegable en GitHub Pages con rutas relativas. No afiliada a Zwift, Garmin, Strava ni a fabricantes de
           rodillos. Las marcas pertenecen a sus titulares.
         </p>
-        <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-600">
+        <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
           <MapPin size={12} /> Web Bluetooth requiere HTTPS o localhost.
         </div>
       </Card>

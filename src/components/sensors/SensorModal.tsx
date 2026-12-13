@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BatteryMedium,
   Bike,
   Bluetooth,
   Gamepad2,
@@ -52,7 +53,11 @@ function SensorRow({
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-slate-200">{title}</span>
           {status.connected ? <Badge tone="success">Conectado</Badge> : <Badge>Desconectado</Badge>}
-          {status.battery !== undefined ? <span className="text-[10px] text-slate-500">🔋 {status.battery}%</span> : null}
+          {status.battery !== undefined ? (
+            <span className="flex items-center gap-1 text-[10px] text-slate-500">
+              <BatteryMedium size={11} /> {status.battery}%
+            </span>
+          ) : null}
         </div>
         <p className="truncate text-[11px] text-slate-500">{status.connected ? status.name ?? description : description}</p>
       </div>
@@ -130,6 +135,8 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
           await bleManager.connectController(false);
           break;
       }
+    } catch (err) {
+      useAppStore.getState().toast(`No se pudo conectar: ${(err as Error).message}`, 'error');
     } finally {
       setPairing(null);
     }
@@ -299,14 +306,14 @@ export function SensorModal({ open, onClose }: { open: boolean; onClose: () => v
           </div>
           <div className="max-h-40 overflow-y-auto rounded-xl border border-cockpit-700/60 bg-cockpit-950/60 p-2 font-mono text-[10px] leading-relaxed">
             {logs.length === 0 ? (
-              <p className="p-2 text-slate-600">Sin actividad todavía.</p>
+              <p className="p-2 text-slate-500">Sin actividad todavía.</p>
             ) : (
               logs
                 .slice()
                 .reverse()
                 .map((log, i) => (
                   <div key={`${log.at}-${i}`} className="flex gap-2 px-1 py-0.5">
-                    <span className="shrink-0 text-slate-600">{new Date(log.at).toLocaleTimeString()}</span>
+                    <span className="shrink-0 text-slate-500">{new Date(log.at).toLocaleTimeString()}</span>
                     <span
                       className={cn(
                         log.level === 'error' ? 'text-red-300' : log.level === 'warn' ? 'text-amber-300' : 'text-slate-300',

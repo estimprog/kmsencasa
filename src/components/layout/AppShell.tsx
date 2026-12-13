@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Bike, Play, Radio, Settings2 } from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Bike, CircleHelp, Play, Radio, Settings2 } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Footer } from './Footer';
 import { CookieBanner } from './CookieBanner';
@@ -32,18 +32,23 @@ const TITLES: Record<AppView, string> = {
 const MOBILE_NAV: Array<{ view: AppView; label: string }> = [
   { view: 'dashboard', label: 'Inicio' },
   { view: 'routes', label: 'Rutas' },
-  { view: 'workouts', label: 'Entrenos' },
+  { view: 'workouts', label: 'Entrenamientos' },
   { view: 'history', label: 'Historial' },
   { view: 'achievements', label: 'Logros' },
-  { view: 'profile', label: 'Perfil' },
-  { view: 'settings', label: 'Ajustes' },
-  { view: 'help', label: 'Ayuda' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const view = useAppStore(s => s.view);
   const setView = useAppStore(s => s.setView);
   const openModal = useAppStore(s => s.openModal);
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    document.title = `${TITLES[view]} · KmsEnCasa`;
+    // Mueve el foco al contenido sólo si el usuario no estaba interactuando
+    // con un control (evita robar el foco a quien escribe).
+    if (document.activeElement === document.body) mainRef.current?.focus();
+  }, [view]);
 
   if (view === 'session') {
     return (
@@ -57,6 +62,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:pl-60">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[1600] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-cockpit-950"
+      >
+        Saltar al contenido
+      </a>
       <Sidebar />
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-30 border-b border-cockpit-700/60 bg-cockpit-950/85 backdrop-blur">
@@ -68,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="text-sm font-bold text-white">KmsEnCasa</span>
             </button>
             <div className="hidden md:block">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600">KmsEnCasa</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">KmsEnCasa</p>
               <h1 className="text-sm font-semibold text-slate-200">{TITLES[view]}</h1>
             </div>
             <div className="ml-auto flex items-center gap-3">
@@ -78,24 +89,32 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 onClick={() => launchSession({ mode: 'free' })}
                 className={cn(
-                  'focus-ring hidden min-h-[48px] items-center gap-1.5 rounded-full bg-accent px-5 text-sm font-semibold text-cockpit-950 hover:bg-accent-soft lg:flex',
+                  'focus-ring touch-target flex min-h-[48px] items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-semibold text-cockpit-950 hover:bg-accent-soft lg:px-5',
                 )}
+                aria-label="Iniciar sesión libre"
               >
-                <Play size={14} /> Sesión libre
+                <Play size={14} /> <span className="hidden lg:inline">Sesión libre</span>
               </button>
               <button
                 onClick={() => openModal('sensors')}
-                className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent xl:hidden"
+                className="focus-ring touch-target flex h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent xl:hidden"
                 aria-label="Sensores"
               >
                 <Radio size={14} />
               </button>
               <button
                 onClick={() => setView('settings')}
-                className="focus-ring hidden h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent sm:flex"
+                className="focus-ring touch-target flex h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent"
                 aria-label="Ajustes"
               >
                 <Settings2 size={14} />
+              </button>
+              <button
+                onClick={() => setView('help')}
+                className="focus-ring touch-target flex h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent md:hidden"
+                aria-label="Ayuda"
+              >
+                <CircleHelp size={14} />
               </button>
               <ProfileSwitcher />
             </div>
@@ -109,9 +128,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <CompatibilityNotice />
-        <UpdateBanner />
-        <main className="flex-1 px-4 py-5 md:px-8 md:py-7">{children}</main>
+        {/* Un único slot de avisos: se muestra el más prioritario (compatibilidad
+            antes que versión) en lugar de apilarlos. */}
+        <div className="[&>*+*]:hidden">
+          <CompatibilityNotice />
+          <UpdateBanner />
+        </div>
+        <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 px-4 py-5 focus:outline-none md:px-8 md:py-7">
+          {children}
+        </main>
         <Footer />
       </div>
       <CookieBanner />

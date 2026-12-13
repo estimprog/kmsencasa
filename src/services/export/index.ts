@@ -1,5 +1,6 @@
 import type { SessionRecord } from '@/types';
 import { saveBlob, slugify } from '@/lib/utils';
+import { getSessionSamples } from '@/services/storage/db';
 import { sessionToTcx } from './tcx';
 import { sessionToFit } from './fit';
 
@@ -14,9 +15,12 @@ export function exportSessionBlob(session: SessionRecord, format: ExportFormat):
 }
 
 export async function downloadSession(session: SessionRecord, format: ExportFormat): Promise<'picker' | 'download' | 'cancelled'> {
+  // La telemetría no se mantiene en memoria en el historial: se lee al exportar.
+  const full: SessionRecord =
+    session.samples?.length ? session : { ...session, samples: (await getSessionSamples(session.id)) ?? [] };
   const label = session.routeName ?? session.workoutName ?? session.mode;
   const base = slugify(`kmsencasa-${label}-${new Date(session.date).toISOString().slice(0, 10)}`);
-  return saveBlob(exportSessionBlob(session, format), `${base}.${format}`, `Sesión ${format.toUpperCase()} de KmsEnCasa`);
+  return saveBlob(exportSessionBlob(full, format), `${base}.${format}`, `Sesión ${format.toUpperCase()} de KmsEnCasa`);
 }
 
 export { sessionToTcx, sessionToFit };

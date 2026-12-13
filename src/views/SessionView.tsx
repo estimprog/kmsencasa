@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Bike } from 'lucide-react';
-import { Button, EmptyState } from '@/components/ui';
+import { Button, EmptyState, Modal } from '@/components/ui';
 import { SessionTopBar } from '@/components/session/SessionTopBar';
 import { SessionHud } from '@/components/session/Telemetry';
 import { SessionMap } from '@/components/session/SessionMap';
@@ -10,15 +10,14 @@ import { WorkoutPanel } from '@/components/session/WorkoutPanel';
 import { GearPanel } from '@/components/session/GearPanel';
 import { GhostIndicator } from '@/components/session/GhostIndicator';
 import { SessionControls } from '@/components/session/SessionControls';
+import { SessionMobileBar } from '@/components/session/SessionMobileBar';
 import { VideoSync } from '@/components/session/VideoSync';
-import { useSessionEngine } from '@/hooks/useSessionEngine';
 import { useSessionStore } from '@/store/useSessionStore';
 import { useAppStore } from '@/store/useAppStore';
-import { actionFromKeyboard } from '@/services/ble/zwift';
+import { actionFromKeyboard, CONTROLLER_ACTIONS } from '@/services/ble/zwift';
 
 /** Pantalla de sesión a pantalla completa: sin anuncios ni distracciones. */
 export function SessionView() {
-  useSessionEngine();
   const active = useSessionStore(s => s.active);
   const finished = useSessionStore(s => s.finished);
   const view = useSessionStore(s => s.view);
@@ -30,14 +29,24 @@ export function SessionView() {
   const workout = useSessionStore(s => s.workout);
   const applyButtonAction = useSessionStore(s => s.applyButtonAction);
   const setAppView = useAppStore(s => s.setView);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (document.querySelector('[role="dialog"]')) return;
       const target = event.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName)) return;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       if (target?.isContentEditable) return;
+      // «?» muestra la ayuda de atajos en cualquier momento.
+      if (event.key === '?') {
+        event.preventDefault();
+        setShortcutsOpen(open => !open);
+        return;
+      }
+      // Con el foco en un botón, Espacio/Enter ya activan ese botón: no los
+      // duplicamos, pero el resto de atajos (marchas, ERG, vistas) siguen vivos.
+      if (target?.tagName === 'BUTTON' && (event.key === ' ' || event.key === 'Enter')) return;
       const action = actionFromKeyboard(event);
       if (!action) return;
       event.preventDefault();
@@ -72,7 +81,7 @@ export function SessionView() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <SessionTopBar />
-      <div className="grid min-h-0 flex-1 gap-2 overflow-y-auto p-2 lg:grid-cols-[minmax(0,1fr)_370px] lg:overflow-hidden">
+      <div className="grid min-h-0 flex-1 gap-2 overflow-y-auto p-2 pb-20 lg:grid-cols-[minmax(0,1fr)_370px] lg:overflow-hidden lg:pb-2">
         <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:overflow-y-auto lg:pr-1">
           {view === 'hud' ? <SessionHud /> : null}
 
@@ -121,6 +130,27 @@ export function SessionView() {
           <SessionControls />
         </aside>
       </div>
+      <SessionMobileBar />
+      <Modal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        title="Atajos de teclado"
+        subtitle="Equivalentes a los botones del mando"
+        size="sm"
+      >
+        <div className="grid gap-1.5 sm:grid-cols-2">
+          {CONTROLLER_ACTIONS.map(a => (
+            <div
+              key={a.action}
+              className="flex items-center justify-between gap-2 rounded-lg border border-cockpit-700/60 bg-cockpit-850/50 px-2.5 py-1.5 text-[11px] text-slate-300"
+            >
+              <span className="truncate">{a.label}</span>
+              <kbd className="rounded border border-cockpit-600 bg-cockpit-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">{a.key}</kbd>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-[10px] text-slate-500">Pulsa «?» en cualquier momento para abrir o cerrar esta lista.</p>
+      </Modal>
     </div>
   );
 }

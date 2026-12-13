@@ -82,7 +82,7 @@ function lapXml(params: {
 export function sessionToTcx(session: SessionRecord): string {
   const start = session.date;
   const startIso = iso(start);
-  const samples = session.samples.length ? session.samples : [];
+  const samples = session.samples ?? [];
   const laps: SessionLap[] = session.laps && session.laps.length > 1 ? session.laps : [];
 
   const lapStrings = laps.length

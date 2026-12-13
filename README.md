@@ -25,7 +25,7 @@ Simulador y controlador de rodillos interactivos de ciclismo, 100 % en el navega
 - **Vídeo sincronizado (estilo Rouvy / Kinomap)**: reproduce un vídeo local o de YouTube en ventana acoplada o flotante y ajusta su velocidad de reproducción a tu velocidad virtual.
 - **Gamificación local**: logros, historial, resumen post-sesión y exportación **TCX/FIT** para Strava/Garmin.
 - **Backups cifrados** AES-256-GCM + PBKDF2 (Web Crypto), locales (`.kmscasa`) o en **Google Drive** (opcional, scope `drive.file`).
-- **Privacidad**: RGPD/LSSI-CE, consentimiento de cookies y AdSense **sólo con consentimiento y nunca dentro de una sesión** (se muestra únicamente en el inicio y el resumen), contador anónimo de visitas.
+- **Privacidad**: RGPD/LSSI-CE, consentimiento de cookies y AdSense **sólo con consentimiento y nunca dentro de una sesión** (se muestra únicamente en el inicio), contador anónimo de visitas.
 - **Diseño adaptativo**: de 320 px a televisores 4K, con escala de interfaz configurable y HUD de alto contraste.
 - **Compatibilidad transparente**: detecta navegador, sistema y APIs disponibles, muestra un informe con porcentaje de compatibilidad y recomendaciones.
 - **Ayuda integrada**: pantalla de ayuda completa y botones `?` contextuales en las secciones principales.

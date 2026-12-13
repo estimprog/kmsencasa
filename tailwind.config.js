@@ -29,13 +29,17 @@ export default {
           z7: '#a855f7',
         },
       },
+      // Stack real del sistema: no se cargan fuentes externas (privacidad y
+      // offline), así que no prometemos familias que no existen.
       fontFamily: {
-        mono: ['"JetBrains Mono"', '"SFMono-Regular"', 'Consolas', 'monospace'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        mono: ['ui-monospace', '"Cascadia Mono"', '"SF Mono"', 'Consolas', 'monospace'],
+        sans: ['system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
       boxShadow: {
-        cockpit: '0 0 0 1px rgba(148, 163, 184, 0.08), 0 18px 60px -24px rgba(0, 0, 0, 0.9)',
-        glow: '0 0 24px -6px rgba(34, 211, 238, 0.55)',
+        // Sombra con offset y desenfoque contenido: el halo de 60px en cada panel
+        // se leía como decoración repetida.
+        cockpit: '0 0 0 1px rgba(148, 163, 184, 0.06), 0 12px 36px -20px rgba(0, 0, 0, 0.8)',
+        glow: '0 0 20px -8px rgba(34, 211, 238, 0.35)',
       },
       animation: {
         'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',

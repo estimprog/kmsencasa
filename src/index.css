@@ -52,7 +52,7 @@
   }
 
   input[type='range']::-webkit-slider-thumb {
-    @apply h-4 w-4 appearance-none rounded-full border-2 border-cockpit-950 bg-accent shadow-glow;
+    @apply h-4 w-4 appearance-none rounded-full border-2 border-cockpit-950 bg-accent;
   }
 
   button:focus-visible,
@@ -92,7 +92,16 @@
   }
 
   .label {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500;
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  /* En punteros táctiles garantiza el mínimo de 44x44 px (WCAG 2.5.8) sin
+     engordar la interfaz en escritorio. */
+  @media (pointer: coarse) {
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
 
   .focus-ring {
@@ -108,13 +117,6 @@
     background-position: right 0.65rem center;
     background-size: 1rem;
     padding-right: 2.25rem;
-  }
-
-  .grid-lines {
-    background-image:
-      linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-    background-size: 32px 32px;
   }
 }
 

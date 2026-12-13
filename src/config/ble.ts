@@ -13,6 +13,8 @@ export const BLE = {
     deviceInformation: '0000180a-0000-1000-8000-00805f9b34fb',
     zwiftClick: '00000001-19ca-4651-86e5-fa29dcdd09d1',
     zwiftPlay: '00000001-19ca-4651-86e5-fa29dcdd09d1',
+    /** Servicio «ride» que anuncian los Click/Play v2 (características 0002/0003/0004). */
+    zwiftRide: '0000fc82-0000-1000-8000-00805f9b34fb',
   },
   characteristics: {
     indoorBikeData: '00002ad2-0000-1000-8000-00805f9b34fb',
@@ -34,6 +36,10 @@ export const BLE = {
     firmwareRevision: '00002a26-0000-1000-8000-00805f9b34fb',
     zwiftClickNotify: '00000002-19ca-4651-86e5-fa29dcdd09d1',
     zwiftPlayNotify: '00000002-19ca-4651-86e5-fa29dcdd09d1',
+    /** Canal de escritura (RideOn, RESET). */
+    zwiftClickWrite: '00000003-19ca-4651-86e5-fa29dcdd09d1',
+    /** Canal de indicaciones síncronas. */
+    zwiftClickSync: '00000004-19ca-4651-86e5-fa29dcdd09d1',
   },
   /** Opcodes del FTMS Indoor Bike Control Point. */
   ftms: {
@@ -65,6 +71,7 @@ export const BLE = {
     '0000180f-0000-1000-8000-00805f9b34fb',
     '0000180a-0000-1000-8000-00805f9b34fb',
     '00000001-19ca-4651-86e5-fa29dcdd09d1',
+    '0000fc82-0000-1000-8000-00805f9b34fb',
   ],
 } as const;
 

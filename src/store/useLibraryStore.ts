@@ -207,8 +207,9 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
 
   addSession: async session => {
     const profileId = activeProfileId();
-    const stored: SessionRecord = { ...session, profileId };
-    await putSession(stored);
+    await putSession({ ...session, profileId });
+    // En memoria sólo metadatos: la telemetría se relee del store dedicado.
+    const { samples: _samples, ghost: _ghost, ...stored }: SessionRecord = { ...session, profileId };
     const sessions = [stored, ...get().sessions].sort((a, b) => b.date - a.date);
     const achievements = evaluateAchievements(sessions, get().achievements, achievementContext());
     await persistAchievements(achievements, profileId);

@@ -201,18 +201,28 @@ export function finalizeSession(completed: boolean): SessionRecord | null {
   };
 
   state.finishSession(summary);
-  void useLibraryStore.getState().addSession(summary);
+  void useLibraryStore
+    .getState()
+    .addSession(summary)
+    .catch(err => {
+      useAppStore
+        .getState()
+        .toast(`No se pudo guardar la sesión en el historial: ${(err as Error).message}`, 'error');
+    });
   if (state.fanOn && useSettingsStore.getState().settings.fan.enabled) {
     void sendFanState(false, useSettingsStore.getState().settings.fan, { hr: state.heartRate, power: state.power });
   }
   if (state.mode === 'route' && state.route && completed && summary.ghost && summary.ghost.length > 2) {
-    void useLibraryStore.getState().saveGhost({
-      routeId: state.route.id,
-      sessionId: summary.id,
-      duration,
-      samples: summary.ghost,
-      date: Date.now(),
-    });
+    void useLibraryStore
+      .getState()
+      .saveGhost({
+        routeId: state.route.id,
+        sessionId: summary.id,
+        duration,
+        samples: summary.ghost,
+        date: Date.now(),
+      })
+      .catch(() => undefined);
   }
   if (bleManager.isConnected('trainer')) void bleManager.sendTrainer({ mode: 'stop' });
   cancelSpeech();
@@ -238,8 +248,9 @@ export function useSessionEngine(): void {
     }
   }, [active]);
 
-  // Wake Lock durante la sesión (con indicador en el HUD).
+  // Wake Lock sólo mientras hay una sesión activa (con indicador en el HUD).
   useEffect(() => {
+    if (!active) return;
     let cancelled = false;
     const settings = useSettingsStore.getState().settings;
     const updateWakeLock = async () => {
@@ -259,10 +270,12 @@ export function useSessionEngine(): void {
       void releaseWakeLock();
       useSessionStore.getState().patchLive({ wakeLockActive: false });
     };
-  }, []);
+  }, [active]);
 
-  // Avisa al finalizar una ruta/entrenamiento de forma automática.
+  // Motor de la sesión: corre mientras haya una sesión activa, aunque el
+  // usuario cambie de vista (el hook vive en <App />, no en la vista de sesión).
   useEffect(() => {
+    if (!active) return;
     const tick = () => {
       const r = refs.current;
       const now = performance.now();
@@ -641,7 +654,7 @@ export function useSessionEngine(): void {
       }
       if (fallback !== null) window.clearInterval(fallback);
     };
-  }, []);
+  }, [active]);
 }
 
 /** Inicia una sesión desde cualquier vista (con audio desbloqueado por el gesto). */

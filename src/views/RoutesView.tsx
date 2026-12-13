@@ -49,6 +49,7 @@ export function RoutesView() {
   const [dragging, setDragging] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importStatus, setImportStatus] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<RouteData | null>(null);
   const [bundledOpen, setBundledOpen] = useState(false);
   const [bundledLoading, setBundledLoading] = useState(false);
@@ -56,6 +57,8 @@ export function RoutesView() {
   const [bundledRoutes, setBundledRoutes] = useState<BundledEntry[]>([]);
   const [bundledSelected, setBundledSelected] = useState<Set<string>>(new Set());
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // Importaciones largas: se detienen tras el archivo en curso (no hay parseo abortable).
+  const cancelImportRef = useRef(false);
 
   const filtered = routes.filter(r => r.name.toLowerCase().includes(query.toLowerCase()));
 
@@ -63,6 +66,7 @@ export function RoutesView() {
     const existing = new Set(useLibraryStore.getState().routes.map(r => r.name));
     let added = 0;
     for (const { fileName, route } of items) {
+      if (cancelImportRef.current) break;
       const name = uniqueRouteName(route.name, fileName, existing);
       existing.add(name);
       await addRoute({ ...route, name });
@@ -78,9 +82,12 @@ export function RoutesView() {
     if (!files || !files.length) return;
     const list = Array.from(files);
     setImporting(true);
+    setImportError(null);
+    cancelImportRef.current = false;
     try {
       const existing = new Set(useLibraryStore.getState().routes.map(r => r.name));
       for (let i = 0; i < list.length; i++) {
+        if (cancelImportRef.current) break;
         const file = list[i];
         setImportStatus(`Importando ${i + 1}/${list.length} · ${file.name}`);
         try {
@@ -94,7 +101,8 @@ export function RoutesView() {
           await addRoute(named);
           toast(`Ruta «${named.name}» importada (${(named.distance / 1000).toFixed(1)} km)`, 'success');
         } catch (err) {
-          toast(`${file.name}: ${(err as Error).message}`, 'error');
+          // Inline junto a la zona de carga, además de seguir con el resto.
+          setImportError(`${file.name}: ${(err as Error).message}`);
         }
       }
     } catch (err) {
@@ -147,6 +155,7 @@ export function RoutesView() {
   const importBundledSelected = async () => {
     const items = bundledRoutes.filter(item => bundledSelected.has(item.route.id));
     if (!items.length) return;
+    cancelImportRef.current = false;
     setBundledImporting(true);
     try {
       await addParsedRoutes(items);
@@ -212,6 +221,18 @@ export function RoutesView() {
           {importing ? importStatus || 'Procesando archivo…' : 'Arrastra aquí tu archivo de ruta o pulsa para elegirlo'}
         </div>
         <div className="text-[11px] text-slate-500">.gpx · .fit (con GPS) · .tcx · todo se procesa en tu navegador</div>
+        {importing ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={e => {
+              e.stopPropagation();
+              cancelImportRef.current = true;
+            }}
+          >
+            Cancelar
+          </Button>
+        ) : null}
         <input
           ref={inputRef}
           type="file"
@@ -221,6 +242,15 @@ export function RoutesView() {
           onChange={e => void handleFiles(e.target.files)}
         />
       </div>
+
+      {importError ? (
+        <div className="flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] leading-relaxed text-red-200">
+          <span className="flex-1">{importError}</span>
+          <button onClick={() => setImportError(null)} aria-label="Descartar error" className="touch-target shrink-0 text-red-300/70 hover:text-red-200">
+            ×
+          </button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-cockpit-700/60 bg-cockpit-850/40 px-3 py-2.5">
         <MapPin size={15} className="text-accent" />
@@ -300,7 +330,13 @@ export function RoutesView() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] text-slate-500">{bundledSelected.size} seleccionadas</span>
             <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setBundledOpen(false)}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  cancelImportRef.current = true;
+                  setBundledOpen(false);
+                }}
+              >
                 Cancelar
               </Button>
               <Button

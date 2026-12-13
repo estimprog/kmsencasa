@@ -47,8 +47,8 @@ export function AdBanner({ className = '' }: { className?: string }) {
   return (
     <div className={`overflow-hidden rounded-2xl border border-cockpit-700/50 bg-cockpit-900/40 px-3 py-2 ${className}`}>
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-[9px] font-medium uppercase tracking-[0.2em] text-slate-600">Publicidad</span>
-        <span className="text-[9px] text-slate-700">Google AdSense</span>
+        <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Publicidad</span>
+        <span className="text-[10px] text-slate-500">Google AdSense</span>
       </div>
       <ins
         ref={insRef}

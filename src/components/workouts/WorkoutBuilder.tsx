@@ -227,7 +227,7 @@ export function WorkoutBuilder({
             <div key={block.id} className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/40 p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ background: type?.color }} />
-                <span className="w-6 shrink-0 font-mono text-[10px] text-slate-600">{index + 1}</span>
+                <span className="w-6 shrink-0 font-mono text-[10px] text-slate-500">{index + 1}</span>
                 <Select
                   value={block.type}
                   onChange={e => updateBlock(block.id, { type: e.target.value as WorkoutBlockType })}
@@ -302,7 +302,7 @@ export function WorkoutBuilder({
                   </Button>
                 </div>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-2 pl-9 text-[10px] text-slate-600">
+              <div className="mt-1 flex flex-wrap items-center gap-2 pl-9 text-[10px] text-slate-500">
                 <span>
                   {block.targetMode === 'ftp'
                     ? `${Math.round((block.targetValue / 100) * ftp)} W a ${ftp} W de FTP`

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RouteData } from '@/types';
 import { cn } from '@/lib/utils';
+import { elevationBounds } from '@/lib/geo';
+import { ACCENT } from '@/lib/colors';
 
 /**
  * Perfil de altitud dibujado en Canvas (alto rendimiento, se actualiza a 4 Hz
@@ -25,6 +27,7 @@ export function ElevationProfile({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [width, setWidth] = useState(0);
+  const bounds = useMemo(() => elevationBounds(route), [route]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -113,7 +116,7 @@ export function ElevationProfile({
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     });
-    ctx.strokeStyle = '#22d3ee';
+    ctx.strokeStyle = ACCENT;
     ctx.lineWidth = 1.6;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -164,7 +167,11 @@ export function ElevationProfile({
 
   return (
     <div ref={containerRef} className={cn('w-full', className)} style={{ height }}>
-      <canvas ref={canvasRef} style={{ width: '100%', height }} aria-label="Perfil de altitud de la ruta" role="img" />
+      <p className="sr-only">
+        Perfil de altitud de {route.name}: de {Math.round(bounds.min)} a {Math.round(bounds.max)} m en{' '}
+        {(route.distance / 1000).toFixed(1)} km.
+      </p>
+      <canvas ref={canvasRef} style={{ width: '100%', height }} aria-hidden="true" />
     </div>
   );
 }

@@ -1,24 +1,8 @@
-import {
-  ArrowLeft,
-  Award,
-  Bike,
-  Clock,
-  Download,
-  FileDown,
-  Flame,
-  Gauge,
-  HeartPulse,
-  Mountain,
-  RotateCcw,
-  Trophy,
-  Wind,
-  Zap,
-} from 'lucide-react';
+import { ArrowLeft, Award, Bike, Download, FileDown, Gauge, RotateCcw, Trophy, Zap } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Metric, SectionTitle } from '@/components/ui';
 import { HelpTip } from '@/components/ui/HelpTip';
 import { PowerChart } from '@/components/charts/PowerChart';
 import { ZoneBars } from '@/components/charts/ZoneBars';
-import { AdBanner } from '@/components/ads/AdBanner';
 import { useSessionStore } from '@/store/useSessionStore';
 import { useProfileStore } from '@/store/useProfileStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -59,10 +43,11 @@ export function SummaryView() {
     );
   }
 
+  const samples = summary.samples ?? [];
   const sessionFtp = summary.ftp ?? profile.ftp;
-  const zones = timeInPowerZones(sessionFtp, summary.samples);
+  const zones = timeInPowerZones(sessionFtp, samples);
   const intensity = sessionFtp > 0 ? summary.normalizedPower / sessionFtp : 0;
-  const best20 = summary.duration >= 1200 ? bestAveragePower(summary.samples, 1200) : null;
+  const best20 = summary.duration >= 1200 ? bestAveragePower(samples, 1200) : null;
   const suggestedFtp = best20 ? estimatedFtpFrom20Min(best20.watts) : null;
   const newAchievements = achievements.filter(a => a.unlockedAt && a.unlockedAt >= summary.date);
   const isRecord = ghost?.sessionId === summary.id;
@@ -138,9 +123,9 @@ export function SummaryView() {
             <h3 className="flex items-center gap-2 text-sm font-medium text-slate-200">
               <Zap size={15} className="text-accent" /> Potencia y pulso
             </h3>
-            <span className="font-mono text-[10px] text-slate-500">{summary.samples.length} muestras · 1 Hz</span>
+            <span className="font-mono text-[10px] text-slate-500">{samples.length} muestras · 1 Hz</span>
           </div>
-          <PowerChart samples={summary.samples} height={280} />
+          <PowerChart samples={samples} height={280} />
         </Card>
 
         <Card>
@@ -160,20 +145,6 @@ export function SummaryView() {
             <Metric label="Pulso máximo" value={summary.maxHr || '--'} unit={summary.maxHr ? 'bpm' : undefined} size="sm" />
             <Metric label="Cadencia media" value={summary.avgCadence} unit="rpm" size="sm" />
             <Metric label="TSS" value={summary.tss ?? '--'} size="sm" />
-          </div>
-          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-cockpit-700/60 pt-3">
-            <Badge tone="accent">
-              <Flame size={10} /> {summary.avgPower} W media
-            </Badge>
-            <Badge tone="violet">
-              <Gauge size={10} /> NP {summary.normalizedPower} W
-            </Badge>
-            <Badge tone="success">
-              <Clock size={10} /> {formatDuration(summary.duration)}
-            </Badge>
-            <Badge tone="neutral">
-              <Mountain size={10} /> +{summary.elevationGain} m
-            </Badge>
           </div>
         </Card>
       </div>
@@ -246,30 +217,6 @@ export function SummaryView() {
         </Card>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="flex items-center gap-3 p-4">
-          <HeartPulse size={17} className="text-red-300" />
-          <div>
-            <div className="label">Pulso medio</div>
-            <div className="numeric text-sm text-slate-200">{summary.avgHr || '--'} bpm</div>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-3 p-4">
-          <Wind size={17} className="text-accent" />
-          <div>
-            <div className="label">Intensidad</div>
-            <div className="numeric text-sm text-slate-200">IF {intensity.toFixed(2)}</div>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-3 p-4">
-          <Bike size={17} className="text-emerald-300" />
-          <div>
-            <div className="label">Cadencia media</div>
-            <div className="numeric text-sm text-slate-200">{summary.avgCadence} rpm</div>
-          </div>
-        </Card>
-      </div>
-
       {summary.laps && summary.laps.length > 1 ? (
         <Card>
           <div className="mb-2 flex items-center justify-between">
@@ -290,7 +237,7 @@ export function SummaryView() {
               <tbody className="divide-y divide-cockpit-700/40 text-slate-400">
                 {summary.laps.map(lap => (
                   <tr key={lap.index} className="hover:bg-cockpit-800/40">
-                    <td className="px-2.5 py-1.5 font-mono text-slate-600">{lap.index}</td>
+                    <td className="px-2.5 py-1.5 font-mono text-slate-500">{lap.index}</td>
                     <td className="px-2.5 py-1.5 font-mono">{formatDuration(lap.duration)}</td>
                     <td className="px-2.5 py-1.5">{formatDistance(lap.distance, units)}</td>
                     <td className="px-2.5 py-1.5 font-mono text-slate-300">{lap.avgPower} W</td>
@@ -328,8 +275,6 @@ export function SummaryView() {
           </Button>
         </Card>
       ) : null}
-
-      <AdBanner />
     </div>
   );
 }

@@ -20,18 +20,10 @@ import {
   workoutTss,
 } from '@/data/workouts';
 import { cn, formatDuration } from '@/lib/utils';
+import { BLOCK_COLORS } from '@/lib/colors';
 import type { Workout } from '@/types';
 
 type Filter = 'all' | 'short' | 'base' | 'intense';
-
-const TYPE_COLORS: Record<string, string> = {
-  warmup: '#38bdf8',
-  interval: '#f97316',
-  recovery: '#22c55e',
-  ramp: '#a855f7',
-  cooldown: '#64748b',
-  steady: '#eab308',
-};
 
 export function WorkoutsView() {
   const workouts = useLibraryStore(s => s.workouts);
@@ -46,7 +38,9 @@ export function WorkoutsView() {
   const [filter, setFilter] = useState<Filter>('all');
   const [dragging, setDragging] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const cancelImportRef = useRef(false);
 
   const builtins = workouts.filter(w => w.builtin);
   const custom = workouts.filter(w => !w.builtin);
@@ -83,9 +77,12 @@ export function WorkoutsView() {
   const handleFiles = async (files: FileList | File[] | null) => {
     if (!files || !files.length || importing) return;
     setImporting(true);
+    setImportError(null);
+    cancelImportRef.current = false;
     try {
       const existing = new Set(useLibraryStore.getState().workouts.map(w => w.name));
       for (const file of Array.from(files)) {
+        if (cancelImportRef.current) break;
         try {
           const workout = await importWorkoutFile(file);
           let name = workout.name.trim() || file.name.replace(/\.[^.]+$/, '');
@@ -98,7 +95,8 @@ export function WorkoutsView() {
           }
           toast(`Entrenamiento «${name}» importado (${workout.blocks.length} bloques)`, 'success');
         } catch (err) {
-          toast(`${file.name}: ${(err as Error).message}`, 'error');
+          // Error inline junto a la zona de importación, no sólo un toast efímero.
+          setImportError(`${file.name}: ${(err as Error).message}`);
         }
       }
     } finally {
@@ -166,9 +164,19 @@ export function WorkoutsView() {
           setDragging(false);
           void handleFiles(e.dataTransfer.files);
         }}
+        onClick={() => fileRef.current?.click()}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileRef.current?.click();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="Importar entrenamiento ZWO, ERG o MRC"
         className={cn(
-          'flex flex-col gap-2 rounded-2xl border-2 border-dashed px-4 py-3 transition-colors sm:flex-row sm:items-center',
-          dragging ? 'border-accent bg-accent/5' : 'border-cockpit-600 bg-cockpit-900/40',
+          'flex cursor-pointer flex-col gap-2 rounded-2xl border-2 border-dashed px-4 py-3 transition-colors sm:flex-row sm:items-center',
+          dragging ? 'border-accent bg-accent/5' : 'border-cockpit-600 bg-cockpit-900/40 hover:border-accent/40',
         )}
       >
         <UploadCloud size={20} className={importing ? 'animate-pulse text-accent' : 'text-slate-500'} />
@@ -182,7 +190,15 @@ export function WorkoutsView() {
           </p>
           <p className="text-[11px] text-slate-500">.zwo · .erg · .mrc · si no indican unidad: ERG en vatios y MRC en % FTP</p>
         </div>
-        <Button size="sm" variant="secondary" disabled={importing} onClick={() => fileRef.current?.click()}>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={importing}
+          onClick={e => {
+            e.stopPropagation();
+            fileRef.current?.click();
+          }}
+        >
           {importing ? (
             <>
               <Spinner size={13} /> Importando…
@@ -191,6 +207,18 @@ export function WorkoutsView() {
             'Elegir archivos'
           )}
         </Button>
+        {importing ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={e => {
+              e.stopPropagation();
+              cancelImportRef.current = true;
+            }}
+          >
+            Cancelar
+          </Button>
+        ) : null}
         <input
           ref={fileRef}
           type="file"
@@ -201,6 +229,15 @@ export function WorkoutsView() {
         />
       </div>
 
+      {importError ? (
+        <div className="flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] leading-relaxed text-red-200">
+          <span className="flex-1">{importError}</span>
+          <button onClick={() => setImportError(null)} aria-label="Descartar error" className="touch-target shrink-0 text-red-300/70 hover:text-red-200">
+            ×
+          </button>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap gap-1.5">
         {filters.map(f => {
           const count = all.filter(w => matches(w, f.id)).length;
@@ -210,7 +247,7 @@ export function WorkoutsView() {
               onClick={() => setFilter(f.id)}
               aria-pressed={filter === f.id}
               className={cn(
-                'rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
+                'touch-target rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
                 filter === f.id
                   ? 'border-accent/50 bg-accent/10 text-accent-soft'
                   : 'border-cockpit-700 bg-cockpit-850 text-slate-500 hover:text-slate-300',
@@ -355,10 +392,10 @@ export function WorkoutsView() {
                     const label = step.block.label ?? step.block.type;
                     return (
                       <tr key={`${step.block.id}-${i}`} className="hover:bg-cockpit-800/40">
-                        <td className="px-2.5 py-1.5 font-mono text-slate-600">{i + 1}</td>
+                        <td className="px-2.5 py-1.5 font-mono text-slate-500">{i + 1}</td>
                         <td className="px-2.5 py-1.5">
                           <span className="flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: TYPE_COLORS[step.block.type] ?? '#22d3ee' }} />
+                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: BLOCK_COLORS[step.block.type] ?? '#22d3ee' }} />
                             {label}
                           </span>
                         </td>
