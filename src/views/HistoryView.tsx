@@ -26,9 +26,11 @@ import { getSessionSamples } from '@/services/storage/db';
 import { launchSession } from '@/hooks/useSessionEngine';
 import { timeInPowerZones } from '@/lib/zones';
 import { formatDate, formatDateTime, formatDistance, formatDuration } from '@/lib/utils';
+import { useI18n } from '@/i18n';
 import type { TelemetrySample } from '@/types';
 
 export function HistoryView() {
+  const { t } = useI18n();
   const sessions = useLibraryStore(s => s.sessions);
   const removeSession = useLibraryStore(s => s.removeSession);
   const selectedId = useAppStore(s => s.historySessionId);
@@ -85,7 +87,7 @@ export function HistoryView() {
     for (const id of ids) await removeSession(id);
     setSelectedIds(new Set());
     setBulkConfirm(false);
-    toast(`${ids.length} sesión${ids.length === 1 ? '' : 'es'} eliminada${ids.length === 1 ? '' : 's'}`, 'info');
+    toast(t('hist.sessionsDeleted', { count: ids.length }), 'info');
   };
 
   // La telemetría no vive en memoria con el historial: se carga al abrir una sesión.
@@ -111,7 +113,7 @@ export function HistoryView() {
       <div className="mx-auto max-w-5xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button onClick={clear} className="flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200">
-            <ArrowLeft size={13} /> Volver al historial
+            <ArrowLeft size={13} /> {t('hist.back')}
           </button>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => void downloadSession(selected, 'tcx')}>
@@ -127,10 +129,10 @@ export function HistoryView() {
                 onClick={async () => {
                   await removeSession(selected.id);
                   clear();
-                  toast('Sesión eliminada', 'info');
+                  toast(t('hist.deleted'), 'info');
                 }}
               >
-                ¿Seguro?
+                {t('hist.sure')}
               </Button>
             ) : (
               <Button size="sm" variant="danger" onClick={() => setConfirmDelete(true)}>
@@ -145,15 +147,19 @@ export function HistoryView() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold text-slate-100">
-                  {selected.routeName ?? selected.workoutName ?? 'Sesión libre'}
+                  {selected.routeName ?? selected.workoutName ?? t('preview.freeSession')}
                 </h2>
                 <Badge tone={selected.completed ? 'success' : 'warning'}>
-                  {selected.completed ? 'Completada' : 'Incompleta'}
+                  {selected.completed ? t('hist.completed') : t('hist.incomplete')}
                 </Badge>
               </div>
               <p className="mt-1 text-xs text-slate-500">
                 {formatDateTime(selected.date)} ·{' '}
-                {selected.mode === 'route' ? 'Ruta GPS' : selected.mode === 'workout' ? 'Entrenamiento' : 'Modo libre'}
+                {selected.mode === 'route'
+                  ? t('session.modeRoute')
+                  : selected.mode === 'workout'
+                    ? t('session.modeWorkout')
+                    : t('hist.modeFree')}
               </p>
             </div>
             <span className="flex items-center gap-1">
@@ -166,22 +172,22 @@ export function HistoryView() {
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-4 border-t border-cockpit-700/60 pt-4 sm:grid-cols-4">
-            <Metric label="Duración" value={formatDuration(selected.duration)} size="sm" />
-            <Metric label="Distancia" value={formatDistance(selected.distance, units)} size="sm" />
-            <Metric label="Desnivel" value={`${selected.elevationGain} m`} size="sm" />
-            <Metric label="Calorías" value={selected.calories} unit="kcal" size="sm" />
-            <Metric label="Potencia media" value={selected.avgPower} unit="W" size="sm" />
-            <Metric label="NP" value={selected.normalizedPower} unit="W" size="sm" />
-            <Metric label="Potencia máx" value={selected.maxPower} unit="W" size="sm" />
-            <Metric label="Cadencia media" value={selected.avgCadence} unit="rpm" size="sm" />
+            <Metric label={t('metric.duration')} value={formatDuration(selected.duration)} size="sm" />
+            <Metric label={t('dash.distance')} value={formatDistance(selected.distance, units)} size="sm" />
+            <Metric label={t('dash.elevation')} value={`${selected.elevationGain} m`} size="sm" />
+            <Metric label={t('metric.calories')} value={selected.calories} unit="kcal" size="sm" />
+            <Metric label={t('dash.avgPower')} value={selected.avgPower} unit="W" size="sm" />
+            <Metric label={t('session.metricNp')} value={selected.normalizedPower} unit="W" size="sm" />
+            <Metric label={t('metric.maxPower')} value={selected.maxPower} unit="W" size="sm" />
+            <Metric label={t('metric.avgCadence')} value={selected.avgCadence} unit="rpm" size="sm" />
             <Metric
-              label="Pulso medio"
+              label={t('metric.avgHr')}
               value={selected.avgHr || '--'}
               unit={selected.avgHr ? 'bpm' : undefined}
               size="sm"
             />
             <Metric
-              label="Pulso máx"
+              label={t('metric.maxHr')}
               value={selected.maxHr || '--'}
               unit={selected.maxHr ? 'bpm' : undefined}
               size="sm"
@@ -190,20 +196,20 @@ export function HistoryView() {
         </Card>
 
         <Card>
-          <h3 className="mb-2 text-sm font-medium text-slate-200">Potencia y pulso</h3>
+          <h3 className="mb-2 text-sm font-medium text-slate-200">{t('hist.powerHr')}</h3>
           {selectedSamples ? (
             <PowerChart samples={selectedSamples} height={280} />
           ) : (
-            <p className="py-8 text-center text-xs text-slate-500">Cargando telemetría…</p>
+            <p className="py-8 text-center text-xs text-slate-500">{t('hist.loadingSamples')}</p>
           )}
         </Card>
 
         <Card>
-          <h3 className="mb-3 text-sm font-medium text-slate-200">Tiempo en zonas de potencia</h3>
+          <h3 className="mb-3 text-sm font-medium text-slate-200">{t('hist.timeInZones')}</h3>
           {selectedSamples ? (
             <ZoneBars data={zones} />
           ) : (
-            <p className="py-4 text-center text-xs text-slate-500">Cargando…</p>
+            <p className="py-4 text-center text-xs text-slate-500">{t('hist.loading')}</p>
           )}
         </Card>
       </div>
@@ -213,37 +219,45 @@ export function HistoryView() {
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <SectionTitle
-        hint={`${sessions.length} sesiones`}
+        hint={t('dash.sessions', { count: sessions.length })}
         tip="Historial local de sesiones completadas o parciales. Abre una para ver gráficas, zonas y exportar a TCX/FIT."
       >
-        Historial
+        {t('nav.history')}
       </SectionTitle>
 
       {sessions.length > 0 ? (
         <Card className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-4">
-          <Metric label="Sesiones" value={sessions.length} size="sm" />
+          <Metric label={t('metric.sessions')} value={sessions.length} size="sm" />
           <Metric
-            label="Distancia total"
+            label={t('metric.totalDistance')}
             value={formatDistance(
               sessions.reduce((a, s) => a + s.distance, 0),
               units,
             )}
             size="sm"
           />
-          <Metric label="Tiempo total" value={formatDuration(sessions.reduce((a, s) => a + s.duration, 0))} size="sm" />
-          <Metric label="TSS acumulado" value={Math.round(sessions.reduce((a, s) => a + (s.tss ?? 0), 0))} size="sm" />
+          <Metric
+            label={t('metric.totalTime')}
+            value={formatDuration(sessions.reduce((a, s) => a + s.duration, 0))}
+            size="sm"
+          />
+          <Metric
+            label={t('metric.tssTotal')}
+            value={Math.round(sessions.reduce((a, s) => a + (s.tss ?? 0), 0))}
+            size="sm"
+          />
         </Card>
       ) : null}
 
       {sessions.length === 0 ? (
         <EmptyState
           icon={<History size={24} />}
-          title="Sin sesiones"
-          description="Cuando completes tu primera sesión, ruta o entrenamiento aparecerá aquí."
+          title={t('hist.noSessions')}
+          description={t('hist.noSessionsHint')}
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button variant="primary" onClick={() => launchSession({ mode: 'free' })}>
-                <Play size={14} /> Iniciar sesión libre
+                <Play size={14} /> {t('hist.startFree')}
               </Button>
               <Button
                 variant="ghost"
@@ -252,7 +266,7 @@ export function HistoryView() {
                   setView('settings');
                 }}
               >
-                <Upload size={14} /> Restaurar backup .kmscasa
+                <Upload size={14} /> {t('hist.restoreBackup')}
               </Button>
             </div>
           }
@@ -268,21 +282,21 @@ export function HistoryView() {
               <TextInput
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="Buscar por ruta o entrenamiento…"
+                placeholder={t('hist.searchPlaceholder')}
                 className="pl-8"
-                aria-label="Buscar sesión"
+                aria-label={t('hist.searchAria')}
               />
             </div>
             <Select
               value={modeFilter}
               onChange={e => setModeFilter(e.target.value as typeof modeFilter)}
-              aria-label="Filtrar por tipo de sesión"
+              aria-label={t('hist.filterAria')}
               className="w-auto"
             >
-              <option value="all">Todas</option>
-              <option value="route">Rutas</option>
-              <option value="workout">Entrenamientos</option>
-              <option value="free">Libres</option>
+              <option value="all">{t('common.all')}</option>
+              <option value="route">{t('hist.filterRoutes')}</option>
+              <option value="workout">{t('hist.filterWorkouts')}</option>
+              <option value="free">{t('hist.filterFree')}</option>
             </Select>
             <label className="flex items-center gap-1.5 text-[0.6875rem] text-slate-400">
               <input
@@ -291,20 +305,18 @@ export function HistoryView() {
                 checked={filtered.length > 0 && filtered.every(s => selectedIds.has(s.id))}
                 onChange={e => setSelectedIds(e.target.checked ? new Set(filtered.map(s => s.id)) : new Set())}
               />
-              Seleccionar todas
+              {t('hist.selectAll')}
             </label>
           </div>
 
           {selectedIds.size > 0 ? (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-xs text-accent-soft">
-              <span className="flex-1">
-                {selectedIds.size} seleccionada{selectedIds.size === 1 ? '' : 's'}
-              </span>
+              <span className="flex-1">{t('hist.selectedCount', { count: selectedIds.size })}</span>
               <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>
-                Quitar selección
+                {t('hist.clearSelection')}
               </Button>
               <Button size="sm" variant="danger" onClick={() => setBulkConfirm(true)}>
-                <Trash2 size={13} /> Eliminar
+                <Trash2 size={13} /> {t('common.delete')}
               </Button>
             </div>
           ) : null}
@@ -312,8 +324,8 @@ export function HistoryView() {
           {filtered.length === 0 ? (
             <EmptyState
               icon={<History size={24} />}
-              title="Ninguna sesión coincide"
-              description="Prueba con otra búsqueda o filtro."
+              title={t('hist.noMatches')}
+              description={t('hist.noMatchesHint')}
             />
           ) : (
             <Card className="p-0">
@@ -321,7 +333,7 @@ export function HistoryView() {
                 items={filtered}
                 rowHeight={69}
                 maxHeight={560}
-                ariaLabel="Sesiones del historial"
+                ariaLabel={t('hist.sessionsLabel')}
                 renderRow={session => (
                   <div
                     key={session.id}
@@ -331,7 +343,7 @@ export function HistoryView() {
                       type="checkbox"
                       checked={selectedIds.has(session.id)}
                       onChange={() => toggleSelect(session.id)}
-                      aria-label={`Seleccionar sesión del ${formatDate(session.date)}`}
+                      aria-label={t('hist.selectSession', { date: formatDate(session.date) })}
                       className="accent-accent"
                     />
                     <button
@@ -351,7 +363,7 @@ export function HistoryView() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm text-slate-200">
-                          {session.routeName ?? session.workoutName ?? 'Sesión libre'}
+                          {session.routeName ?? session.workoutName ?? t('preview.freeSession')}
                         </span>
                         <span className="block text-[0.6875rem] text-slate-500">
                           {formatDate(session.date)} · {formatDuration(session.duration)} ·{' '}
@@ -369,17 +381,16 @@ export function HistoryView() {
             </Card>
           )}
 
-          <Modal open={bulkConfirm} onClose={() => setBulkConfirm(false)} title="Eliminar sesiones" size="sm">
+          <Modal open={bulkConfirm} onClose={() => setBulkConfirm(false)} title={t('hist.deleteSessions')} size="sm">
             <p className="text-xs leading-relaxed text-slate-400">
-              ¿Eliminar <strong className="text-slate-200">{selectedIds.size}</strong> sesiones del historial? Esta
-              acción no se puede deshacer.
+              {t('hist.deleteSessionsQuestion', { count: selectedIds.size })}
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setBulkConfirm(false)}>
-                Cancelar
+                {t('common.cancel')}
               </Button>
               <Button variant="danger" onClick={() => void bulkDelete()}>
-                Eliminar
+                {t('common.delete')}
               </Button>
             </div>
           </Modal>

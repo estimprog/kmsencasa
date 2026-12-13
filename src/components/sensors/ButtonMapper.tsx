@@ -6,6 +6,7 @@ import { CONTROLLER_ACTIONS, actionLabel } from '@/services/ble/zwift';
 import { useSensorStore } from '@/store/useSensorStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useAppStore } from '@/store/useAppStore';
+import { useI18n } from '@/i18n';
 import type { ButtonAction } from '@/types';
 
 interface Captured {
@@ -20,6 +21,7 @@ interface Captured {
  * lo asignamos a una acción de la sesión.
  */
 export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
   const lastButton = useSensorStore(s => s.lastButton);
   const mappings = useSettingsStore(s => s.settings.buttonMappings);
   const upsert = useSettingsStore(s => s.upsertButtonMapping);
@@ -47,7 +49,7 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
       action,
       label: `${selected.deviceName} · ${selected.code}`,
     });
-    toast(`Botón ${selected.code} asignado a «${actionLabel(action)}»`, 'success');
+    toast(t('mapper.assigned', { code: selected.code, label: actionLabel(action) }), 'success');
     setSelected(null);
   };
 
@@ -55,8 +57,8 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
     <Modal
       open={open}
       onClose={onClose}
-      title="Asistente de mapeo de botones"
-      subtitle="Captura los botones de un mando BLE y asígnalos a acciones"
+      title={t('mapper.title')}
+      subtitle={t('mapper.subtitle')}
       size="lg"
       footer={
         <div className="flex items-center justify-between gap-3">
@@ -72,26 +74,23 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" onClick={() => void bleManager.connectController(false)}>
-            <Bluetooth size={13} /> Conectar Zwift Click/Play
+            <Bluetooth size={13} /> {t('mapper.connectZwift')}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => void bleManager.connectController(true)}>
-            <Gamepad2 size={13} /> Cualquier mando BLE
+            <Gamepad2 size={13} /> {t('mapper.anyController')}
           </Button>
           {controller.connected ? (
-            <Badge tone="success">{controller.name ?? 'Mando conectado'}</Badge>
+            <Badge tone="success">{controller.name ?? t('mapper.controllerConnected')}</Badge>
           ) : (
-            <Badge>Sin mando</Badge>
+            <Badge>{t('mapper.noController')}</Badge>
           )}
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/60 p-3">
-            <h4 className="label mb-2">Botones capturados</h4>
+            <h4 className="label mb-2">{t('mapper.captured')}</h4>
             {captured.length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500">
-                Pulsa cualquier botón del mando y aparecerá aquí. Si el mando no expone notificaciones estándar, prueba
-                con «Cualquier mando BLE».
-              </p>
+              <p className="py-4 text-center text-xs text-slate-500">{t('mapper.capturedEmpty')}</p>
             ) : (
               <ul className="space-y-1.5">
                 {captured.map(c => (
@@ -114,13 +113,17 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
           </div>
 
           <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/60 p-3">
-            <h4 className="label mb-2">Asignar acción</h4>
+            <h4 className="label mb-2">{t('mapper.assignAction')}</h4>
             {selected ? (
               <div className="space-y-3">
                 <div className="rounded-lg border border-cockpit-700 bg-cockpit-900 px-2.5 py-2 font-mono text-xs text-accent-soft">
                   {selected.code}
                 </div>
-                <Select value={action} onChange={e => setAction(e.target.value as ButtonAction)} aria-label="Acción">
+                <Select
+                  value={action}
+                  onChange={e => setAction(e.target.value as ButtonAction)}
+                  aria-label={t('mapper.action')}
+                >
                   {CONTROLLER_ACTIONS.map(a => (
                     <option key={a.action} value={a.action}>
                       {a.label}
@@ -128,7 +131,7 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
                   ))}
                 </Select>
                 <Button size="sm" variant="primary" className="w-full" onClick={save}>
-                  <Plus size={13} /> Guardar mapeo
+                  <Plus size={13} /> {t('mapper.saveMapping')}
                 </Button>
               </div>
             ) : (
@@ -140,12 +143,12 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
         </div>
 
         <div>
-          <h4 className="label mb-2">Mapeos guardados</h4>
+          <h4 className="label mb-2">{t('mapper.saved')}</h4>
           {mappings.length === 0 ? (
             <EmptyState
               icon={<Gamepad2 size={22} />}
-              title="Sin mapeos"
-              description="Captura un botón para crear el primero."
+              title={t('mapper.noMappings')}
+              description={t('mapper.noMappingsHint')}
             />
           ) : (
             <ul className="space-y-1.5">
@@ -159,7 +162,7 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
                   <button
                     className="text-slate-500 hover:text-red-300"
                     onClick={() => remove(m.deviceId, m.code)}
-                    aria-label="Eliminar mapeo"
+                    aria-label={t('mapper.removeMapping')}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -171,7 +174,7 @@ export function ButtonMapper({ open, onClose }: { open: boolean; onClose: () => 
 
         <div className="rounded-xl border border-cockpit-700/60 bg-cockpit-850/40 p-3">
           <h4 className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-300">
-            <Keyboard size={14} /> Atajos de teclado equivalentes
+            <Keyboard size={14} /> {t('mapper.keyboardEquivalents')}
           </h4>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.6875rem] text-slate-500 sm:grid-cols-3">
             {CONTROLLER_ACTIONS.map(a => (
