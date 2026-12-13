@@ -16,25 +16,27 @@ import { useAppStore } from '@/store/useAppStore';
 import { useSensorStore } from '@/store/useSensorStore';
 import { APP } from '@/config/app';
 import { cn } from '@/lib/utils';
+import { useI18n, type MessageKey } from '@/i18n';
 import type { AppView } from '@/types';
 
 /** Navegación primaria: 5 destinos (el resto vive agrupado abajo). */
-const NAV: Array<{ view: AppView; label: string; icon: typeof LayoutDashboard }> = [
-  { view: 'dashboard', label: 'Inicio', icon: LayoutDashboard },
-  { view: 'routes', label: 'Rutas', icon: Map },
-  { view: 'workouts', label: 'Entrenamientos', icon: Dumbbell },
-  { view: 'history', label: 'Historial', icon: History },
-  { view: 'achievements', label: 'Logros', icon: Trophy },
+const NAV: Array<{ view: AppView; labelKey: MessageKey; icon: typeof LayoutDashboard }> = [
+  { view: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { view: 'routes', labelKey: 'nav.routes', icon: Map },
+  { view: 'workouts', labelKey: 'nav.workouts', icon: Dumbbell },
+  { view: 'history', labelKey: 'nav.history', icon: History },
+  { view: 'achievements', labelKey: 'nav.achievements', icon: Trophy },
 ];
 
 /** Acceso secundario (cuenta y sistema), agrupado en el pie del sidebar. */
-const SECONDARY_NAV: Array<{ view: AppView; label: string; icon: typeof LayoutDashboard }> = [
-  { view: 'profile', label: 'Perfil', icon: User },
-  { view: 'settings', label: 'Ajustes', icon: Settings },
-  { view: 'help', label: 'Ayuda', icon: CircleHelp },
+const SECONDARY_NAV: Array<{ view: AppView; labelKey: MessageKey; icon: typeof LayoutDashboard }> = [
+  { view: 'profile', labelKey: 'nav.profile', icon: User },
+  { view: 'settings', labelKey: 'nav.settings', icon: Settings },
+  { view: 'help', labelKey: 'nav.help', icon: CircleHelp },
 ];
 
 export function Sidebar() {
+  const { t } = useI18n();
   const view = useAppStore(s => s.view);
   const setView = useAppStore(s => s.setView);
   const openModal = useAppStore(s => s.openModal);
@@ -48,22 +50,22 @@ export function Sidebar() {
         <span>
           <span className="block text-base font-bold tracking-tight text-white">{APP.name}</span>
           <span className="block text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-slate-400">
-            Ciclismo indoor
+            {t('shell.subtitle')}
           </span>
         </span>
       </button>
 
       <nav className="flex-1 space-y-1">
-        {NAV.map(({ view: v, label, icon: Icon }) => (
+        {NAV.map(({ view: v, labelKey, icon: Icon }) => (
           <NavLink key={v} active={view === v} onClick={() => setView(v)}>
             <Icon size={18} className={cn(view === v ? 'text-accent' : 'text-slate-500')} />
-            <span>{label}</span>
+            <span>{t(labelKey)}</span>
           </NavLink>
         ))}
       </nav>
 
       <div className="mt-4 grid grid-cols-3 gap-1">
-        {SECONDARY_NAV.map(({ view: v, label, icon: Icon }) => (
+        {SECONDARY_NAV.map(({ view: v, labelKey, icon: Icon }) => (
           <button
             key={v}
             onClick={() => setView(v)}
@@ -73,7 +75,7 @@ export function Sidebar() {
               view === v ? 'bg-accent/10 text-accent-soft' : 'text-slate-400 hover:bg-cockpit-800 hover:text-slate-200',
             )}
           >
-            <Icon size={15} /> {label}
+            <Icon size={15} /> {t(labelKey)}
           </button>
         ))}
       </div>
@@ -84,9 +86,11 @@ export function Sidebar() {
       >
         <Radio size={17} className={connected ? 'text-emerald-400' : 'text-slate-500'} />
         <span className="flex-1">
-          <span className="block text-xs font-medium text-slate-300">Sensores</span>
+          <span className="block text-xs font-medium text-slate-300">{t('shell.sensors')}</span>
           <span className="block text-[0.6875rem] text-slate-400">
-            {connected ? `${connected} conectado${connected === 1 ? '' : 's'}` : 'Ninguno conectado'}
+            {connected
+              ? t(connected === 1 ? 'shell.connectedCount' : 'shell.connectedCountPlural', { count: connected })
+              : t('shell.noneConnected')}
           </span>
         </span>
         <span className={cn('h-2 w-2 rounded-full', connected ? 'bg-emerald-400' : 'bg-slate-600')} />

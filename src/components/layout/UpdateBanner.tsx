@@ -3,6 +3,7 @@ import { DownloadCloud, X } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
+import { useI18n } from '@/i18n';
 
 /**
  * Aviso de nueva versión. Sólo se muestra fuera de una sesión activa
@@ -11,6 +12,7 @@ import { useAppUpdate } from '@/hooks/useAppUpdate';
  */
 export function UpdateBanner() {
   const { updateAvailable, newVersion, updating, error, applyUpdate } = useAppUpdate();
+  const { t } = useI18n();
   const [dismissed, setDismissed] = useState(false);
 
   if (!updateAvailable || dismissed) return null;
@@ -23,21 +25,20 @@ export function UpdateBanner() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium text-slate-200">
-            Hay una nueva versión de KmsEnCasa disponible{newVersion ? ` (v${newVersion})` : ''}.
+            {t('update.title')}
+            {newVersion ? ` (v${newVersion})` : ''}
           </p>
-          <p className="text-[0.6875rem] leading-relaxed text-slate-500">
-            No se actualizará sola. Termina o guarda tu sesión y pulsa actualizar cuando quieras.
-          </p>
+          <p className="text-[0.6875rem] leading-relaxed text-slate-500">{t('update.text')}</p>
           {error ? <p className="mt-0.5 text-[0.625rem] text-red-300">No se pudo actualizar: {error}</p> : null}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button size="sm" variant="primary" disabled={updating} onClick={() => void applyUpdate()}>
             {updating ? <Spinner size={13} /> : <DownloadCloud size={13} />}
-            {updating ? 'Actualizando…' : 'Actualizar ahora'}
+            {updating ? t('update.updating') : t('update.now')}
           </Button>
           <button
             onClick={() => setDismissed(true)}
-            aria-label="Posponer actualización"
+            aria-label={t('update.postpone')}
             className="touch-target rounded-lg p-1.5 text-slate-400 hover:bg-cockpit-800 hover:text-slate-200"
           >
             <X size={14} />

@@ -2,6 +2,7 @@ import { Bike, Gamepad2, HeartPulse, Loader2, Radio, RefreshCw, Zap } from 'luci
 import { useSensorStore } from '@/store/useSensorStore';
 import { useAppStore } from '@/store/useAppStore';
 import { cn } from '@/lib/utils';
+import { useI18n, type MessageKey } from '@/i18n';
 import type { SensorKind } from '@/types';
 
 const ICONS: Record<SensorKind, typeof Bike> = {
@@ -12,12 +13,12 @@ const ICONS: Record<SensorKind, typeof Bike> = {
   controller: Gamepad2,
 };
 
-const LABELS: Record<SensorKind, string> = {
-  trainer: 'Rodillo',
-  hr: 'Pulsómetro',
-  power: 'Potenciómetro',
-  cadence: 'Cadencia',
-  controller: 'Mando',
+const LABEL_KEYS: Record<SensorKind, MessageKey> = {
+  trainer: 'sensor.trainer',
+  hr: 'sensor.hr',
+  power: 'sensor.power',
+  cadence: 'sensor.cadence',
+  controller: 'sensor.controller',
 };
 
 /**
@@ -37,6 +38,7 @@ export function SensorStatusPills({
   busyKind?: SensorKind | null;
   showManager?: boolean;
 }) {
+  const { t } = useI18n();
   const statuses = useSensorStore(s => s.statuses);
   const openModal = useAppStore(s => s.openModal);
   const kinds: SensorKind[] = ['trainer', 'hr', 'power', 'cadence', 'controller'];
@@ -59,8 +61,14 @@ export function SensorStatusPills({
             key={kind}
             onClick={() => handle(kind)}
             disabled={disabled}
-            title={`${LABELS[kind]}: ${status.connected ? (status.name ?? 'conectado') : 'desconectado'}${status.battery !== undefined ? ` · batería ${status.battery}%` : ''}`}
-            aria-label={`${LABELS[kind]}: ${status.connected ? `conectado${status.name ? ` (${status.name})` : ''}` : 'desconectado'}`}
+            title={`${t(LABEL_KEYS[kind])}: ${
+              status.connected ? (status.name ?? t('sensor.connected')) : t('sensor.disconnected')
+            }${status.battery !== undefined ? ` · ${status.battery}%` : ''}`}
+            aria-label={`${t(LABEL_KEYS[kind])}: ${
+              status.connected
+                ? `${t('sensor.connected')}${status.name ? ` (${status.name})` : ''}`
+                : t('sensor.disconnected')
+            }`}
             className={cn(
               'focus-ring touch-target relative flex items-center gap-1.5 rounded-full border px-2 py-1 text-[0.625rem] font-medium transition-colors',
               status.connected
@@ -78,7 +86,7 @@ export function SensorStatusPills({
             ) : (
               <>
                 <Icon size={12} />
-                {!compact ? <span className="hidden sm:inline">{LABELS[kind]}</span> : null}
+                {!compact ? <span className="hidden sm:inline">{t(LABEL_KEYS[kind])}</span> : null}
                 <span
                   className={cn('h-1.5 w-1.5 rounded-full', status.connected ? 'bg-emerald-400' : 'bg-slate-600')}
                 />
@@ -91,8 +99,8 @@ export function SensorStatusPills({
         <button
           onClick={() => openModal('sensors')}
           className="focus-ring touch-target flex h-7 w-7 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent"
-          title="Gestionar sensores"
-          aria-label="Gestionar sensores"
+          title={t('sensor.manage')}
+          aria-label={t('sensor.manage')}
         >
           <Radio size={12} />
         </button>

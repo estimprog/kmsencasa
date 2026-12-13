@@ -3,6 +3,7 @@ import { Bluetooth, ChevronRight, Info, X } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
 import { detectCompatibility } from '@/services/compat/compatibility';
 import { useAppStore } from '@/store/useAppStore';
+import { useI18n } from '@/i18n';
 
 const DISMISS_KEY = 'kmsencasa_compat_dismissed';
 
@@ -11,6 +12,7 @@ const DISMISS_KEY = 'kmsencasa_compat_dismissed';
  * Explica qué falta y qué posibilidades hay; se oculta durante la sesión actual.
  */
 export function CompatibilityNotice() {
+  const { t } = useI18n();
   const setView = useAppStore(s => s.setView);
   const view = useAppStore(s => s.view);
   const report = detectCompatibility();
@@ -50,30 +52,28 @@ export function CompatibilityNotice() {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-medium text-slate-200">
-              Compatibilidad detectada: {report.score}% · {report.verdictLabel}
-            </p>
+            <p className="text-xs font-medium text-slate-200">{t('compat.titleShort', { score: report.score })}</p>
             <Badge tone={severe ? 'warning' : 'accent'}>{report.browser}</Badge>
             <Badge tone="neutral">{report.os}</Badge>
           </div>
           <p className="mt-0.5 max-w-prose text-[0.6875rem] leading-relaxed text-slate-400">
             {report.bluetooth.level === 'none'
-              ? 'Este navegador no soporta Web Bluetooth: podrás usar la app en modo demo (potencia simulada), pero no conectar rodillo ni sensores. '
+              ? `${t('compat.noBle')} `
               : report.bluetooth.level === 'partial'
-                ? 'Web Bluetooth existe pero necesitas HTTPS o localhost para usarlo. '
+                ? `${t('compat.partialBle')} `
                 : ''}
-            {!report.secureContext ? 'Abre la app en un contexto seguro. ' : ''}
-            Puedes seguir usando el resto de funciones.
+            {!report.secureContext ? `${t('compat.insecure')} ` : ''}
+            {t('compat.restWorks')}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button size="sm" variant="ghost" onClick={() => setView('help')}>
-            Ver informe <ChevronRight size={12} />
+            {t('compat.report')} <ChevronRight size={12} />
           </Button>
           <button
             onClick={dismiss}
             className="touch-target rounded-lg p-1.5 text-slate-400 hover:bg-cockpit-800 hover:text-slate-200"
-            aria-label="Ocultar aviso de compatibilidad"
+            aria-label={t('compat.hide')}
           >
             <X size={14} />
           </button>

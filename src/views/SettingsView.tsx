@@ -54,7 +54,8 @@ import {
 } from '@/services/drive/googleDrive';
 import { applyBackupPayload, currentBackupPayload, type BackupScope } from '@/services/backup/backupData';
 import { formatDate, readFileAsText, saveBlob } from '@/lib/utils';
-import type { BackupPayload, SettingsSection } from '@/types';
+import { useI18n } from '@/i18n';
+import type { AppLanguage, BackupPayload, SettingsSection } from '@/types';
 
 type Tab = SettingsSection;
 
@@ -132,6 +133,7 @@ export function SettingsView() {
 /* ------------------------------------------------------------------ */
 
 function GeneralTab() {
+  const { t } = useI18n();
   const settings = useSettingsStore(s => s.settings);
   const update = useSettingsStore(s => s.update);
 
@@ -139,74 +141,78 @@ function GeneralTab() {
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
         <CardTitle
-          title="Interfaz"
-          subtitle="Unidades, vueltas y visualización"
+          title={t('settings.interface')}
+          subtitle={t('settings.interfaceSub')}
           icon={<Settings2 size={16} />}
-          tip="Unidades, auto-lap y escala de la interfaz. La escala es útil en televisores o monitores grandes."
+          tip={t('settings.interfaceTip')}
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Unidades">
-            <Select value={settings.units} onChange={e => update({ units: e.target.value as 'metric' | 'imperial' })}>
-              <option value="metric">Métrico (km, kg)</option>
-              <option value="imperial">Imperial (mi, lb)</option>
+          <Field label={t('settings.language')} hint={t('settings.languageHint')}>
+            <Select value={settings.language} onChange={e => update({ language: e.target.value as AppLanguage })}>
+              <option value="es">Español</option>
+              <option value="en">English</option>
             </Select>
           </Field>
-          <Field label="Auto-lap" hint="Marca vueltas automáticas en el historial">
+          <Field label={t('settings.units')}>
+            <Select value={settings.units} onChange={e => update({ units: e.target.value as 'metric' | 'imperial' })}>
+              <option value="metric">{t('settings.metric')}</option>
+              <option value="imperial">{t('settings.imperial')}</option>
+            </Select>
+          </Field>
+          <Field label={t('settings.autoLap')} hint={t('settings.autoLapHint')}>
             <Select
               value={settings.autoLapEverySec}
               onChange={e => update({ autoLapEverySec: Number(e.target.value) })}
             >
-              <option value={0}>Desactivado</option>
-              <option value={300}>Cada 5 minutos</option>
-              <option value={600}>Cada 10 minutos</option>
-              <option value={1200}>Cada 20 minutos</option>
+              <option value={0}>{t('settings.off')}</option>
+              <option value={300}>{t('settings.every5')}</option>
+              <option value={600}>{t('settings.every10')}</option>
+              <option value={1200}>{t('settings.every20')}</option>
             </Select>
           </Field>
-          <Field label="Suavizado de potencia" hint="Sólo afecta al HUD">
+          <Field label={t('settings.smoothing')} hint={t('settings.smoothingHint')}>
             <Select
               value={settings.powerSmoothingSec}
               onChange={e => update({ powerSmoothingSec: Number(e.target.value) })}
             >
-              <option value={0}>Instantánea</option>
-              <option value={3}>Media de 3 s</option>
-              <option value={10}>Media de 10 s</option>
+              <option value={0}>{t('settings.instant')}</option>
+              <option value={3}>{t('settings.avg3')}</option>
+              <option value={10}>{t('settings.avg10')}</option>
             </Select>
           </Field>
-          <Field label="Escala de la interfaz" hint="Para TV o monitores grandes">
+          <Field label={t('settings.uiScale')} hint={t('settings.uiScaleHint')}>
             <Select value={settings.uiScale} onChange={e => update({ uiScale: Number(e.target.value) })}>
-              <option value={1}>Normal (100%)</option>
-              <option value={1.125}>Grande (112%)</option>
-              <option value={1.25}>Muy grande (125%)</option>
-              <option value={1.5}>TV (150%)</option>
+              <option value={1}>{t('settings.normal')}</option>
+              <option value={1.125}>{t('settings.large')}</option>
+              <option value={1.25}>{t('settings.veryLarge')}</option>
+              <option value={1.5}>{t('settings.tv')}</option>
             </Select>
           </Field>
         </div>
-        <p className="mt-3 text-[0.6875rem] text-slate-500">
-          La interfaz está en español; los avisos de voz pueden ser en español o inglés.
-        </p>
+        <p className="mt-3 text-[0.6875rem] text-slate-500">{t('settings.spanishNote')}</p>
       </Card>
 
       <Card>
         <CardTitle
-          title="Sonido y voz"
-          subtitle="Avisos durante el entrenamiento"
+          title={t('settings.soundVoice')}
+          subtitle={t('settings.soundVoiceSub')}
           icon={<Volume2 size={16} />}
-          tip="Pitidos de cuenta atrás y avisos hablados del bloque, vatios objetivo y tiempo restante. También el Wake Lock."
+          tip={t('settings.soundVoiceTip')}
         />
         <div className="space-y-4">
           <Toggle
             checked={settings.soundEnabled}
             onChange={soundEnabled => update({ soundEnabled })}
-            label="Pitidos de cuenta atrás"
-            description="Últimos 3 segundos de cada bloque."
+            label={t('settings.beeps')}
+            description={t('settings.beepsDesc')}
           />
           <Toggle
             checked={settings.voiceEnabled}
             onChange={voiceEnabled => update({ voiceEnabled })}
-            label="Avisos por voz"
-            description="Anuncia el bloque, los vatios objetivo y el tiempo restante (Web Speech API)."
+            label={t('settings.voice')}
+            description={t('settings.voiceDesc')}
           />
-          <Field label="Idioma de la voz" hint="Prueba el pitido y la voz antes de empezar">
+          <Field label={t('settings.voiceLang')} hint={t('settings.voiceLangHint')}>
             <div className="flex gap-2">
               <Select
                 value={settings.voiceLanguage}
@@ -232,15 +238,15 @@ function GeneralTab() {
                   );
                 }}
               >
-                <Volume2 size={13} /> Probar
+                <Volume2 size={13} /> {t('settings.test')}
               </Button>
             </div>
           </Field>
           <Toggle
             checked={settings.keepScreenOn}
             onChange={keepScreenOn => update({ keepScreenOn })}
-            label="Mantener la pantalla encendida"
-            description="Usa la Screen Wake Lock API durante la sesión."
+            label={t('settings.keepScreenOn')}
+            description={t('settings.keepScreenOnDesc')}
           />
         </div>
       </Card>

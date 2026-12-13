@@ -92,11 +92,17 @@ export default function App() {
   const view = useAppStore(s => s.view);
   const syncFromHash = useAppStore(s => s.syncFromHash);
   const uiScale = useSettingsStore(s => s.settings.uiScale);
+  const language = useSettingsStore(s => s.settings.language);
 
   // Escala global de la interfaz (útil en TV / pantallas grandes).
   useEffect(() => {
     document.documentElement.style.setProperty('--ui-scale', String(uiScale));
   }, [uiScale]);
+
+  // Idioma del documento para lectores de pantalla y traducción del navegador.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   useEffect(() => {
     const onHash = () => syncFromHash();

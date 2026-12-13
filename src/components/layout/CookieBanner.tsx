@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui';
 import { useConsentStore } from '@/store/useConsentStore';
 import { useAppStore } from '@/store/useAppStore';
+import { useI18n } from '@/i18n';
 
 /**
  * Banner de consentimiento (RGPD / LSSI-CE).
@@ -11,6 +12,7 @@ import { useAppStore } from '@/store/useAppStore';
  * - Nunca se muestra dentro de una sesión de entrenamiento.
  */
 export function CookieBanner() {
+  const { t } = useI18n();
   const view = useAppStore(s => s.view);
   const { bannerVisible, consent, decide, openSettings, closeSettings, settingsOpen } = useConsentStore();
   const [ads, setAds] = useState(consent.ads);
@@ -30,20 +32,18 @@ export function CookieBanner() {
         <div className="mx-auto flex max-w-5xl flex-col gap-3 md:flex-row md:items-center">
           <Cookie size={20} className="hidden shrink-0 text-accent md:block" />
           <div className="flex-1 text-xs leading-relaxed text-slate-400">
-            <p className="font-medium text-slate-200">Cookies y almacenamiento local</p>
+            <p className="font-medium text-slate-200">{t('cookie.title')}</p>
             <p className="mt-1 max-w-prose">
-              KmsEnCasa funciona con almacenamiento técnico necesario (tus datos se quedan en tu navegador). Si lo
-              permites, mostramos anuncios de Google AdSense fuera de las sesiones. Puedes cambiar tu elección cuando
-              quieras en{' '}
+              {t('cookie.text')}{' '}
               <button className="text-accent underline-offset-2 hover:underline" onClick={openSettings}>
-                Privacidad y cookies
+                {t('cookie.privacy')}
               </button>
               .
             </p>
             {settingsOpen ? (
               <div className="mt-3 space-y-2 rounded-xl border border-cockpit-700 bg-cockpit-850 p-3">
                 <label className="flex items-center gap-2 text-slate-300">
-                  <input type="checkbox" checked disabled className="accent-accent" /> Necesarias (siempre activas)
+                  <input type="checkbox" checked disabled className="accent-accent" /> {t('cookie.necessaryAlways')}
                 </label>
                 <label className="flex items-center gap-2 text-slate-300">
                   <input
@@ -52,12 +52,9 @@ export function CookieBanner() {
                     onChange={e => setAds(e.target.checked)}
                     className="accent-accent"
                   />{' '}
-                  Publicidad (Google AdSense)
+                  {t('cookie.ads')}
                 </label>
-                <p className="text-[0.6875rem] text-slate-500">
-                  No usamos analítica de terceros: sólo hay almacenamiento técnico necesario y, si lo aceptas,
-                  publicidad.
-                </p>
+                <p className="text-[0.6875rem] text-slate-500">{t('cookie.noAnalytics')}</p>
               </div>
             ) : null}
           </div>
@@ -65,22 +62,22 @@ export function CookieBanner() {
             {settingsOpen ? (
               <>
                 <Button size="sm" variant="ghost" onClick={closeSettings}>
-                  Cancelar
+                  {t('common.cancel')}
                 </Button>
                 <Button size="sm" variant="primary" onClick={() => decide({ ads, analytics: false })}>
-                  Guardar elección
+                  {t('cookie.saveChoice')}
                 </Button>
               </>
             ) : (
               <>
                 <Button size="sm" variant="secondary" onClick={() => decide({ ads: false, analytics: false })}>
-                  Sólo necesarias
+                  {t('cookie.onlyNecessary')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={openSettings}>
-                  <Settings2 size={13} /> Configurar
+                  <Settings2 size={13} /> {t('cookie.configure')}
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => decide({ ads: true, analytics: false })}>
-                  Aceptar publicidad
+                  {t('cookie.acceptAds')}
                 </Button>
               </>
             )}

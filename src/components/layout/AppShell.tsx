@@ -13,43 +13,45 @@ import { ResumeSessionPrompt } from '@/components/session/ResumeSessionPrompt';
 import { useAppStore } from '@/store/useAppStore';
 import { launchSession } from '@/hooks/useSessionEngine';
 import { cn } from '@/lib/utils';
+import { useI18n, type MessageKey } from '@/i18n';
 import type { AppView } from '@/types';
 import { NavChip } from '@/components/ui/NavLink';
 
-const TITLES: Record<AppView, string> = {
-  dashboard: 'Inicio',
-  routes: 'Rutas',
-  workouts: 'Entrenamientos',
-  history: 'Historial',
-  achievements: 'Logros',
-  profile: 'Perfil',
-  settings: 'Ajustes',
-  help: 'Ayuda',
-  session: 'Sesión',
-  summary: 'Resumen',
-  legal: 'Privacidad y legal',
+const TITLES: Record<AppView, MessageKey> = {
+  dashboard: 'nav.dashboard',
+  routes: 'nav.routes',
+  workouts: 'nav.workouts',
+  history: 'nav.history',
+  achievements: 'nav.achievements',
+  profile: 'nav.profile',
+  settings: 'nav.settings',
+  help: 'nav.help',
+  session: 'nav.session',
+  summary: 'nav.summary',
+  legal: 'nav.legal',
 };
 
-const MOBILE_NAV: Array<{ view: AppView; label: string }> = [
-  { view: 'dashboard', label: 'Inicio' },
-  { view: 'routes', label: 'Rutas' },
-  { view: 'workouts', label: 'Entrenamientos' },
-  { view: 'history', label: 'Historial' },
-  { view: 'achievements', label: 'Logros' },
+const MOBILE_NAV: Array<{ view: AppView; labelKey: MessageKey }> = [
+  { view: 'dashboard', labelKey: 'nav.dashboard' },
+  { view: 'routes', labelKey: 'nav.routes' },
+  { view: 'workouts', labelKey: 'nav.workouts' },
+  { view: 'history', labelKey: 'nav.history' },
+  { view: 'achievements', labelKey: 'nav.achievements' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const view = useAppStore(s => s.view);
   const setView = useAppStore(s => s.setView);
   const openModal = useAppStore(s => s.openModal);
   const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    document.title = `${TITLES[view]} · KmsEnCasa`;
+    document.title = `${t(TITLES[view])} · KmsEnCasa`;
     // Mueve el foco al contenido sólo si el usuario no estaba interactuando
     // con un control (evita robar el foco a quien escribe).
     if (document.activeElement === document.body) mainRef.current?.focus();
-  }, [view]);
+  }, [view, t]);
 
   if (view === 'session') {
     return (
@@ -70,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[1600] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-cockpit-950"
       >
-        Saltar al contenido
+        {t('shell.skip')}
       </a>
       <Sidebar />
       <div className="flex min-h-screen flex-col">
@@ -84,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             <div className="hidden md:block">
               <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-slate-400">KmsEnCasa</p>
-              <h1 className="text-sm font-semibold text-slate-200">{TITLES[view]}</h1>
+              <h1 className="text-sm font-semibold text-slate-200">{t(TITLES[view])}</h1>
             </div>
             <div className="ml-auto flex items-center gap-3">
               <div className="hidden xl:block">
@@ -97,26 +99,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
                 aria-label="Iniciar sesión libre"
               >
-                <Play size={14} /> <span className="hidden lg:inline">Sesión libre</span>
+                <Play size={14} /> <span className="hidden lg:inline">{t('shell.startFree')}</span>
               </button>
               <button
                 onClick={() => openModal('sensors')}
                 className="focus-ring touch-target flex h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent xl:hidden"
-                aria-label="Sensores"
+                aria-label={t('shell.sensors')}
               >
                 <Radio size={14} />
               </button>
               <button
                 onClick={() => setView('settings')}
                 className="focus-ring touch-target flex h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent"
-                aria-label="Ajustes"
+                aria-label={t('shell.settings')}
               >
                 <Settings2 size={14} />
               </button>
               <button
                 onClick={() => setView('help')}
                 className="focus-ring touch-target flex h-8 w-8 items-center justify-center rounded-full border border-cockpit-700 bg-cockpit-850 text-slate-400 hover:text-accent md:hidden"
-                aria-label="Ayuda"
+                aria-label={t('shell.help')}
               >
                 <CircleHelp size={14} />
               </button>
@@ -126,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex gap-1.5 overflow-x-auto px-4 pb-2 md:hidden">
             {MOBILE_NAV.map(item => (
               <NavChip key={item.view} active={view === item.view} onClick={() => setView(item.view)}>
-                {item.label}
+                {t(item.labelKey)}
               </NavChip>
             ))}
           </div>
