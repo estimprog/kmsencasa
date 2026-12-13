@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { packSamples, unpackSamples, type StoredSamples } from './samples';
 import type {
   AchievementState,
   GhostTrack,
@@ -18,8 +19,8 @@ interface KmsDB extends DBSchema {
   routes: { key: string; value: RouteData };
   workouts: { key: string; value: Workout };
   sessions: { key: string; value: SessionRecord; indexes: { 'by-date': number } };
-  /** Telemetría de cada sesión, separada para no cargarla al listar el historial. */
-  sessionSamples: { key: string; value: TelemetrySample[] };
+  /** Telemetría de cada sesión, separada y empaquetada en arrays tipados. */
+  sessionSamples: { key: string; value: StoredSamples };
   achievements: { key: string; value: AchievementState };
   ghosts: { key: string; value: GhostTrack };
 }
@@ -58,7 +59,7 @@ export function getDb(): Promise<IDBPDatabase<KmsDB>> {
           const samplesStore = tx.objectStore('sessionSamples');
           for (const session of await sessions.getAll()) {
             const { samples, ghost: _ghost, ...meta } = session;
-            if (samples?.length) await samplesStore.put(samples, session.id);
+            if (samples?.length) await samplesStore.put(packSamples(samples), session.id);
             await sessions.put(meta);
           }
         }
@@ -202,7 +203,7 @@ export async function putSession(session: SessionRecord): Promise<void> {
     await tx.objectStore('sessions').put(meta);
     // Si la sesión llega sin telemetría (p. ej. un guardado parcial) se conserva
     // la que ya hubiera: nunca se borra por omisión.
-    if (samples?.length) await tx.objectStore('sessionSamples').put(samples, session.id);
+    if (samples?.length) await tx.objectStore('sessionSamples').put(packSamples(samples), session.id);
     await tx.done;
   });
 }
@@ -217,10 +218,11 @@ export async function deleteSession(id: string): Promise<void> {
   });
 }
 
-/** Telemetría completa de una sesión (bajo demanda). */
+/** Telemetría completa de una sesión (bajo demanda, desempaquetada). */
 export async function getSessionSamples(id: string): Promise<TelemetrySample[] | undefined> {
   const db = await getDb();
-  return db.get('sessionSamples', id);
+  const stored = await db.get('sessionSamples', id);
+  return stored ? unpackSamples(stored) : undefined;
 }
 
 /** Telemetría de todas las sesiones (para exportar un backup completo). */
@@ -228,7 +230,7 @@ export async function getAllSessionSamples(): Promise<Map<string, TelemetrySampl
   const db = await getDb();
   const keys = await db.getAllKeys('sessionSamples');
   const values = await db.getAll('sessionSamples');
-  return new Map(keys.map((key, i) => [key, values[i]]));
+  return new Map(keys.map((key, i) => [key, unpackSamples(values[i])]));
 }
 
 export async function getAllAchievements(): Promise<AchievementState[]> {

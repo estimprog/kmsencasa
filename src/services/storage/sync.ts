@@ -10,7 +10,10 @@ export type DataKind = 'settings' | 'profiles' | 'library';
 
 const CHANNEL_NAME = 'kmsencasa-data';
 const origin = Math.random().toString(36).slice(2);
-const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+// Sólo en navegador: en Node (tests/smoke) un BroadcastChannel abierto no deja
+// terminar el proceso.
+const channel =
+  typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
 
 export function notifyDataChanged(kind: DataKind): void {
   channel?.postMessage({ kind, origin });

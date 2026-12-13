@@ -17,6 +17,8 @@ Novedades relevantes de KmsEnCasa, de la más reciente a la más antigua.
 - **CSP** y `Referrer-Policy` en el documento.
 - Iconos PWA PNG (192/512/maskable) y `apple-touch-icon`.
 - Sincronización ligera entre pestañas (`BroadcastChannel`) y bloqueo de escritura con Web Locks.
+- Historial **virtualizado**: sólo se pintan las filas visibles (scroll fluido con miles de sesiones).
+- Telemetría **empaquetada en arrays tipados** (~4-5× menos espacio) con lectura compatible del formato antiguo.
 
 ### Cambiado
 - La telemetría de cada sesión vive en su propio store de IndexedDB (`sessionSamples`), fuera

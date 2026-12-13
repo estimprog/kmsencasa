@@ -12,6 +12,7 @@ import {
   getAllSessions,
   getAllWorkouts,
 } from '@/services/storage/db';
+import { packSamples } from '@/services/storage/samples';
 import { ACTIVE_PROFILE_KEY, DEFAULT_PROFILE, PROFILE_COLORS } from '@/data/defaultProfile';
 
 export type BackupScope = 'profile' | 'device';
@@ -137,7 +138,7 @@ export async function applyBackupPayload(payload: BackupPayload): Promise<{ scop
       const normalized = normalizeSession(session, activeId);
       const { samples, ghost: _ghost, ...meta } = normalized;
       await tx.objectStore('sessions').put(meta);
-      if (samples?.length) await tx.objectStore('sessionSamples').put(samples, normalized.id);
+      if (samples?.length) await tx.objectStore('sessionSamples').put(packSamples(samples), normalized.id);
     }
     for (const achievement of payload.achievements ?? []) {
       await tx.objectStore('achievements').put(normalizeAchievement(achievement, activeId));
@@ -180,7 +181,7 @@ export async function applyBackupPayload(payload: BackupPayload): Promise<{ scop
     const owned = ownedSession(session, restored.id);
     const { samples, ghost: _ghost, ...meta } = owned;
     await tx.objectStore('sessions').put(meta);
-    if (samples?.length) await tx.objectStore('sessionSamples').put(samples, owned.id);
+    if (samples?.length) await tx.objectStore('sessionSamples').put(packSamples(samples), owned.id);
   }
 
   const existingAchievements = await tx.objectStore('achievements').getAll();

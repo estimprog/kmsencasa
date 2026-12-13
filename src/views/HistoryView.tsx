@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Metric, Modal, SectionTitle, Select, TextInput } from '@/components/ui';
 import { HelpTip } from '@/components/ui/HelpTip';
+import { VirtualList } from '@/components/ui/VirtualList';
 import { PowerChart } from '@/components/charts/PowerChart';
 import { ZoneBars } from '@/components/charts/ZoneBars';
 import { useLibraryStore } from '@/store/useLibraryStore';
@@ -42,7 +43,6 @@ export function HistoryView() {
   const [selectedSamples, setSelectedSamples] = useState<TelemetrySample[] | null>(null);
   const [query, setQuery] = useState('');
   const [modeFilter, setModeFilter] = useState<'all' | 'route' | 'workout' | 'free'>('all');
-  const [visible, setVisible] = useState(30);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkConfirm, setBulkConfirm] = useState(false);
 
@@ -54,10 +54,6 @@ export function HistoryView() {
       (!query.trim() ||
         (s.routeName ?? s.workoutName ?? 'Sesión libre').toLowerCase().includes(query.trim().toLowerCase())),
   );
-
-  useEffect(() => {
-    setVisible(30);
-  }, [query, modeFilter]);
 
   // La selección no sobrevive a un filtro: nunca borrar sesiones que no se ven.
   useEffect(() => {
@@ -295,7 +291,7 @@ export function HistoryView() {
                 checked={filtered.length > 0 && filtered.every(s => selectedIds.has(s.id))}
                 onChange={e => setSelectedIds(e.target.checked ? new Set(filtered.map(s => s.id)) : new Set())}
               />
-              Seleccionar visibles
+              Seleccionar todas
             </label>
           </div>
 
@@ -320,10 +316,17 @@ export function HistoryView() {
               description="Prueba con otra búsqueda o filtro."
             />
           ) : (
-            <>
-              <Card className="divide-y divide-cockpit-700/50 p-0">
-                {filtered.slice(0, visible).map(session => (
-                  <div key={session.id} className="flex items-center gap-3 px-4 py-3 hover:bg-cockpit-800/50">
+            <Card className="p-0">
+              <VirtualList
+                items={filtered}
+                rowHeight={69}
+                maxHeight={560}
+                ariaLabel="Sesiones del historial"
+                renderRow={session => (
+                  <div
+                    key={session.id}
+                    className="flex h-[69px] items-center gap-3 border-b border-cockpit-700/50 px-4 hover:bg-cockpit-800/50"
+                  >
                     <input
                       type="checkbox"
                       checked={selectedIds.has(session.id)}
@@ -361,16 +364,9 @@ export function HistoryView() {
                       </span>
                     </button>
                   </div>
-                ))}
-              </Card>
-              {filtered.length > visible ? (
-                <div className="flex justify-center">
-                  <Button size="sm" variant="ghost" onClick={() => setVisible(v => v + 30)}>
-                    Cargar más ({filtered.length - visible} restantes)
-                  </Button>
-                </div>
-              ) : null}
-            </>
+                )}
+              />
+            </Card>
           )}
 
           <Modal open={bulkConfirm} onClose={() => setBulkConfirm(false)} title="Eliminar sesiones" size="sm">
